@@ -1441,6 +1441,7 @@ document.addEventListener('click',e=>{
   if(t.id==='invite')return shareInvite();
   if(t.id==='pushon'){if(pushBusy)return;pushBusy=true;render(true);GlimpseFB.enablePush().then(r=>{pushSt=r;pushBusy=false;try{localStorage.setItem('glimpse-nudge','1')}catch(e){}render(true);
     toast(r==='on'?'Notifications are on!':r==='denied'?'Notifications are blocked. You can allow them in your phone’s settings.':r==='error'?'Couldn’t turn on notifications. Try again in a moment.':'Notifications are still off.')});return}
+  if(t.id==='pushtest'){if(pushTesting)return;pushTesting=true;pushTestMsg='';render(true);GlimpseFB.testPush().then(r=>r,e=>({step:'reach',msg:String(e&&e.message||e)})).then(r=>{pushTesting=false;pushTestMsg=pushTestText(r);render(true)});return}
   if(t.id==='pushoff'){GlimpseFB.disablePush().finally(()=>{pushSt='off';render(true);toast('Notifications are off')});return}
   if(t.id==='nudgex'){try{localStorage.setItem('glimpse-nudge','1')}catch(e){}return render(true)}
   if(t.id==='recheck'){t.disabled=true;GlimpseFB.recheck().catch(()=>{}).finally(()=>location.reload());return}
@@ -1555,10 +1556,22 @@ function deniedHTML(){const v=GlimpseFB.verified(),em=GlimpseFB.email();
   <div class="row" style="margin-top:12px"><button class="btn" id="recheck">${v?'Try again':'I’ve checked my email'}</button>${v?'':'<button class="btn alt" id="resend">Send the link again</button>'}<button class="btn alt" id="signout">Sign out</button></div></div></div>`}
 /* ---------- standalone: notifications ---------- */
 const N=p=>{try{GlimpseFB.notify&&GlimpseFB.notify(p)}catch(e){}};
-let pushSt='unset',pushBusy=false;
+let pushSt='unset',pushBusy=false,pushTesting=false,pushTestMsg='';
+function pushTestText(r){const d=r.msg?`<br><small style="word-break:break-word;opacity:.75">Details: ${esc(r.msg)}</small>`:'';
+  switch(r.step){
+    case'sent':return`✅ <b>Sent!</b> A test notification should pop up in a few seconds. If it doesn’t, leave Glimpse (go to your home screen) and tap the button again, and check your phone isn’t on Do Not Disturb or a Focus mode.`;
+    case'perm':return`❌ Your phone is blocking notifications for Glimpse. On iPhone: <b>Settings → Notifications → Glimpse</b> → Allow Notifications.`;
+    case'reach':return`❌ Glimpse couldn’t reach your notification worker on Cloudflare. Check your internet. If that’s fine, open the Cloudflare dashboard and check the <b>glimpse-push</b> worker is still there and deployed.${d}`;
+    case'secret':return`❌ Your Cloudflare worker is missing its secret key. In Cloudflare: glimpse-push → Settings → Variables and Secrets → add the <b>FIREBASE_SERVICE_ACCOUNT</b> secret again.${d}`;
+    case'token':return`❌ Your phone couldn’t sign up for notifications. Tap <b>Turn off</b>, then turn them on again.${d}`;
+    case'oldworker':return`⚠️ Your Cloudflare worker has older code that can’t send test notifications. Paste the newest <b>push-worker.js</b> from GitHub into the worker and tap Deploy, then try again.`;
+    case'worker':return`❌ Your Cloudflare worker had a problem sending.${d}`;
+    case'none':return r.tokens?`❌ Cloudflare tried to send it but Google refused.${d}`:`❌ No phone is saved for your notifications. Tap <b>Turn off</b>, then turn them on again.`;
+    default:return`❌ Notifications aren’t set up on this Glimpse.`}}
 async function updPush(){try{pushSt=await GlimpseFB.pushState()}catch(e){pushSt='unsupported'}render(true)}
 function pushHTML(){const s=pushSt;if(s==='unset')return'';
-  const body=s==='on'?'<p>Notifications are <b>on</b>. You’ll hear about messages, follows, likes and comments, even when Glimpse is closed.</p><div class="row"><button class="btn alt" id="pushoff">Turn off</button></div>'
+  const le=GlimpseFB.lastNotifyErr&&GlimpseFB.lastNotifyErr();
+  const body=s==='on'?`<p>Notifications are <b>on</b>. You’ll hear about messages, follows, likes and comments from friends, even when Glimpse is closed.</p><div class="row"><button class="btn sun" id="pushtest" ${pushTesting?'disabled':''}>${pushTesting?'Checking…':'🔔 Send me a test notification'}</button><button class="btn alt" id="pushoff">Turn off</button></div>${pushTestMsg?`<div class="note ptest">${pushTestMsg}</div>`:''}${le&&!pushTestMsg?`<p style="font-size:14px;opacity:.75;word-break:break-word">Last time Glimpse tried to notify a friend, it didn’t work: ${esc(le.e||'')} (${esc(String(le.s))})</p>`:''}`
     :s==='off'?`<p>Get a notification when friends message you, follow you, or like and comment on your posts.</p><div class="row"><button class="btn sun" id="pushon" ${pushBusy?'disabled':''}>${pushBusy?'One moment…':'Turn on notifications'}</button></div>`
     :s==='install'?'<p>To get notifications on iPhone, first add Glimpse to your Home Screen (Share → Add to Home Screen), then open Glimpse from there and come back here.</p>'
     :s==='denied'?'<p>Notifications are blocked for Glimpse. To allow them: on iPhone go to <b>Settings → Notifications → Glimpse</b>; on Android, tap the lock icon next to the address, or check your phone’s app notification settings.</p>'

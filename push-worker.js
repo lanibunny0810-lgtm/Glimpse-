@@ -104,6 +104,7 @@ async function compose(b, me, sender, db) {
   const nm = cut(me.name || 'Someone', 40), type = s(b.type, 20);
   const to = s(b.to, 128), pid = s(b.pid, 40);
   const need = ok => { if (!ok) throw new HttpError(403, 'nothing to notify about'); };
+  if (type === 'test') return { to: [sender], title: 'Glimpse', body: '🔔 Test notification! Your Glimpse notifications are working.', link: '', tag: 'test' };
   if (['dm', 'follow', 'accept', 'like', 'comment'].includes(type)) need(ID.test(to) && to !== sender);
   if (type === 'dm') {
     const d = await db.get(`dms/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
@@ -141,10 +142,10 @@ async function compose(b, me, sender, db) {
 
 /* ---------- send ---------- */
 async function sendAll(n, db, env, project, tok) {
-  let sent = 0;
+  let sent = 0, count = 0; const errs = [];
   for (const uid of n.to) {
     const p = await db.get('push/' + uid); const tokens = arr(p && p.tokens).filter(t => typeof t === 'string').slice(0, 10);
-    if (!tokens.length) continue;
+    count += tokens.length; if (!tokens.length) continue;
     const dead = [];
     for (const t of tokens) {
       const r = await fetch((env.FCM_URL || 'https://fcm.googleapis.com') + `/v1/projects/${project}/messages:send`, {
@@ -152,11 +153,11 @@ async function sendAll(n, db, env, project, tok) {
         body: JSON.stringify({ message: { token: t, data: { title: n.title, body: n.body, link: n.link, tag: n.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } } })
       });
       if (r.ok) sent++;
-      else { const txt = await r.text().catch(() => ''); if (r.status === 404 || /UNREGISTERED|registration-token-not-registered|INVALID_ARGUMENT/.test(txt)) dead.push(t); }
+      else { const txt = await r.text().catch(() => ''); errs.push(r.status + ' ' + txt.replace(/\s+/g, ' ').slice(0, 140)); if (r.status === 404 || /UNREGISTERED|registration-token-not-registered|INVALID_ARGUMENT/.test(txt)) dead.push(t); }
     }
     if (dead.length) await db.setTokens(uid, tokens.filter(t => !dead.includes(t)));
   }
-  return sent;
+  return { sent, tokens: count, errs };
 }
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' };
@@ -178,7 +179,8 @@ export default {
       const tok = await accessToken(sa, env), db = makeDb(env, project, tok);
       const me = await db.get('people/' + sender); if (!me) throw new HttpError(403, 'no profile');
       const n = await compose(body, me, sender, db);
-      return json({ sent: await sendAll(n, db, env, project, tok) });
+      const r = await sendAll(n, db, env, project, tok);
+      return json({ sent: r.sent, tokens: r.tokens, fcm: r.errs.slice(0, 2) });
     } catch (e) { return json({ error: e.message || 'error' }, e.status || 500); }
   }
 };
