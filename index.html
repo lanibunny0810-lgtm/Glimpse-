@@ -478,9 +478,22 @@ function paintTo(x,src,f,size,seed=11,t=0){x.save();x.filter=f.css||'none';x.dra
 function paint(src,f,size,seed=11,t=0){const c=document.createElement('canvas');c.width=c.height=size;paintTo(c.getContext('2d'),src,f,size,seed,t);return c}
 
 /* ---------- themes ---------- */
-const THEMES={strawberry:['Strawberry','#ff8fb1','#ffe08a'],peach:['Peach','#ffb38a','#a8e0d4'],lemon:['Lemon','#ffd84d','#ff9fb6'],matcha:['Matcha','#9dd18b','#ffd6a5'],blueberry:['Blueberry','#8fb8ff','#ffc8dd'],lavender:['Lavender','#c3a6ff','#fff0a0']};
+const THEMES={strawberry:['Strawberry','#ff8fb1','#ffe08a'],peach:['Peach','#ffb38a','#a8e0d4'],lemon:['Lemon','#ffd84d','#ff9fb6'],matcha:['Matcha','#9dd18b','#ffd6a5'],blueberry:['Blueberry','#8fb8ff','#ffc8dd'],lavender:['Lavender','#c3a6ff','#fff0a0'],
+  burgundy:['Burgundy & Black','#a3213f','#c03a57'],navyblack:['Navy & Black','#2a4a9a','#4b6fc9'],navywhite:['Navy & White','#1d3270','#3c5aa8'],
+  navygold:['Navy & Gold','#d4af37','#f0cf63'],blackwhite:['Black & White','#111111','#4a4a4a'],blackpink:['Black & Pink','#ff5fa2','#ffc2dc']};
+/* Full themes: these also set the background, cards, text and button-text colours (and force light or dark). */
+const THX={burgundy:{mode:'dark',paper:'#120a0c',card:'#1e1215',ink:'#f6e9ec',mute:'#c9a9b1',on:'#ffffff',sw:['#a3213f','#120a0c']},
+  navyblack:{mode:'dark',paper:'#06080f',card:'#0f1526',ink:'#e8eefc',mute:'#9eabc8',on:'#ffffff',sw:['#2a4a9a','#06080f']},
+  navywhite:{mode:'light',paper:'#ffffff',card:'#f3f6fc',ink:'#0f1f47',mute:'#4d5b7c',on:'#ffffff',sw:['#1d3270','#ffffff']},
+  navygold:{mode:'dark',paper:'#0b1533',card:'#132150',ink:'#f7ecc8',mute:'#c8bd98',on:'#0b1533',sw:['#0b1533','#d4af37']},
+  blackwhite:{mode:'light',paper:'#ffffff',card:'#f5f5f5',ink:'#111111',mute:'#555555',on:'#ffffff',sw:['#111111','#ffffff']},
+  blackpink:{mode:'dark',paper:'#0b0b0d',card:'#17161a',ink:'#fbeaf2',mute:'#bba9b3',on:'#1a0b12',sw:['#0b0b0d','#ff5fa2']}};
 let curTheme='strawberry';
-function applyTheme(k){if(!THEMES[k])k='strawberry';curTheme=k;const r=document.documentElement.style;r.setProperty('--acc',THEMES[k][1]);r.setProperty('--sun',THEMES[k][2]);try{localStorage.setItem('glimpse-theme',k)}catch(e){}}
+function applyTheme(k){if(!THEMES[k])k='strawberry';curTheme=k;const el=document.documentElement,r=el.style,x=THX[k],acc=THEMES[k][1];r.setProperty('--acc',acc);r.setProperty('--sun',THEMES[k][2]);
+  if(x){el.dataset.theme=x.mode;r.setProperty('--paper',x.paper);r.setProperty('--card',x.card);r.setProperty('--ink',x.ink);r.setProperty('--mute',x.mute);r.setProperty('--on',x.on);
+    r.setProperty('--dot',`color-mix(in srgb,${x.ink} 13%,transparent)`);r.setProperty('--field',`color-mix(in srgb,${acc} 22%,${x.card})`);r.setProperty('--soft',`color-mix(in srgb,${acc} 16%,${x.card})`)}
+  else{delete el.dataset.theme;['--paper','--card','--ink','--mute','--on','--dot','--field','--soft'].forEach(v=>r.removeProperty(v))}
+  document.querySelectorAll('meta[name=theme-color]').forEach(m=>{if(m.dataset.orig==null)m.dataset.orig=m.content;m.content=x?x.paper:m.dataset.orig});try{localStorage.setItem('glimpse-theme',k)}catch(e){}}
 try{applyTheme(localStorage.getItem('glimpse-theme')||'strawberry')}catch(e){applyTheme('strawberry')}
 async function uploadPic(canvas,size){let img='';if(ASSETS){try{const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.85));const a=await ASSETS.upload(blob);if(a&&a.id)img='/_blob/'+a.id}catch(e){}}
   if(!img){const s=document.createElement('canvas');s.width=s.height=size;s.getContext('2d').drawImage(canvas,0,0,size,size);img=s.toDataURL('image/jpeg',.72)}return img}
@@ -663,7 +676,7 @@ function join(){
   <button class="btn">Join Glimpse</button></form></div>`;
 }
 let joinName='',joinTheme=curTheme;
-function themePick(){const sel=(ME()&&ME().theme)||curTheme;return`<div class="themes">${Object.entries(THEMES).map(([k,[n,a,b]])=>`<button type="button" data-pal="${k}" aria-pressed="${k===sel}" style="--a:${a};--b:${b}"><span></span>${n}</button>`).join('')}</div>`}
+function themePick(){const sel=(ME()&&ME().theme)||curTheme;return`<div class="themes">${Object.entries(THEMES).map(([k,[n,a,b]])=>{if(THX[k])[a,b]=THX[k].sw;return`<button type="button" data-pal="${k}" aria-pressed="${k===sel}" style="--a:${a};--b:${b}"><span></span>${n}</button>`}).join('')}</div>`}
 function themeCard(){return canWrite?`<div class="card"><h3>Colour theme</h3><p style="margin-bottom:12px">Make Glimpse yours. Only you see your theme.</p>${themePick()}</div>`:''}
 function pill(){if(ME()&&ME().theme)applyTheme(ME().theme);const m=ME(),b=$('#pill');b.hidden=!m;if(m){b.innerHTML=m.priv?LOCK+'Private':GLOBE+'Public';b.title='Your account is '+(m.priv?'private':'public')}}
 function render(keep){
