@@ -419,7 +419,7 @@ const ids=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,500):[];
 const okVid=u=>typeof u==='string'&&/^\/_blob\/[A-Za-z0-9_\-.~:@+]+$/.test(u)?u:'';
 const okImg=u=>typeof u==='string'&&(/^\/_blob\/[A-Za-z0-9_\-.~:@+]+$/.test(u)||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u))?u:'';
 function clean(d){d=d||{};return{name:str(d.name,40)||'Someone',handle:str(d.handle,30)||'someone',bio:str(d.bio,160),hue:Math.max(0,Math.min(360,+d.hue||0)),pic:okImg(d.pic),theme:str(d.theme,12),priv:!!d.priv,
-  following:ids(d.following),approved:ids(d.approved),declined:ids(d.declined),liked:ids(d.liked),joined:+d.joined||0,
+  following:ids(d.following),blocked:ids(d.blocked),approved:ids(d.approved),declined:ids(d.declined),liked:ids(d.liked),joined:+d.joined||0,
   posts:(Array.isArray(d.posts)?d.posts:[]).filter(p=>p&&okImg(p.img)&&typeof p.id==='string').map(p=>({id:p.id.slice(0,40),img:p.img,vid:okVid(p.vid),sp:[.5,1,2].includes(p.sp)?p.sp:1,mu:str(p.mu,40),imgs:(Array.isArray(p.imgs)?p.imgs.map(okImg).filter(Boolean).slice(0,10):[]),au:okVid(p.au),filter:str(p.filter,20)||'Original',cap:str(p.cap,300),t:+p.t||0})),
   stories:(Array.isArray(d.stories)?d.stories:[]).filter(x=>x&&okImg(x.img)&&typeof x.id==='string').slice(0,30).map(x=>({id:x.id.slice(0,40),img:x.img,vid:okVid(x.vid),filter:str(x.filter,20)||'Original',cap:str(x.cap,300),keep:!!x.keep,t:+x.t||0})),
   highlights:(Array.isArray(d.highlights)?d.highlights:[]).filter(h=>h&&typeof h.id==='string').slice(0,20).map(h=>({id:h.id.slice(0,40),name:str(h.name,20)||'Highlight',items:(Array.isArray(h.items)?h.items:[]).filter(x=>x&&okImg(x.img)&&typeof x.id==='string').slice(0,50).map(x=>({id:x.id.slice(0,40),img:x.img,vid:okVid(x.vid),cap:str(x.cap,300),t:+x.t||0}))})).filter(h=>h.items.length),
@@ -428,14 +428,17 @@ function clean(d){d=d||{};return{name:str(d.name,40)||'Someone',handle:str(d.han
   groups:cleanMap(d.groups,v=>v&&typeof v==='object'?{name:str(v.name,40)||'Group',members:ids(v.members).slice(0,15),t:+v.t||0}:undefined),left:ids(d.left),gchats:cleanMap(d.gchats,v=>v&&typeof v==='object'?{t:+v.t||0,s:str(v.s,80)}:undefined),gseen:cleanMap(d.gseen,v=>+v||undefined)}}
 const P=id=>people[id];const ME=()=>people[uid];
 const follows=(a,b)=>!!P(a)&&P(a).following.includes(b);
-const canSee=x=>{const u=P(x);if(!u)return false;if(x===uid)return!(preview&&u.priv);return!u.priv||(u.approved.includes(uid)&&follows(uid,x))};
+const blockedByMe=o=>!!ME()&&ME().blocked.includes(o);
+const blockedMe=o=>!!P(o)&&P(o).blocked.includes(uid);
+const hidden=o=>!!o&&o!==uid&&(blockedByMe(o)||blockedMe(o));
+const canSee=x=>{const u=P(x);if(!u||hidden(x))return false;if(x===uid)return!(preview&&u.priv);return!u.priv||(u.approved.includes(uid)&&follows(uid,x))};
 const status=x=>!follows(uid,x)?'Follow':(P(x).priv&&!P(x).approved.includes(uid))?'Requested':'Following';
-const requests=()=>{const m=ME();return m&&m.priv?Object.keys(people).filter(o=>o!==uid&&follows(o,uid)&&!m.approved.includes(o)&&!m.declined.includes(o)):[]};
-const followers=x=>Object.keys(people).filter(o=>o!==x&&follows(o,x)&&(!P(x).priv||P(x).approved.includes(o)));
+const requests=()=>{const m=ME();return m&&m.priv?Object.keys(people).filter(o=>o!==uid&&!hidden(o)&&follows(o,uid)&&!m.approved.includes(o)&&!m.declined.includes(o)):[]};
+const followers=x=>Object.keys(people).filter(o=>o!==x&&!hidden(o)&&follows(o,x)&&(!P(x).priv||P(x).approved.includes(o)));
 const followingN=x=>P(x).following.filter(t=>P(t)&&(!P(t).priv||P(t).approved.includes(x))).length;
 const allPosts=()=>Object.entries(people).flatMap(([id,u])=>u.posts.map(p=>({...p,user:id})));
-const likes=pid=>Object.values(people).filter(u=>u.liked.includes(pid)).length;
-const cmts=pid=>Object.entries(people).flatMap(([id,u])=>u.comments.filter(c=>c.pid===pid).map(c=>({...c,u:id}))).sort((a,b)=>a.t-b.t);
+const likes=pid=>Object.entries(people).filter(([id,u])=>!hidden(id)&&u.liked.includes(pid)).length;
+const cmts=pid=>Object.entries(people).filter(([id])=>!hidden(id)).flatMap(([id,u])=>u.comments.filter(c=>c.pid===pid).map(c=>({...c,u:id}))).sort((a,b)=>a.t-b.t);
 
 /* one write at a time to my own document */
 let busy=false,dirty=false;
@@ -489,34 +492,34 @@ function postHTML(p){
   ${p.cap?`<p class="cap"><b>@${esc(u.handle)}</b> ${esc(p.cap)}</p>`:''}
   ${openC[p.id]?`<div class="cmts">${cs.map(c=>`<p><b>@${esc(P(c.u).handle)}</b> ${esc(c.text)}</p>`).join('')||'<p>No comments yet. Say something nice!</p>'}${canWrite?`<form class="cform"><input name="c" placeholder="Add a comment…" maxlength="200" aria-label="Add a comment"><button class="btn">Post</button></form>`:''}</div>`:''}</article>`;
 }
-function personRow(id,why){const u=P(id),s=status(id);return`<div class="req"><button class="who" data-user="${esc(id)}">${av(id,44)}<span><b>${esc(u.name)}</b><small>@${esc(u.handle)}${u.priv?' · private':''}</small>${why?`<small class="why">${esc(why)}</small>`:''}</span></button><span style="flex:1"></span>${canWrite?`<button class="btn ${s==='Follow'?'':'alt'}" data-follow="${esc(id)}">${s}</button>`:''}</div>`}
+function personRow(id,why){const u=P(id),s=status(id);if(blockedByMe(id))return`<div class="req"><button class="who" data-user="${esc(id)}">${av(id,44)}<span><b>${esc(u.name)}</b><small>@${esc(u.handle)} · blocked</small></span></button><span style="flex:1"></span>${canWrite?`<button class="btn alt" data-unblock="${esc(id)}">Unblock</button>`:''}</div>`;return`<div class="req"><button class="who" data-user="${esc(id)}">${av(id,44)}<span><b>${esc(u.name)}</b><small>@${esc(u.handle)}${u.priv?' · private':''}</small>${why?`<small class="why">${esc(why)}</small>`:''}</span></button><span style="flex:1"></span>${canWrite?`<button class="btn ${s==='Follow'?'':'alt'}" data-follow="${esc(id)}">${s}</button>`:''}</div>`}
 function reqHTML(){const r=requests();return r.length?`<div class="card"><h3>Follow requests (${r.length})</h3><p>These friends want to see your posts.</p>${r.map(o=>`<div class="req">${av(o,36)}<b>@${esc(P(o).handle)}</b><button class="btn sun" data-acc="${esc(o)}">Accept</button><button class="btn alt" data-dec="${esc(o)}">Decline</button></div>`).join('')}</div>`:''}
 
 function feed(){
   const ps=allPosts().filter(p=>p.user===uid||(follows(uid,p.user)&&canSee(p.user))).sort((a,b)=>b.t-a.t);
-  const fr=ME().following.filter(P).sort((a,b)=>(stRank(b)-stRank(a))||(lastSt(b)-lastSt(a)));const mine=liveSt(uid).length;
+  const fr=ME().following.filter(o=>P(o)&&!hidden(o)).sort((a,b)=>(stRank(b)-stRank(a))||(lastSt(b)-lastSt(a)));const mine=liveSt(uid).length;
   return`<div class="people"><button ${mine?`data-story="${esc(uid)}"`:'data-newstory="1"'} aria-label="${mine?'See your story':'Add to your story'}"><span class="pw">${mine?`<span class="ring${unseenSt(uid)?'':' seen'}">${av(uid,60)}</span>`:av(uid,60)}${canWrite&&!mine?'<span class="plus">+</span>':''}</span><span class="n">${mine?'Your story':'Add story'}</span></button>${fr.map(id=>{const h=seeSt(id)&&liveSt(id).length;return`<button ${h?`data-story="${esc(id)}" aria-label="See ${esc(P(id).name)}’s story"`:`data-user="${esc(id)}"`}>${h?`<span class="ring${unseenSt(id)?'':' seen'}">${av(id,60)}</span>`:av(id,60)}<span class="n">${esc(P(id).name.split(' ')[0])}</span></button>`}).join('')}<button data-go="friends"><span class="av add" style="--h:330;--s:60px">+</span><span class="n">Find friends</span></button></div>
   ${pushNudge()}${slow&&navigator.onLine?'<p class="note">Your friends’ latest posts can’t be reached right now; this may be out of date.</p>':''}
   ${ps.map(postHTML).join('')||`<div class="empty"><h2 style="color:var(--ink);margin-bottom:8px">Your feed is quiet</h2><p>Follow friends to see their photos here, or share your first post.</p><div class="row" style="justify-content:center"><button class="btn" data-go="friends">Find friends</button><button class="btn alt" data-go="create">Create a post</button></div></div>`}`;
 }
-let fq='';
+let fq='',blockSure=null,blockT=0;
 const first=id=>P(id).name.split(' ')[0];
 function suggestions(){const me=ME(),fol=new Set(me.following),score={},why={};
-  Object.keys(people).forEach(o=>{if(o===uid||fol.has(o))return;let sc=0;
+  Object.keys(people).forEach(o=>{if(o===uid||fol.has(o)||hidden(o))return;let sc=0;
     const mut=me.following.filter(f=>f!==o&&P(f)&&(follows(f,o)||follows(o,f)));
     if(follows(o,uid)){sc+=6;why[o]='Follows you'}
     if(mut.length){sc+=mut.length*2;why[o]=why[o]||('Friends with '+first(mut[0])+(mut.length>1?` + ${mut.length-1} more`:''))}
     if(Object.values(allGroups()).some(G=>inGroup(G)&&gMembers(G).includes(o))){sc+=3;why[o]=why[o]||'In a group chat with you'}
     if(sc)score[o]=sc});
   const list=Object.keys(score).sort((a,b)=>score[b]-score[a]||P(b).joined-P(a).joined).slice(0,10);
-  if(list.length<3)Object.keys(people).filter(o=>o!==uid&&!fol.has(o)&&!list.includes(o)).sort((a,b)=>P(b).joined-P(a).joined).slice(0,3-list.length).forEach(o=>{list.push(o);why[o]='New on Glimpse'});
+  if(list.length<3)Object.keys(people).filter(o=>o!==uid&&!hidden(o)&&!fol.has(o)&&!list.includes(o)).sort((a,b)=>P(b).joined-P(a).joined).slice(0,3-list.length).forEach(o=>{list.push(o);why[o]='New on Glimpse'});
   return list.map(o=>({o,why:why[o]}))}
 const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^@/,'').trim();
 function searchHTML(){const q=norm(fq);if(!q)return'';
-  const hits=Object.keys(people).filter(o=>o!==uid).map(o=>{const n=norm(P(o).name),h=norm(P(o).handle);const r=n.startsWith(q)||h.startsWith(q)?2:n.split(/\s+/).some(w=>w.startsWith(q))?1.5:n.includes(q)||h.includes(q)?1:0;return{o,r}}).filter(x=>x.r).sort((a,b)=>b.r-a.r||P(a.o).name.localeCompare(P(b.o).name)).slice(0,20);
+  const hits=Object.keys(people).filter(o=>o!==uid&&!blockedMe(o)).map(o=>{const n=norm(P(o).name),h=norm(P(o).handle);const r=n.startsWith(q)||h.startsWith(q)?2:n.split(/\s+/).some(w=>w.startsWith(q))?1.5:n.includes(q)||h.includes(q)?1:0;return{o,r}}).filter(x=>x.r).sort((a,b)=>b.r-a.r||P(a.o).name.localeCompare(P(b.o).name)).slice(0,20);
   return`<div style="padding:0 16px"><h3 style="font-size:20px;margin:10px 0 0">Results</h3>${hits.length?hits.map(x=>personRow(x.o,follows(x.o,uid)&&!follows(uid,x.o)?'Follows you':'')).join(''):`<p class="empty" style="padding:18px 0">No one called “${esc(fq.trim())}” yet. Check the spelling, or send them the invite link below so they can join!</p>`}</div>`}
 function friends(){
-  const sug=suggestions(),fol=ME().following.filter(P).sort((a,b)=>P(a).name.localeCompare(P(b).name)),searching=!!norm(fq);
+  const sug=suggestions(),fol=ME().following.filter(o=>P(o)&&!hidden(o)).sort((a,b)=>P(a).name.localeCompare(P(b).name)),searching=!!norm(fq);
   return`<div class="pad" style="padding-bottom:0"><h2 style="font-size:30px">Friends</h2></div>${reqHTML().replace('class="card"','class="card" style="margin-top:14px"')}
   <form class="fsearch" id="fsf" role="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg><input id="fsearch" type="text" enterkeyhint="search" placeholder="Search for a name or @username" aria-label="Search for people" autocomplete="off" value="${esc(fq)}">${fq?'<button type="button" id="fsx" aria-label="Clear search">×</button>':''}</form>
   <div id="fres">${searchHTML()}</div>
@@ -552,6 +555,8 @@ function create(){
 }
 function profile(){
   const id=prof,u=P(id);if(!u)return'<p class="empty">This person isn’t on Glimpse any more.</p>';
+  if(id!==uid&&blockedMe(id)&&!blockedByMe(id))return`<div class="empty"><h2 style="color:var(--ink);margin-bottom:8px">This account isn’t available</h2><p>You can’t see this profile right now.</p></div>`;
+  if(id!==uid&&blockedByMe(id))return`<div class="phead">${av(id,92)}<div><h2>${esc(u.name)}</h2><div class="handle">@${esc(u.handle)}</div></div></div><div class="lock"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg><h3>You blocked @${esc(u.handle)}</h3><p>They can’t see your posts, stories or profile, find you in search, or message you. They aren’t told that you blocked them.</p>${canWrite?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-unblock="${esc(id)}">Unblock</button></div>`:''}</div>`;
   const me=id===uid,mine=u.posts.slice().sort((a,b)=>b.t-a.t),st=status(id);
   let h='';
   if(me&&preview)h+=`<div class="banner" style="margin-top:14px"><span>This is what someone who doesn’t follow you sees</span><button id="unprev">Done</button></div>`;
@@ -569,6 +574,8 @@ function profile(){
   if(canSee(id)&&!(me&&preview&&u.priv)&&(u.highlights.length||(me&&canWrite&&!preview)))h+=`<div class="people hls">${u.highlights.map(x=>`<button data-hl="${esc(id)}|${esc(x.id)}" aria-label="Highlight: ${esc(x.name)}"><span class="hlc"><img src="${esc(x.items[0].img)}" alt=""></span><span class="n">${esc(x.name)}</span></button>`).join('')}${me&&canWrite&&!preview?'<button data-newhl="1" aria-label="New highlight"><span class="hlc add">+</span><span class="n">New</span></button>':''}</div>`;
   if(!canSee(id))h+=`<div class="lock">${LOCK}<h3>This account is private</h3><p>${me?'Visitors see only your name, picture and bio until you accept their request.':st==='Requested'?`Your request is waiting for @${esc(u.handle)} to accept.`:`Follow @${esc(u.handle)} to see their photos.`}</p></div>`;
   else h+=mine.length?`<div class="grid">${mine.map(p=>`<button data-open="${esc(p.id)}" data-owner="${esc(id)}" aria-label="Open ${p.vid?'video':(p.imgs||[]).length>1?'photo dump':'post'}"><img src="${esc(p.img)}" alt="">${p.vid?`<span class="vb">${PLAY}</span>`:(p.imgs||[]).length>1?`<span class="vb">${STACK}</span>`:''}</button>`).join('')}</div>`:`<p class="empty">No posts yet.${me?' Tap Create to share your first one!':''}</p>`;
+  if(!me&&canWrite)h+=`<div style="text-align:center;padding:22px 16px 10px"><button class="btn alt" data-block="${esc(id)}" style="opacity:.85">${blockSure===id?'Tap again to block':'🚫 Block @'+esc(u.handle)}</button></div>`;
+  if(me&&!preview&&u.blocked.filter(P).length)h+=`<div class="card"><h3>Blocked accounts (${u.blocked.filter(P).length})</h3><p>They can’t see your posts, stories or profile, or message you.</p>${u.blocked.filter(P).map(o=>personRow(o)).join('')}</div>`;
   return h;
 }
 function join(){
@@ -740,9 +747,9 @@ const BUBBLE2='<svg class="ico" viewBox="0 0 24 24"><path d="M4 5.5h16v10.5H10l-
 const okKey=k=>typeof k==='string'&&/^[A-Za-z0-9_\-.~:@+]{1,200}$/.test(k);
 function cleanMap(o,fn){const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).slice(0,300).forEach(k=>{if(okKey(k)){const v=fn(o[k]);if(v!==undefined)r[k]=v}});return r}
 const cleanMsgs=a=>(Array.isArray(a)?a:[]).filter(m=>m&&typeof m.id==='string'&&(typeof m.text==='string'||STK[m.k]||okVid(m.a)||okCall(m.c))).map(m=>({id:m.id.slice(0,40),text:str(m.text,500),k:STK[m.k]?m.k:'',a:okVid(m.a),d:Math.max(0,Math.min(600,+m.d||0)),w:/^[1-9]{1,40}$/.test(m.w)?m.w:'',c:okCall(m.c),t:+m.t||0})).slice(-300);
-const connected=o=>!!P(o)&&o!==uid&&((follows(uid,o)&&(!P(o).priv||P(o).approved.includes(uid)))||(follows(o,uid)&&(!ME().priv||ME().approved.includes(o))));
-const canMsg=o=>canWrite&&(connected(o)||!!(P(o)&&P(o).chats[uid]));
-function threads(){const m=ME();if(!m)return[];const ids=new Set(Object.keys(m.chats).filter(P));Object.keys(people).forEach(o=>{if(o!==uid&&P(o).chats[uid])ids.add(o)});
+const connected=o=>!!P(o)&&o!==uid&&!hidden(o)&&((follows(uid,o)&&(!P(o).priv||P(o).approved.includes(uid)))||(follows(o,uid)&&(!ME().priv||ME().approved.includes(o))));
+const canMsg=o=>canWrite&&!hidden(o)&&(connected(o)||!!(P(o)&&P(o).chats[uid]));
+function threads(){const m=ME();if(!m)return[];const ids=new Set(Object.keys(m.chats).filter(o=>P(o)&&!hidden(o)));Object.keys(people).forEach(o=>{if(o!==uid&&!hidden(o)&&P(o).chats[uid])ids.add(o)});
   return[...ids].map(o=>{const mine=m.chats[o],th=P(o).chats[uid],last=(mine&&(!th||mine.t>=th.t))?{...mine,me:1}:th;return{o,last,unread:!!th&&th.t>(m.seen[o]||0)}}).sort((a,b)=>b.last.t-a.last.t)}
 const unreadN=()=>threads().filter(t=>t.unread).length;
 function chatView(){
@@ -1179,7 +1186,7 @@ async function flushPV(o){if(!DB||!canWrite||!P(o))return;
   const ids=new Set(P(o).posts.map(x=>x.id)),m={};Object.entries(PVBASE[o]).forEach(([k,v])=>{if(ids.has(k)&&+v)m[k]=+v});ids.forEach(k=>{if(PSEEN[k]&&!m[k])m[k]=PSEEN[k]});
   const key=JSON.stringify(m);if(PVSENT[o]===key)return;PVSENT[o]=key;PVBASE[o]=m;DB.doc(`pv/${o}/v/${uid}`).set({s:m,t:Date.now()}).catch(()=>{delete PVSENT[o]})}
 function watchPViews(){if(pviewsSub||!DB||!uid)return;pviewsSub=DB.collection(`pv/${uid}/v`).onSnapshot(q=>{const v={};q.docs.forEach(d=>{const x=d.data()||{};if(x.s&&typeof x.s==='object')v[d.id]=x.s});PVIEWS=v;pviewsErr=false;updPV()},()=>{pviewsErr=true;pviewsSub=null;updPV()})}
-const pviewersOf=pid=>Object.entries(PVIEWS).filter(([v,m])=>v!==uid&&P(v)&&+m[pid]).map(([v,m])=>({v,t:+m[pid]})).sort((a,b)=>b.t-a.t);
+const pviewersOf=pid=>Object.entries(PVIEWS).filter(([v,m])=>v!==uid&&P(v)&&!hidden(v)&&+m[pid]).map(([v,m])=>({v,t:+m[pid]})).sort((a,b)=>b.t-a.t);
 function pvList(pid){const l=pviewersOf(pid);return`<h3>👁 Seen by ${l.length}</h3>${pviewsErr?'<p>Viewers can’t be shown yet. Whoever runs this Glimpse needs to paste the newest rules into Firebase (Firestore Database → Rules → Publish).</p>':l.length?`<div class="vlist">${l.map(r=>`<div>${av(r.v,34)}<b>${esc(P(r.v).name)}</b><time>${ago(r.t)}</time></div>`).join('')}</div>`:'<p>No one has seen this post yet.</p>'}<p class="hint">Only you can see this list. Views count from when this feature was added.</p>`}
 function updPV(){document.querySelectorAll('[data-pv]').forEach(b=>{const sp=b.querySelector('span');if(sp)sp.textContent=pviewersOf(b.dataset.pv).length});const m=$('.pvm .pvbody');if(m)m.innerHTML=pvList(m.dataset.pid)}
 function openPV(pid){const m=document.createElement('div');m.className='modal pvm';m.innerHTML=`<div class="card"><button class="x" aria-label="Close">×</button><div class="pvbody" data-pid="${esc(pid)}">${pvList(pid)}</div></div>`;document.body.append(m);m.querySelector('.x').focus()}
@@ -1226,7 +1233,7 @@ let VIEWS={},viewsErr=false,viewsSub=null;const SENTV={};
 function recordView(o){if(!DB||!canWrite)return;const m={};liveSt(o).forEach(x=>{if(STSEEN[x.id])m[x.id]=STSEEN[x.id]});const k=JSON.stringify(m);if(SENTV[o]===k)return;SENTV[o]=k;
   DB.doc(`stv/${o}/v/${uid}`).set({s:m,t:Date.now()}).catch(()=>{delete SENTV[o]})}
 function watchViews(){if(viewsSub||!DB||!uid)return;viewsSub=DB.collection(`stv/${uid}/v`).onSnapshot(q=>{const v={};q.docs.forEach(d=>{const x=d.data()||{};if(x.s&&typeof x.s==='object')v[d.id]=x.s});VIEWS=v;viewsErr=false;updViews()},()=>{viewsErr=true;viewsSub=null;updViews()})}
-const viewersOf=sid=>Object.entries(VIEWS).filter(([v,m])=>v!==uid&&P(v)&&+m[sid]).map(([v,m])=>({v,t:+m[sid]})).sort((a,b)=>b.t-a.t);
+const viewersOf=sid=>Object.entries(VIEWS).filter(([v,m])=>v!==uid&&P(v)&&!hidden(v)&&+m[sid]).map(([v,m])=>({v,t:+m[sid]})).sort((a,b)=>b.t-a.t);
 const viewsLabel=sid=>'👁 '+viewersOf(sid).length;
 function viewsPanel(sid){const l=viewersOf(sid);
   return`<div class="hlpick" data-sv="noop"><h3>👁 Seen by ${l.length}</h3>${viewsErr?'<p style="opacity:.85;margin:0">Viewers can’t be shown yet. Whoever runs this Glimpse needs to paste the newest rules into Firebase (Firestore Database → Rules → Publish).</p>':l.length?`<div class="vlist">${l.map(r=>`<div>${av(r.v,34)}<b>${esc(P(r.v).name)}</b><time>${ago(r.t)}</time></div>`).join('')}</div>`:'<p style="opacity:.85;margin:0">No one has seen this story yet.</p>'}<p style="opacity:.6;margin:0;font-size:14px">Only you can see this list.</p><button data-sv="hlcancel">Close</button></div>`}
@@ -1364,6 +1371,11 @@ document.addEventListener('click',e=>{
   if(d.newstory){if(!canWrite)return;go('create');return toast('Pick a photo or video, then tap “Add to story”')}
   if(d.story)return openStory(d.story);
   if(d.pv)return openPV(d.pv);
+  if(d.block){const o=d.block;if(!P(o)||!canWrite)return;if(blockSure!==o){blockSure=o;clearTimeout(blockT);blockT=setTimeout(()=>{blockSure=null;render(true)},4000);return render(true)}
+    blockSure=null;const m=ME(),ch={...m.chats};delete ch[o];if(chatWith===o)closeChat();
+    save({blocked:[...m.blocked.filter(x=>x!==o),o],following:m.following.filter(x=>x!==o),approved:m.approved.filter(x=>x!==o),chats:ch});
+    toast('Blocked @'+P(o).handle+'. They can’t see your stuff or message you.');return}
+  if(d.unblock){const o=d.unblock;if(!canWrite)return;save({blocked:ME().blocked.filter(x=>x!==o)});toast('Unblocked @'+(P(o)?P(o).handle:'them')+'. Follow them again if you want to see their posts.');return}
   if(d.hl){const [o,hid]=d.hl.split('|');return openHighlight(o,hid)}
   if(d.newhl){if(liveSt(uid).length){openStory(uid);return toast('Tap ⭐ Highlight to add this story to your profile')}go('create');return toast('Post a story first, then open it and tap ⭐ Highlight')}
   if(t.id==='edit'){editing=!editing;return render(true)}
@@ -1576,7 +1588,7 @@ render();
     if(mode!=='ready'){setTimeout(syncedToast,1500);if(next[uid])setTimeout(firstOpen,30)}
     mode='ready';
     if(drag||recording)return;if(view==='group'&&$('#msgs')){syncGroupSubs();renderG();return}
-    if(view==='chat'&&$('#msgs')){renderMsgs();const cn=unreadN(),cd=$('#cdot');cd.hidden=!cn;cd.textContent=cn;return}const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea'))return;
+    if(view==='chat'&&$('#msgs')){renderMsgs();const cn=unreadN(),cd=$('#cdot');cd.hidden=!cn;cd.textContent=cn;return}const a=document.activeElement;if(a&&a.id==='fsearch'&&view==='friends'){const r=$('#fres');if(r)r.innerHTML=searchHTML();return}if(a&&a.matches&&a.matches('input,textarea'))return;
     render(true);
   },err=>{clearTimeout(timer);if(err&&err.code==='permission_denied'){mode='denied';return render()}slow=true;mode='ready';render(true)});
 })();
