@@ -91,6 +91,8 @@ main{flex:1;padding:8px 0 100px}
 .hlpick .opts button{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:15px;width:70px;flex:none}
 .hlpick .opts .hlc{background:#fff}
 .hlpick form{display:flex;gap:8px}
+.vlist{display:flex;flex-direction:column;gap:10px;max-height:40vh;overflow-y:auto}
+.vlist div{display:flex;align-items:center;gap:10px;font-size:18px}.vlist time{margin-left:auto;opacity:.7;font-size:15px}
 .hlpick input{flex:1;background:transparent;border:2px solid rgba(255,255,255,.6);border-radius:16px;color:#fff;padding:10px 12px;font-size:17px}
 .hlpick form button,.hlpick>button{color:#fff;font:700 18px Gaegu,sans-serif;padding:6px 10px;border:2px solid rgba(255,255,255,.6);border-radius:14px}
 .people span.n{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1126,6 +1128,17 @@ function openHighlight(o,hid){const h=hlOf(o,hid);if(!h||!canSee(o))return;
   el.addEventListener('click',svClick);el.addEventListener('submit',svReply)}
 const usedElsewhere=(u,skip)=>{const m=ME();return m.stories.some(x=>x.id!==skip.story&&(x.img===u||x.vid===u))||m.highlights.some(h=>h.items.some(x=>!(h.id===skip.hl&&x.id===skip.item)&&(x.img===u||x.vid===u)))||m.posts.some(x=>x.img===u||x.vid===u)};
 function freeBlobs(x,skip){if(ASSETS)[x.img,x.vid].forEach(u=>{if(u&&u.startsWith('/_blob/')&&!usedElsewhere(u,skip))ASSETS.delete(u.slice(7)).catch(()=>{})})}
+/* who viewed your story: each viewer writes stv/<owner>/v/<viewer>; only the owner (and that viewer) can read it */
+let VIEWS={},viewsErr=false,viewsSub=null;const SENTV={};
+function recordView(o){if(!DB||!canWrite)return;const m={};liveSt(o).forEach(x=>{if(STSEEN[x.id])m[x.id]=STSEEN[x.id]});const k=JSON.stringify(m);if(SENTV[o]===k)return;SENTV[o]=k;
+  DB.doc(`stv/${o}/v/${uid}`).set({s:m,t:Date.now()}).catch(()=>{delete SENTV[o]})}
+function watchViews(){if(viewsSub||!DB||!uid)return;viewsSub=DB.collection(`stv/${uid}/v`).onSnapshot(q=>{const v={};q.docs.forEach(d=>{const x=d.data()||{};if(x.s&&typeof x.s==='object')v[d.id]=x.s});VIEWS=v;viewsErr=false;updViews()},()=>{viewsErr=true;viewsSub=null;updViews()})}
+const viewersOf=sid=>Object.entries(VIEWS).filter(([v,m])=>v!==uid&&P(v)&&+m[sid]).map(([v,m])=>({v,t:+m[sid]})).sort((a,b)=>b.t-a.t);
+const viewsLabel=sid=>'👁 '+viewersOf(sid).length;
+function viewsPanel(sid){const l=viewersOf(sid);
+  return`<div class="hlpick" data-sv="noop"><h3>👁 Seen by ${l.length}</h3>${viewsErr?'<p style="opacity:.85;margin:0">Viewers can’t be shown yet. Whoever runs this Glimpse needs to paste the newest rules into Firebase (Firestore Database → Rules → Publish).</p>':l.length?`<div class="vlist">${l.map(r=>`<div>${av(r.v,34)}<b>${esc(P(r.v).name)}</b><time>${ago(r.t)}</time></div>`).join('')}</div>`:'<p style="opacity:.85;margin:0">No one has seen this story yet.</p>'}<p style="opacity:.6;margin:0;font-size:14px">Only you can see this list.</p><button data-sv="hlcancel">Close</button></div>`}
+function updViews(){if(!SV||SV.hl||SV.users[SV.ui]!==uid)return;const x=curSt().list[SV.si];if(!x)return;const b=SV.el.querySelector('[data-sv=views]');if(b)b.textContent=viewsLabel(x.id);
+  const pk=SV.el.querySelector('.hlpick.vp');if(pk){pk.outerHTML=viewsPanel(x.id).replace('class="hlpick"','class="hlpick vp"')}}
 function hlPicker(){const hs=ME().highlights;
   return`<div class="hlpick" data-sv="noop"><h3>Add to a highlight</h3><p style="opacity:.8;margin:0">Highlights stay on your profile, even after the story is gone.</p>
   ${hs.length?`<div class="opts">${hs.map(h=>`<button data-sv="hladd" data-h="${esc(h.id)}"><span class="hlc"><img src="${esc(h.items[0].img)}" alt=""></span>${esc(h.name)}</button>`).join('')}</div>`:''}
@@ -1138,12 +1151,12 @@ function addToHl(hid,name){const {list}=curSt();const x=list[SV.si];if(!x)return
   else{if(h.items.length>=50)return toast('That highlight is full (50 stories).');h.items.push(item);save({highlights:hs});toast('⭐ Added to “'+h.name+'” on your profile!')}
   const pk=SV.el.querySelector('.hlpick');pk&&pk.remove();svPause(false)}
 function showStory(){const {id,list}=curSt();if(!list.length)return nextUser(1);if(SV.si>=list.length)SV.si=list.length-1;
-  const x=list[SV.si],u=P(id),mine=id===uid,hl=SV.hl&&hlOf(id,SV.hl);if(!SV.hl)markStSeen(x.id);cancelAnimationFrame(SV.raf);
+  const x=list[SV.si],u=P(id),mine=id===uid,hl=SV.hl&&hlOf(id,SV.hl);if(!SV.hl){markStSeen(x.id);if(!mine)recordView(id)}cancelAnimationFrame(SV.raf);
   SV.el.innerHTML=`<div class="bars">${list.map((_,i)=>`<i><b style="width:${i<SV.si?100:0}%"></b></i>`).join('')}</div>
-  <header>${av(id,38)}<span><span class="nm">${hl?(mine?'':esc(u.name)+' · ')+'⭐ '+esc(hl.name):mine?'Your story':esc(u.name)}</span> <time>${ago(x.t)}</time></span><span class="sp"></span>${mine&&canWrite?(hl?'<button class="sdel" data-sv="hlrm">Remove</button>':'<button class="sdel" data-sv="del">Delete</button>'):''}<button data-sv="x" aria-label="Close story">✕</button></header>
+  <header>${av(id,38)}<span><span class="nm">${hl?(mine?'':esc(u.name)+' · ')+'⭐ '+esc(hl.name):mine?'Your story':esc(u.name)}</span> <time>${ago(x.t)}${mine&&!hl?' · '+(x.keep?'📌 kept':'⏳ '+Math.max(1,Math.ceil((DAY-(Date.now()-x.t))/36e5))+'h left'):''}</time></span><span class="sp"></span>${mine&&canWrite?(hl?'<button class="sdel" data-sv="hlrm">Remove</button>':'<button class="sdel" data-sv="del">Delete</button>'):''}<button data-sv="x" aria-label="Close story">✕</button></header>
   <div class="stage2"><div class="bg" style="background-image:url('${esc(x.img)}')"></div>${x.vid?`<video src="${esc(x.vid)}" poster="${esc(x.img)}" playsinline preload="auto"></video>`:`<img src="${esc(x.img)}" alt="${esc(x.cap||'Story photo')}">`}${x.cap?`<div class="scap">${esc(x.cap)}</div>`:''}
   <button class="tapl" data-sv="prev" aria-label="Previous"></button><button class="tapr" data-sv="next" aria-label="Next"></button></div>
-  ${mine&&hl?`<footer><span style="flex:1;opacity:.75;align-self:center">⭐ On your profile</span>${canWrite?'<button data-sv="hldel">Delete highlight</button>':''}</footer>`:mine?`<footer><span style="flex:1;opacity:.75;align-self:center">${x.keep?'📌 Kept':'⏳ '+Math.max(1,Math.ceil((DAY-(Date.now()-x.t))/36e5))+'h left'}</span>${canWrite?`<button data-sv="hlpick">⭐ Highlight</button><button data-sv="keep">${x.keep?'Let it disappear':'📌 Keep'}</button><button data-sv="more">+ Add</button>`:''}</footer>`:canMsg(id)?`<footer><form id="svr" style="display:flex;flex:1;gap:8px"><input name="r" maxlength="300" placeholder="Reply to ${esc(u.name.split(' ')[0])}…" aria-label="Reply to story" autocomplete="off"><button>Send</button></form><button data-sv="heart" aria-label="Send a heart">❤️</button></footer>`:''}`;
+  ${mine&&hl?`<footer><span style="flex:1;opacity:.75;align-self:center">⭐ On your profile</span>${canWrite?'<button data-sv="hldel">Delete highlight</button>':''}</footer>`:mine?`<footer><button data-sv="views" style="flex:1;text-align:left;white-space:nowrap" aria-label="Who viewed your story">${viewsLabel(x.id)}</button>${canWrite?`<button data-sv="hlpick">⭐ Highlight</button><button data-sv="keep">${x.keep?'Let it disappear':'📌 Keep'}</button><button data-sv="more">+ Add</button>`:''}</footer>`:canMsg(id)?`<footer><form id="svr" style="display:flex;flex:1;gap:8px"><input name="r" maxlength="300" placeholder="Reply to ${esc(u.name.split(' ')[0])}…" aria-label="Reply to story" autocomplete="off"><button>Send</button></form><button data-sv="heart" aria-label="Send a heart">❤️</button></footer>`:''}`;
   SV.paused=false;SV.el0=0;SV.t0=performance.now();
   const v=SV.el.querySelector('video');
   if(v){v.addEventListener("ended",()=>step(1));v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
@@ -1173,6 +1186,7 @@ function svClick(e){e.stopPropagation();if(!SV)return;const b=e.target.closest('
   if(a==='hlpick'){svPause(true);if(!SV.el.querySelector('.hlpick'))SV.el.querySelector('.stage2').insertAdjacentHTML('beforeend',hlPicker());return}
   if(a==='hlcancel'){const pk=SV.el.querySelector('.hlpick');pk&&pk.remove();return svPause(false)}
   if(a==='hladd')return addToHl(b.dataset.h);
+  if(a==='views'){const x=curSt().list[SV.si];if(!x)return;svPause(true);const pk=SV.el.querySelector('.hlpick');pk&&pk.remove();SV.el.querySelector('.stage2').insertAdjacentHTML('beforeend',viewsPanel(x.id).replace('class="hlpick"','class="hlpick vp"'));return}
   if(a==='hlrm'){if(Date.now()-SV.delSure>4000){SV.delSure=Date.now();svPause(true);return toast('Tap Remove again to take this off the highlight')}
     const {list,h}=curSt();const x=list[SV.si];if(!x||!h)return;
     const hs=ME().highlights.map(y=>y.id===h.id?{...y,items:y.items.filter(z=>z.id!==x.id)}:y).filter(y=>y.items.length);
@@ -1323,7 +1337,7 @@ function openLink(link){link=String(link||'');const [k,a,b]=link.split(':');
   if(k==='profile'&&P(a))return go('profile',a);
   if(k==='post'&&P(a)){go('profile',a);setTimeout(()=>{const x=document.querySelector(`[data-open="${CSS.escape(b||'')}"]`);x&&x.click()},300)}}
 function firstOpen(){if(openDone)return;openDone=true;const q=new URLSearchParams(location.search),l=q.get('open');
-  if(l){history.replaceState(null,'',location.pathname);setTimeout(()=>openLink(l),50)}else restoreSpot();updPush();setTimeout(pruneStories,2000)}
+  if(l){history.replaceState(null,'',location.pathname);setTimeout(()=>openLink(l),50)}else restoreSpot();updPush();setTimeout(pruneStories,2000);watchViews()}
 /* ---------- standalone: smooth updates ----------
    When a new version is uploaded, the service worker installs it in the background. The page then reloads
    at a moment when nothing would be lost, and puts you back on the same screen and scroll position.
