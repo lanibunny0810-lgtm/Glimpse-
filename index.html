@@ -1157,7 +1157,7 @@ function pushHTML(){const s=pushSt;if(s==='unset')return'';
     :s==='off'?`<p>Get a notification when friends message you, follow you, or like and comment on your posts.</p><div class="row"><button class="btn sun" id="pushon" ${pushBusy?'disabled':''}>${pushBusy?'One moment…':'Turn on notifications'}</button></div>`
     :s==='install'?'<p>To get notifications on iPhone, first add Glimpse to your Home Screen (Share → Add to Home Screen), then open Glimpse from there and come back here.</p>'
     :s==='denied'?'<p>Notifications are blocked for Glimpse. To allow them: on iPhone go to <b>Settings → Notifications → Glimpse</b>; on Android, tap the lock icon next to the address, or check your phone’s app notification settings.</p>'
-    :s==='error'?'<p>Notifications couldn’t be turned on just now. Check your internet and try again.</p><div class="row"><button class="btn sun" id="pushon">Try again</button></div>'
+    :s==='error'?'<p>Notifications couldn’t be turned on just now. Check your internet and try again.</p>'+(GlimpseFB.pushErr?'<p style="font-size:14px;opacity:.75;word-break:break-word">Details: '+esc(GlimpseFB.pushErr)+'</p>':'')+'<div class="row"><button class="btn sun" id="pushon">Try again</button></div>'
     :'<p>This browser can’t show notifications. On iPhone, use Safari and add Glimpse to your Home Screen. On Android, use Chrome.</p>';
   return`<div class="card"><h3>Notifications</h3>${body}</div>`}
 function pushNudge(){if(pushSt!=='off')return'';try{if(localStorage.getItem('glimpse-nudge'))return''}catch(e){}
