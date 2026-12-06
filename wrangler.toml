@@ -1,0 +1,6 @@
+# Cloudflare settings for the Glimpse notification worker (glimpse-push).
+# Cloudflare reads this to deploy push-worker.js automatically. Nothing secret is in here:
+# the FIREBASE_SERVICE_ACCOUNT secret stays only in Cloudflare.
+name = "glimpse-push"
+main = "push-worker.js"
+compatibility_date = "2025-01-01"
