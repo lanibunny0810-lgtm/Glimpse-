@@ -81,6 +81,11 @@ main{flex:1;padding:8px 0 100px}
 .sv footer input::placeholder{color:rgba(255,255,255,.7)}
 .sv footer button{color:#fff;font:700 18px Gaegu,sans-serif;padding:0 10px}
 .toast{z-index:60}
+.frov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#frstrip img{background:#eee}
+.pvb{display:inline-flex;align-items:center;gap:4px;font:700 18px Gaegu,sans-serif;padding:4px 8px;border-radius:12px}
+.pvm .card{max-width:420px;width:100%;position:relative}
+.pvm .vlist div{display:flex;align-items:center;gap:10px;font-size:18px}.pvm .vlist{display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto;margin:10px 0}.pvm .vlist time{margin-left:auto;opacity:.7;font-size:15px}
 .hls{padding:2px 16px 14px}
 .hlc{width:64px;height:64px;border-radius:50%;border:2.5px solid var(--ink);padding:3px;background:var(--card,#fff);display:grid;place-items:center;overflow:hidden}
 .hlc img{width:100%;height:100%;border-radius:50%;object-fit:cover}
@@ -445,8 +450,9 @@ async function flush(){if(busy){dirty=true;return}busy=true;
 /* ---------- rendering ---------- */
 const av=(id,s=40)=>{const u=P(id);if(!u)return'';return`<span class="av" style="--h:${u.hue};--s:${s}px">${u.pic?`<img src="${esc(u.pic)}" alt="">`:esc(u.name.trim()[0]||'?')}${u.priv?`<i>${LOCK}</i>`:''}</span>`};
 const STACK='<svg viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="14" rx="2" fill="#fff" stroke="#2b2230" stroke-width="2"/><rect x="3" y="7" width="14" height="14" rx="2" fill="#fff" stroke="#2b2230" stroke-width="2"/></svg>';
-function carHTML(p){const n=(p.imgs||[]).length,on=carState.pid===p.id&&!cAudio.paused;
+function carHTML(p){const n=(p.imgs||[]).length,on=carState.pid===p.id&&!cAudio.paused;if(n===1)return carHTML1(p,on);
   return`<div class="car" data-pid="${esc(p.id)}"><div class="track">${p.imgs.map((u,i)=>`<img class="shot" src="${esc(u)}" alt="${esc(p.cap||'Photo')} (${i+1} of ${n}), ${esc(p.filter)} filter"${i>1?' loading="lazy"':''}>`).join('')}</div><span class="cnt">1/${n}</span><button class="cdir l" data-cdir="-1" aria-label="Previous photo">‹</button><button class="cdir r" data-cdir="1" aria-label="Next photo">›</button>${p.au?`<button class="snd" data-au="${esc(p.au)}" aria-label="${on?'Turn music off':'Play music'}">${on?SPK_ON:SPK_OFF}</button>`:''}${p.mu?`<span class="mutag">${NOTE}${esc(p.mu)}</span>`:''}</div><div class="dots" aria-hidden="true">${p.imgs.map((u,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</div>`}
+function carHTML1(p,on){return`<div class="car" data-pid="${esc(p.id)}"><div class="track"><img class="shot" src="${esc(p.imgs[0])}" alt="${esc(p.cap||'Photo')}, ${esc(p.filter)} filter"></div>${p.au?`<button class="snd" data-au="${esc(p.au)}" aria-label="${on?'Turn music off':'Play music'}">${on?SPK_ON:SPK_OFF}</button>`:''}${p.mu?`<span class="mutag">${NOTE}${esc(p.mu)}</span>`:''}</div>`}
 /* photo dump playback in the feed */
 const cAudio=new Audio();cAudio.loop=true;let carState={};
 const carIdx=tr=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
@@ -473,8 +479,8 @@ document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.cla
 function postHTML(p){
   const u=P(p.user),lk=!!ME()&&ME().liked.includes(p.id),cs=cmts(p.id),mine=p.user===uid;
   return`<article class="post" data-id="${esc(p.id)}" data-owner="${esc(p.user)}"><header><button class="who" data-user="${esc(p.user)}">${av(p.user)}<span><b>${esc(u.name)}</b><small>@${esc(u.handle)}</small></span></button><time>${ago(p.t)}</time></header>
-  ${(p.imgs||[]).length>1?carHTML(p):p.vid?`<div class="vbox"><video class="shot" src="${esc(p.vid)}" poster="${esc(p.img)}" loop muted playsinline preload="metadata" aria-label="${esc(p.cap||'Video')}, ${esc(p.filter)} effect"></video><button class="snd" aria-label="Turn sound on">${SPK_OFF}</button>${p.sp!==1?`<span class="sptag">${p.sp<1?'Slow-mo':'Fast'}</span>`:''}${p.mu?`<span class="mutag">${NOTE}${esc(p.mu)}</span>`:''}</div>`:`<img class="shot" src="${esc(p.img)}" alt="${esc(p.cap||'Photo')}, ${esc(p.filter)} filter">`}
-  <div class="acts"><button class="like" aria-pressed="${lk}" aria-label="Like">${HEART}<span>${likes(p.id)}</span></button><button class="cbtn" aria-label="Comments">${BUBBLE}<span>${cs.length}</span></button>${p.filter!=='Original'?`<span class="ftag">${esc(p.filter)}</span>`:''}${mine?`<button class="del" aria-label="Delete post" title="Delete post"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`:''}</div>
+  ${(p.imgs||[]).length>1||(p.au&&!p.vid&&(p.imgs||[]).length)?carHTML(p):p.vid?`<div class="vbox"><video class="shot" src="${esc(p.vid)}" poster="${esc(p.img)}" loop muted playsinline preload="metadata" aria-label="${esc(p.cap||'Video')}, ${esc(p.filter)} effect"></video><button class="snd" aria-label="Turn sound on">${SPK_OFF}</button>${p.sp!==1?`<span class="sptag">${p.sp<1?'Slow-mo':'Fast'}</span>`:''}${p.mu?`<span class="mutag">${NOTE}${esc(p.mu)}</span>`:''}</div>`:`<img class="shot" src="${esc(p.img)}" alt="${esc(p.cap||'Photo')}, ${esc(p.filter)} filter">`}
+  <div class="acts"><button class="like" aria-pressed="${lk}" aria-label="Like">${HEART}<span>${likes(p.id)}</span></button><button class="cbtn" aria-label="Comments">${BUBBLE}<span>${cs.length}</span></button>${p.filter!=='Original'?`<span class="ftag">${esc(p.filter)}</span>`:''}${mine?`<button class="pvb" data-pv="${esc(p.id)}" aria-label="Who saw this post">👁 <span>${pviewersOf(p.id).length}</span></button>`:''}${mine?`<button class="del" aria-label="Delete post" title="Delete post"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`:''}</div>
   ${p.cap?`<p class="cap"><b>@${esc(u.handle)}</b> ${esc(p.cap)}</p>`:''}
   ${openC[p.id]?`<div class="cmts">${cs.map(c=>`<p><b>@${esc(P(c.u).handle)}</b> ${esc(c.text)}</p>`).join('')||'<p>No comments yet. Say something nice!</p>'}${canWrite?`<form class="cform"><input name="c" placeholder="Add a comment…" maxlength="200" aria-label="Add a comment"><button class="btn">Post</button></form>`:''}</div>`:''}</article>`;
 }
@@ -503,10 +509,10 @@ function create(){
   <div class="row" style="margin-top:16px">${LIVE?`<button class="btn" data-opencam="photo">Take a photo</button><button class="btn" data-opencam="video">Record a video</button>`:`<label class="btn" for="cam">Take a photo</label><label class="btn" for="vcam">Record a video</label>`}<label class="btn alt" for="vfile">Upload a video</label><label class="btn sun" for="mfiles">Photo dump</label></div>
   <p class="hint" style="margin-top:8px"><b>Photo dump:</b> pick up to 10 photos at once and add a song. Videos can be up to 15 seconds. Pick a filter before you film and you’ll see it live! Moving effects like Hearts, Sparkle and Disco come alive on videos.</p>
   <div class="chips" aria-label="Sample scenes"><span style="align-self:center;font-weight:700">No photo handy? Try:</span>${['sunset','ocean','city','meadow','peaks'].map(s=>`<button data-scene="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div></div>`;
-  return`<div class="pad"><div class="stage"><div class="cbox">${vid?'<canvas id="vcan" width="480" height="480" aria-label="Video preview"></canvas>':`<img id="big" alt="Preview with ${esc(cur)} filter">`}<div class="stk" id="stk"></div></div>${vid?`<button class="psnd" id="psnd" aria-label="${psnd?'Turn preview sound off':'Turn preview sound on'}">${psnd?SPK_ON:SPK_OFF}</button>`:''}</div>
-  <div class="seg"><button data-tray="f" aria-pressed="${tray==='f'}">Filters</button><button data-tray="s" aria-pressed="${tray==='s'}">Stickers${stk.length?` (${stk.length})`:''}</button>${vid?`<button data-tray="e" aria-pressed="${tray==='e'}">Edit</button><button data-tray="m" aria-pressed="${tray==='m'}">Music${music?' \u2713':''}</button>`:''}</div>
+  return`<div class="pad"><div class="stage"><div class="cbox">${vid?'<canvas id="vcan" width="480" height="480" aria-label="Video preview"></canvas>':`<img id="big" alt="Preview with ${esc(cur)} filter">`}<div class="stk" id="stk"></div>${frame!=='none'?`<img class="frov" alt="" src="${frameURL()}">`:''}</div>${vid||music?`<button class="psnd" id="psnd" aria-label="${psnd?'Turn preview sound off':'Turn preview sound on'}">${psnd?SPK_ON:SPK_OFF}</button>`:''}</div>
+  <div class="seg"><button data-tray="f" aria-pressed="${tray==='f'}">Filters</button><button data-tray="s" aria-pressed="${tray==='s'}">Stickers${stk.length?` (${stk.length})`:''}</button><button data-tray="r" aria-pressed="${tray==='r'}">Frames${frame!=='none'?' \u2713':''}</button>${vid?`<button data-tray="e" aria-pressed="${tray==='e'}">Edit</button>`:''}<button data-tray="m" aria-pressed="${tray==='m'}">Music${music?' \u2713':''}</button></div>
   <div class="tools" id="tools"></div>
-  ${tray==='e'&&vid?editTray():tray==='m'&&vid?musicTray():tray==='f'?`<div class="strip" id="strip">${FILTERS.filter(f=>!f.v||vid).map(f=>`<button data-f="${f.n}" aria-pressed="${f.n===cur}"><img alt="">${f.n}</button>`).join('')}</div>`:`<form class="txrow" id="txf"><input name="t" maxlength="30" placeholder="Add your own words\u2026" aria-label="Words to add"><button class="btn">Add text</button></form><div class="strip sbox" id="sstrip">${Object.entries(STK).filter(([k])=>!k.startsWith('txt')).map(([k,d])=>`<button data-stk="${k}" aria-label="Add ${esc(d.n)} sticker"><img alt="" src="${simg(k)}">${esc(d.n)}</button>`).join('')}</div>`}
+  ${tray==='e'&&vid?editTray():tray==='m'?musicTray():tray==='r'?frameTray():tray==='f'?`<div class="strip" id="strip">${FILTERS.filter(f=>!f.v||vid).map(f=>`<button data-f="${f.n}" aria-pressed="${f.n===cur}"><img alt="">${f.n}</button>`).join('')}</div>`:`<form class="txrow" id="txf"><input name="t" maxlength="30" placeholder="Add your own words\u2026" aria-label="Words to add"><button class="btn">Add text</button></form><div class="strip sbox" id="sstrip">${Object.entries(STK).filter(([k])=>!k.startsWith('txt')).map(([k,d])=>`<button data-stk="${k}" aria-label="Add ${esc(d.n)} sticker"><img alt="" src="${simg(k)}">${esc(d.n)}</button>`).join('')}</div>`}
   <textarea id="cap" placeholder="Write a caption…" maxlength="300" aria-label="Caption">${esc(draft)}</textarea>
   <div class="aud">${aud}</div>
   <div class="row"><button class="btn" id="share" ${posting?'disabled':''}>${posting?'Posting…':vid?'Share video':'Share post'}</button><button class="btn sun" id="tostory" ${posting?'disabled':''}>Add to story</button><button class="btn alt" id="swap">Change photo</button></div>
@@ -569,7 +575,7 @@ function render(keep){
   if(view==='chat'||view==='group'){if(!keep)scrollTo(0,document.documentElement.scrollHeight)}else if(keep)scrollTo(0,y);else scrollTo(0,0);
   const m=$('.modal');if(m&&!keep)m.remove();else if(m){const p=allPosts().find(x=>x.id===m.dataset.id);if(p)m.querySelector('.post').outerHTML=postHTML(p);else m.remove()}
 }
-function go(v,id){if(v!=='chat'&&chatWith)closeChat();if(v!=='group'&&gWith)closeGroup();if(v==='group'){openGroup(id)}if(v==='chat'){openChat(id)}view=v;if(v==='profile'){prof=id;editing=false;preview=false}render()}
+function go(v,id){if(v!=='create'&&!vid){try{stopMusic()}catch(e){}}if(v!=='chat'&&chatWith)closeChat();if(v!=='group'&&gWith)closeGroup();if(v==='group'){openGroup(id)}if(v==='chat'){openChat(id)}view=v;if(v==='profile'){prof=id;editing=false;preview=false}render()}
 
 /* ---------- stickers (hand-drawn, die-cut) ---------- */
 const INK='#2b2230',Pp=d=>new Path2D(d);
@@ -643,18 +649,52 @@ function loadVideo(f){if(!f)return;
     if(!isFinite(v.duration)){let fixed=false;const fix=()=>{if(fixed||!isFinite(v.duration))return;fixed=true;v.removeEventListener('durationchange',fix);start()};v.addEventListener('durationchange',fix);v.currentTime=1e101;setTimeout(()=>{if(!fixed){fixed=true;start()}},3000);return}
     start();function start(){
     v.currentTime=Math.min(1,(isFinite(v.duration)&&v.duration||3)/3);
-    v.addEventListener('seeked',()=>{cleanupVideo();multi=null;vid=v;vurl=u;src=null;stk=[];sel=-1;cur='Original';speed=1;tray='f';trimS=0;trimE=+Math.min(15,v.duration||15).toFixed(1);
+    v.addEventListener('seeked',()=>{cleanupVideo();multi=null;vid=v;vurl=u;src=null;stk=[];sel=-1;cur='Original';speed=1;tray='f';frame='none';trimS=0;trimE=+Math.min(15,v.duration||15).toFixed(1);
       vframe=document.createElement('canvas');vframe.width=vframe.height=480;
       vthumb=document.createElement('canvas');vthumb.width=vthumb.height=168;const s=Math.min(v.videoWidth,v.videoHeight);vthumb.getContext('2d').drawImage(v,(v.videoWidth-s)/2,(v.videoHeight-s)/2,s,s,0,0,168,168);
       v.currentTime=0;v.play().catch(()=>{});render();
       if(v.duration>15.5)toast('Videos can be up to 15 seconds, so we’ll use the first 15.')},{once:true})}};
   v.onerror=()=>{URL.revokeObjectURL(u);toast('That video could not be opened. Try an MP4 or MOV.')}}
 ['vcam','vfile'].forEach(id=>$('#'+id).addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''}));
+/* ---------- cute frames (drawn on top of photos and videos) ---------- */
+const FRAMES=[{k:'none',n:'No frame'},{k:'polaroid',n:'Polaroid'},{k:'hearts',n:'Hearts'},{k:'flowers',n:'Flowers'},{k:'stars',n:'Stars'},{k:'scallop',n:'Scallop'},{k:'film',n:'Film'},{k:'checks',n:'Checkers'},{k:'sparkle',n:'Sparkle'},{k:'bows',n:'Bows'}];
+let frame='none';const FRC={};
+function frameCanvas(k,W){const key=k+'@'+W;if(FRC[key])return FRC[key];const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');FRC[key]=c;if(k==='none')return c;
+  const b=W*.075,L=W/240,m=b/2;x.lineJoin='round';x.lineCap='round';x.strokeStyle=INK;
+  const rr=(a,y,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,y,w,h,r);else x.rect(a,y,w,h)};
+  const hole=(i,bot,r)=>{x.save();x.globalCompositeOperation='destination-out';rr(i,i,W-2*i,W-i-bot,r);x.fill();x.restore()};
+  const edge=(i,bot,r)=>{x.lineWidth=2.6*L;rr(i,i,W-2*i,W-i-bot,r);x.stroke();x.lineWidth=3*L;rr(1.5*L,1.5*L,W-3*L,W-3*L,W*.03);x.stroke()};
+  const band=(fill,i=b,bot=i,r=W*.035)=>{x.fillStyle=fill;x.fillRect(0,0,W,W);hole(i,bot,r);edge(i,bot,r)};
+  const pts=n=>{const a=[],S=W-2*m;for(let i=0;i<n;i++){const t=i/n*4,sd=Math.floor(t),u=t-sd;a.push(sd===0?[m+u*S,m]:sd===1?[W-m,m+u*S]:sd===2?[W-m-u*S,W-m]:[m,W-m-u*S])}return a};
+  if(k==='polaroid'){band('#fffdf6',b*.75,b*2.4,W*.012);x.fillStyle='#ff8fb1';x.lineWidth=2*L;heart(x,W-b*1.6,W-b*1.2,b*.45);x.fillStyle='#ffd84d';star(x,W-b*2.8,W-b*1.15,b*.3)}
+  else if(k==='hearts'){band('#ffc7da');x.fillStyle='#ff6f9c';x.lineWidth=2*L;pts(20).forEach(([a,y],i)=>{x.fillStyle=i%2?'#ff6f9c':'#ffffff';heart(x,a,y,b*.3)})}
+  else if(k==='flowers'){band('#d6f0c2');const cols=['#ffb3c8','#fff07a','#c9b6ff','#ffc89a'];pts(16).forEach(([a,y],i)=>{x.lineWidth=1.6*L;x.fillStyle=cols[i%4];for(let j=0;j<5;j++){const an=j/5*Math.PI*2;x.beginPath();x.arc(a+Math.cos(an)*b*.17,y+Math.sin(an)*b*.17,b*.15,0,7);x.fill();x.stroke()}x.fillStyle='#ffd84d';x.beginPath();x.arc(a,y,b*.11,0,7);x.fill();x.stroke()})}
+  else if(k==='stars'){band('#3d3b72');pts(20).forEach(([a,y],i)=>{x.fillStyle=i%3?'#ffe066':'#ffffff';x.lineWidth=1.6*L;const pa=new Path2D(starPath(a,y,b*(i%3?.3:.2),b*(i%3?.13:.09)));x.fill(pa);x.stroke(pa)})}
+  else if(k==='scallop'){const col='#fff1c9';x.fillStyle=col;x.fillRect(0,0,W,W);hole(b,b,0);const n=11,S=W-2*b,r=S/n/2;
+    const dots=[];for(let i=0;i<=n;i++){const q=b+i*2*r;dots.push([q,b],[q,W-b],[b,q],[W-b,q])}
+    x.fillStyle=INK;dots.forEach(([a,y])=>{x.beginPath();x.arc(a,y,r+1.3*L,0,7);x.fill()});x.fillStyle=col;dots.forEach(([a,y])=>{x.beginPath();x.arc(a,y,r,0,7);x.fill()});
+    x.fillStyle=col;x.fillRect(0,0,W,b-2*L);x.fillRect(0,W-b+2*L,W,b);x.fillRect(0,0,b-2*L,W);x.fillRect(W-b+2*L,0,b,W);
+    x.fillStyle='#ff8fb1';pts(8).forEach(([a,y])=>{x.lineWidth=1.5*L;heart(x,a,y,b*.18)});x.lineWidth=3*L;rr(1.5*L,1.5*L,W-3*L,W-3*L,W*.03);x.stroke()}
+  else if(k==='film'){const h=b*1.4,sd=b*.35;x.fillStyle='#1f1b24';x.fillRect(0,0,W,h);x.fillRect(0,W-h,W,h);x.fillRect(0,0,sd,W);x.fillRect(W-sd,0,sd,W);
+    x.fillStyle='#fffdf6';const n=12,g=W/n;for(let i=0;i<n;i++){rr(i*g+g*.25,h*.28,g*.5,h*.44,L*3);x.fill();rr(i*g+g*.25,W-h*.72,g*.5,h*.44,L*3);x.fill()}}
+  else if(k==='checks'){const q=b/2;for(let yy=0;yy<W;yy+=q)for(let xx=0;xx<W;xx+=q){x.fillStyle=((xx+yy)/q)%2<1?'#ff9fbd':'#fffdf6';x.fillRect(xx,yy,q+.5,q+.5)}hole(b,b,W*.035);edge(b,b,W*.035)}
+  else if(k==='sparkle'){const g=x.createLinearGradient(0,0,W,W);g.addColorStop(0,'#ffb3d1');g.addColorStop(.5,'#c9b6ff');g.addColorStop(1,'#a8f0dc');band(g);x.fillStyle='#ffffff';pts(16).forEach(([a,y],i)=>star(x,a,y,b*(i%2?.22:.34)))}
+  else if(k==='bows'){band('#ffe3ee');x.fillStyle='#ffffff';pts(28).forEach(([a,y])=>{x.beginPath();x.arc(a,y,b*.07,0,7);x.fill()});
+    const bow=(a,y,s)=>{x.fillStyle='#ff6f9c';x.lineWidth=2*L;[[-1],[1]].forEach(([d])=>{x.beginPath();x.moveTo(a,y);x.bezierCurveTo(a+d*s*1.2,y-s*.9,a+d*s*1.4,y+s*.7,a,y);x.fill();x.stroke()});
+      [[-1],[1]].forEach(([d])=>{x.beginPath();x.moveTo(a,y);x.lineTo(a+d*s*.6,y+s*1.1);x.lineTo(a+d*s*.25,y+s*1.05);x.closePath();x.fill();x.stroke()});x.beginPath();x.arc(a,y,s*.28,0,7);x.fill();x.stroke()};
+    bow(b*1.1,b*1.0,b*.75);bow(W-b*1.1,b*1.0,b*.75);bow(b*1.1,W-b*1.5,b*.6);bow(W-b*1.1,W-b*1.5,b*.6);bow(W/2,b*.55,b*.55)}
+  return c}
+const addFrame=c=>{if(frame!=='none')c.getContext('2d').drawImage(frameCanvas(frame,c.width),0,0,c.width,c.width);return c};
+const frameURL=()=>frame==='none'?'':frameCanvas(frame,600).toDataURL('image/png');
+function paintFrames(){const ims=document.querySelectorAll('#frstrip img');if(!ims.length)return;const base=multi?multi[0]:vid?vthumb:src;if(!base)return;
+  const th=document.createElement('canvas');th.width=th.height=168;
+  ims.forEach(im=>{const k=im.dataset.fr,x=th.getContext('2d');x.clearRect(0,0,168,168);x.drawImage(paint(base,F(cur),168),0,0);x.drawImage(frameCanvas(k,168),0,0);im.src=th.toDataURL('image/jpeg',.8)})}
+const frameTray=()=>`<div class="strip" id="frstrip">${FRAMES.map(f=>`<button data-frame="${f.k}" aria-pressed="${f.k===frame}"><img alt="" data-fr="${f.k}">${f.n}</button>`).join('')}</div>`;
 const SKC={};const stkC=(k,px)=>{px=Math.min(600,Math.ceil(px/60)*60);const key=k+'@'+px;return SKC[key]||(SKC[key]=stkCanvas(k,px))};
 function drawFrame(c,t,bake){const W=c.width,fx=vframe.getContext('2d'),vw=vid.videoWidth,vh=vid.videoHeight,s=Math.min(vw,vh);
   fx.drawImage(vid,(vw-s)/2,(vh-s)/2,s,s,0,0,W,W);
   const x=c.getContext('2d');paintTo(x,vframe,F(cur),W,cur==='Glitch'?Math.floor(t*12):11,t);
-  if(bake)stk.forEach(o=>{const z=o.s*W;x.save();x.translate(o.x*W,o.y*W);x.rotate(o.r*Math.PI/180);x.drawImage(stkC(o.k,z*1.5),-z/2,-z/2,z,z);x.restore()})}
+  if(bake){stk.forEach(o=>{const z=o.s*W;x.save();x.translate(o.x*W,o.y*W);x.rotate(o.r*Math.PI/180);x.drawImage(stkC(o.k,z*1.5),-z/2,-z/2,z,z);x.restore()});addFrame(c)}}
 function vloop(){raf=0;const c=$('#vcan');if(!vid||!c)return;
   if(!recording&&(vid.currentTime>=trimE-.02||vid.currentTime<trimS-.05||vid.ended)){vid.currentTime=trimS;if(vid.paused)vid.play().catch(()=>{});if(psnd)playMusic(0)}
   if(vid.readyState>=2)drawFrame(c,performance.now()/1000,recording);
@@ -689,7 +729,7 @@ function renderMsgs(){const box=$('#msgs');if(!box)return;
     h+=`<div class="bub${m.me?' me':''}${m.k?' stkm':''}${m.c?' callm':''}" ${m.me?`data-mine="${esc(m.id)}" tabindex="0" role="button" aria-label="Your message. Tap for options"`:''}>${msgBody(m)}</div>`;
     if(m.me&&unsendId===m.id)h+=`<button class="unsend" data-unsend="${esc(m.id)}">Unsend</button>`});
   const lastMine=chatMine[chatMine.length-1],th=P(chatWith);
-  if(lastMine&&all[all.length-1].me&&th&&(th.seen[uid]||0)>=lastMine.t)h+='<p class="seen">Seen</p>';
+  if(lastMine&&all[all.length-1].me&&th)h+=(th.seen[uid]||0)>=lastMine.t?'<p class="seen">Seen ✓✓</p>':'<p class="seen">Sent ✓</p>';
   box.innerHTML=chatLoaded<2&&!all.length?'<p class="tstamp">Loading…</p>':h||`<div class="empty" style="padding:30px 10px">${av(chatWith,80)}<p style="margin-top:12px">Say hi to ${esc(P(chatWith).name.split(' ')[0])}! Send a message or a sticker.</p></div>`;
   box.dataset.done=1;updVoice();if(near)scrollTo(0,document.documentElement.scrollHeight)}
 function markSeen(){const th=chatTheirs[chatTheirs.length-1],m=ME();if(!th||!m||!canWrite||view!=='chat'||document.hidden)return;if((m.seen[chatWith]||0)<th.t)save({seen:{...m.seen,[chatWith]:th.t}})}
@@ -728,7 +768,7 @@ function gThreads(){const m=ME();if(!m)return[];return Object.values(allGroups()
 function chats(){
   const dm=threads().map(t=>({...t,kind:'dm',t:t.last.t})),gr=gThreads().map(t=>({...t,kind:'g',t:t.last.t})),all=[...dm,...gr].sort((a,b)=>b.t-a.t);
   const others=Object.keys(people).filter(o=>connected(o)&&!dm.some(t=>t.o===o));
-  const row=x=>x.kind==='dm'?`<button class="thread${x.unread?' new':''}" data-chat="${esc(x.o)}">${av(x.o,50)}<span class="tx"><b>${esc(P(x.o).name)}</b><small>${x.last.me?'You: ':''}${esc(x.last.s)}</small></span><time>${ago(x.t)}</time>${x.unread?'<i class="udot" aria-label="New messages"></i>':''}</button>`
+  const row=x=>x.kind==='dm'?`<button class="thread${x.unread?' new':''}" data-chat="${esc(x.o)}">${av(x.o,50)}<span class="tx"><b>${esc(P(x.o).name)}</b><small>${x.last.me?'You: ':''}${esc(x.last.s)}${x.last.me&&(P(x.o).seen[uid]||0)>=x.last.t?' · Seen':''}</small></span><time>${ago(x.t)}</time>${x.unread?'<i class="udot" aria-label="New messages"></i>':''}</button>`
     :`<button class="thread${x.unread?' new':''}" data-group="${esc(x.G.key)}">${gav(x.G,50)}<span class="tx"><b>${esc(x.G.name)}</b><small>${x.last.s==='Group created'?`${gMembers(x.G).length} members`:`${x.last.who===uid?'You':esc(P(x.last.who).name.split(' ')[0])}: ${esc(x.last.s)}`}</small></span><time>${ago(x.t)}</time>${x.unread?'<i class="udot" aria-label="New messages"></i>':''}</button>`;
   return`<div class="pad" style="padding-bottom:6px;display:flex;align-items:center;gap:10px"><h2 style="font-size:34px;flex:1">Chats</h2>${canWrite?'<button class="btn alt" data-go="newgroup">New group</button>':''}</div>
   ${all.length?all.map(row).join(''):`<div class="empty" style="padding-top:20px"><h2 style="color:var(--ink)">No chats yet</h2><p>Say hi to a friend, or start a group! You can chat with people you follow and people who follow you.</p></div>`}
@@ -767,7 +807,7 @@ function renderG(){
     h+=`<div class="bub${m.me?' me':''}${m.k?' stkm':''}${m.c?' callm':''}" ${m.me?`data-mine="${esc(m.id)}" tabindex="0" role="button" aria-label="Your message. Tap for options"`:''}>${msgBody(m)}</div>`;
     if(m.me&&unsendId===m.id)h+=`<button class="unsend" data-unsend="${esc(m.id)}">Unsend</button>`});
   const lm=gMine[gMine.length-1];
-  if(lm&&all.length&&all[all.length-1].me){const who=mem.filter(o=>o!==uid&&(P(o).gseen[gWith]||0)>=lm.t);if(who.length)h+=`<p class="seen">Seen by ${who.length<=3?who.map(o=>esc(P(o).name.split(' ')[0])).join(', '):who.length+' people'}</p>`}
+  if(lm&&all.length&&all[all.length-1].me){const oth=mem.filter(o=>o!==uid),who=oth.filter(o=>(P(o).gseen[gWith]||0)>=lm.t);h+=!who.length?'<p class="seen">Sent ✓</p>':who.length===oth.length&&oth.length>1?'<p class="seen">Seen by everyone ✓✓</p>':`<p class="seen">Seen by ${who.length<=3?who.map(o=>esc(P(o).name.split(' ')[0])).join(', '):who.length+' people'} ✓✓</p>`}
   if(!me&&G.members.includes(uid)&&P(uid).left.includes(gWith))h+=`<div class="empty">You left this group. <button class="btn alt" id="grejoin">Rejoin</button></div>`;
   else if(!me)h+='<p class="note" style="text-align:center;padding:16px">You’re not in this group any more.</p>';
   box.innerHTML=gLoaded<1&&!all.length?'<p class="tstamp">Loading…</p>':h||`<div class="empty" style="padding:30px 10px">${gav(G,90)}<p style="margin-top:12px">Welcome to ${esc(G.name)}! Say hi to everyone.</p></div>`;
@@ -978,10 +1018,10 @@ const trimLabel=()=>`${fmtD(trimS)} to ${fmtD(trimE)} · ${(trimE-trimS).toFixed
 function musicTray(){
   return`<div class="etray"><div class="mus">${TUNES.map(t=>`<button data-tune="${t.id}" aria-pressed="${!!music&&music.id===t.id}">${NOTE}${t.n}</button>`).join('')}<button data-tune="none" aria-pressed="${!music}">No music</button><label class="btn alt" for="mfile">Use my own song</label></div>
   ${music&&music.id==='own'?`<p style="margin:10px 0 0"><b>${esc(music.name)}</b></p><label class="rng">Song starts at <span id="mstl">${fmtD(music.start)}</span><input type="range" id="mst" min="0" max="${Math.max(0,Math.floor(music.buf.duration-1))}" step="1" value="${music.start}"></label>`:''}
-  ${multi?'':`<label class="rng">Your video’s sound<input type="range" id="ovol" min="0" max="1" step="0.05" value="${ovol}"></label>`}
+  ${multi||!vid?'':`<label class="rng">Your video’s sound<input type="range" id="ovol" min="0" max="1" step="0.05" value="${ovol}"></label>`}
   <label class="rng">Music volume<input type="range" id="mvol" min="0" max="1" step="0.05" value="${mvol}"></label>
   <p class="hint">Spotify and Apple Music songs are copy-protected, so they can’t be added to posts here. Pick one of our original tunes or use a song file you own.</p></div>`}
-document.addEventListener('input',e=>{const t=e.target;if(!vid&&!multi)return;
+document.addEventListener('input',e=>{const t=e.target;if(!vid&&!multi&&!src)return;
   if(vid&&(t.id==='trs'||t.id==='tre')){let s=+$('#trs').value,en=+$('#tre').value;
     if(t.id==='trs'){s=Math.min(s,(vid.duration||15)-1);if(en-s<1)en=Math.min(vid.duration,s+1);if(en-s>15)en=s+15}else{en=Math.max(en,1);if(en-s<1)s=Math.max(0,en-1);if(en-s>15)s=en-15}
     trimS=+s.toFixed(1);trimE=+en.toFixed(1);$('#trs').value=trimS;$('#tre').value=trimE;$('#trl').textContent=trimLabel();vid.currentTime=t.id==='trs'?trimS:Math.max(trimS,trimE-.5);if(psnd)playMusic(vOff())}
@@ -1014,7 +1054,7 @@ async function shareVideo(toStory){
     if(!a||!a.id)throw new Error('upload');
     const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'video',vid:'/_blob/'+a.id,img,filter:cur,sp:speed,mu:music?music.name:'',cap:draft.trim(),t:Date.now()};
     if(toStory){recording=false;applyVol();cleanupVideo();return addStory(post)}
-    recording=false;applyVol();cleanupVideo();$('#main').innerHTML='';stk=[];sel=-1;tray='f';draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
+    recording=false;applyVol();cleanupVideo();$('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
     toast(ME().priv?'Video posted for your approved followers':'Video posted! Everyone on Glimpse can see it.');
   }catch(e){recording=false;applyVol();vid&&(vid.playbackRate=speed,vid.play().catch(()=>{}));render(true);
     toast(e&&e.message==='big'?'That video came out too big. Try a shorter one.':'Your video could not be posted. Please try again.')}
@@ -1022,6 +1062,7 @@ async function shareVideo(toStory){
 
 /* ---------- create flow ---------- */
 function paintEditor(){
+  try{paintFrames()}catch(e){}
   if(multi){paintDump();return}
   if(vid){document.querySelectorAll('#strip button').forEach(b=>{b.querySelector('img').src=paint(vthumb,F(b.dataset.f),168,11,b.dataset.f==='Beat'?.25:0).toDataURL('image/jpeg',.8)});vid.playbackRate=speed;if(vid.paused&&!recording)vid.play().catch(()=>{});if(!raf)raf=requestAnimationFrame(vloop);drawStk();return}
   $('#big').src=paint(src,F(cur),600).toDataURL('image/jpeg',.9);
@@ -1029,7 +1070,7 @@ function paintEditor(){
   document.querySelectorAll('#strip button').forEach(b=>{b.querySelector('img').src=paint(th,F(b.dataset.f),168).toDataURL('image/jpeg',.8)});
   drawStk();
 }
-function setSrc(img){const c=document.createElement('canvas');c.width=c.height=600;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,600,600);cleanupVideo();multi=null;src=c;cur='Original';stk=[];sel=-1;render()}
+function setSrc(img){const c=document.createElement('canvas');c.width=c.height=600;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,600,600);cleanupVideo();multi=null;src=c;cur='Original';frame='none';stk=[];sel=-1;render()}
 $('#avfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f||!ME())return;const im=new Image();
   im.onload=async()=>{const c=document.createElement('canvas');c.width=c.height=320;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,320,320);URL.revokeObjectURL(im.src);toast('Uploading your photo…');
     const old=ME().pic,pic=await uploadPic(c,140);if(ASSETS&&old&&old.startsWith('/_blob/'))ASSETS.delete(old.slice(7)).catch(()=>{});save({pic});toast('Looking cute!')};
@@ -1041,11 +1082,11 @@ let multi=null;const MAXD=10;
 function cropSq(im){const c=document.createElement('canvas');c.width=c.height=600;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,600,600);return c}
 const loadImg=f=>new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const c=cropSq(im);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
 async function loadMulti(files,append){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp|gif)$/i.test(f.name));if(!files.length)return;
-  if(!append&&files.length===1){const c=await loadImg(files[0]);if(!c)return toast('That file could not be opened. Try a JPEG or PNG.');cleanupVideo();multi=null;src=c;cur='Original';stk=[];sel=-1;return render()}
+  if(!append&&files.length===1){const c=await loadImg(files[0]);if(!c)return toast('That file could not be opened. Try a JPEG or PNG.');cleanupVideo();multi=null;src=c;cur='Original';frame='none';stk=[];sel=-1;return render()}
   const room=MAXD-(append&&multi?multi.length:0);if(room<=0)return toast('A photo dump can have up to 10 photos.');
   const extra=files.length>room;files=files.slice(0,room);toast('Adding '+files.length+' photo'+(files.length>1?'s':'')+'…');
   const cs=(await Promise.all(files.map(loadImg))).filter(Boolean);if(!cs.length)return toast('Those files could not be opened. Try JPEGs or PNGs.');
-  if(append&&multi)multi=[...multi,...cs];else{cleanupVideo();src=null;stk=[];sel=-1;multi=cs;cur='Original';tray='f'}
+  if(append&&multi)multi=[...multi,...cs];else{cleanupVideo();src=null;stk=[];sel=-1;multi=cs;cur='Original';tray='f';frame='none'}
   render(append);toast(extra?'A photo dump can have up to 10 photos, so we kept the first 10.':cs.length<files.length?'Some photos could not be opened.':multi.length+' photos ready!')}
 $('#mfiles').addEventListener('change',e=>{const f=e.target.files;loadMulti(f,false).finally(()=>e.target.value='')});
 $('#mfiles2').addEventListener('change',e=>{const f=e.target.files;loadMulti(f,true).finally(()=>e.target.value='')});
@@ -1053,12 +1094,12 @@ function dumpEditor(aud){const n=multi.length,showM=tray==='m';
   return`<div class="pad"><div class="stage"><div class="car"><div class="track" id="mtrack">${multi.map((c,i)=>`<img alt="Photo ${i+1} of ${n} with ${esc(cur)} filter">`).join('')}</div><span class="cnt">1/${n}</span><button class="cdir l" data-cdir="-1" aria-label="Previous photo">‹</button><button class="cdir r" data-cdir="1" aria-label="Next photo">›</button></div><button class="psnd" id="psnd" aria-label="${psnd?'Turn preview sound off':'Turn preview sound on'}">${psnd?SPK_ON:SPK_OFF}</button></div>
   <div class="mthumbs" aria-label="Your photos">${multi.map((c,i)=>`<span class="mt"><img alt="Photo ${i+1}" data-mi="${i}"><button data-mx="${i}" aria-label="Remove photo ${i+1}">×</button></span>`).join('')}${n<MAXD?`<label class="madd" for="mfiles2" aria-label="Add more photos">+</label>`:''}</div>
   <p class="hint">${n} of ${MAXD} photos · swipe to see them all. One filter goes on every photo.</p>
-  <div class="seg"><button data-tray="f" aria-pressed="${!showM}">Filters</button><button data-tray="m" aria-pressed="${showM}">Music${music?' ✓':''}</button></div>
-  ${showM?musicTray():`<div class="strip" id="strip">${FILTERS.filter(f=>!f.v).map(f=>`<button data-f="${f.n}" aria-pressed="${f.n===cur}"><img alt="">${f.n}</button>`).join('')}</div>`}
+  <div class="seg"><button data-tray="f" aria-pressed="${tray!=='m'&&tray!=='r'}">Filters</button><button data-tray="r" aria-pressed="${tray==='r'}">Frames${frame!=='none'?' ✓':''}</button><button data-tray="m" aria-pressed="${showM}">Music${music?' ✓':''}</button></div>
+  ${showM?musicTray():tray==='r'?frameTray():`<div class="strip" id="strip">${FILTERS.filter(f=>!f.v).map(f=>`<button data-f="${f.n}" aria-pressed="${f.n===cur}"><img alt="">${f.n}</button>`).join('')}</div>`}
   <textarea id="cap" placeholder="Write a caption…" maxlength="300" aria-label="Caption">${esc(draft)}</textarea>
   <div class="aud">${aud}</div>
   <div class="row"><button class="btn" id="share" ${posting?'disabled':''}>${posting?'Posting…':'Share photo dump'}</button><button class="btn alt" id="swap">Start over</button></div></div>`}
-function paintTrack(){const ims=document.querySelectorAll('#mtrack img');multi.forEach((c,i)=>{if(ims[i]){ims[i].src=paint(c,F(cur),600).toDataURL('image/jpeg',.88);ims[i].alt=`Photo ${i+1} of ${multi.length} with ${cur} filter`}})}
+function paintTrack(){const ims=document.querySelectorAll('#mtrack img');multi.forEach((c,i)=>{if(ims[i]){ims[i].src=addFrame(paint(c,F(cur),600)).toDataURL('image/jpeg',.88);ims[i].alt=`Photo ${i+1} of ${multi.length} with ${cur} filter`}})}
 function paintDump(){paintTrack();
   document.querySelectorAll('.mt img').forEach(im=>{const c=multi[+im.dataset.mi];if(c){const th=document.createElement('canvas');th.width=th.height=128;th.getContext('2d').drawImage(c,0,0,128,128);im.src=th.toDataURL('image/jpeg',.8)}});
   const th=document.createElement('canvas');th.width=th.height=168;th.getContext('2d').drawImage(multi[0],0,0,168,168);
@@ -1072,24 +1113,45 @@ async function shareMulti(){
   posting=true;draft=$('#cap').value;stopMusic();render(true);const btn=()=>$('#share');
   try{const imgs=[];
     for(let i=0;i<multi.length;i++){const b=btn();if(b)b.textContent=`Posting photo ${i+1} of ${multi.length}…`;
-      const u=await uploadPic(paint(multi[i],F(cur),600),360);if(!u.startsWith('/_blob/'))throw 0;imgs.push(u)}
+      const u=await uploadPic(addFrame(paint(multi[i],F(cur),600)),360);if(!u.startsWith('/_blob/'))throw 0;imgs.push(u)}
     let au='';if(music){const b=btn();if(b)b.textContent='Adding your song…';const w=await dumpAudio(multi.length);if(w){const a=await ASSETS.upload(w);if(!a||!a.id)throw 0;au='/_blob/'+a.id}}
     const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'multi',img:imgs[0],imgs,au,mu:au&&music?music.name:'',filter:cur,cap:draft.trim(),t:Date.now()};
     if(JSON.stringify({...ME(),posts:[post,...ME().posts]}).length>250000)throw 'room';
-    posting=false;multi=null;psnd=false;applyVol();$('#main').innerHTML='';tray='f';draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
+    posting=false;multi=null;psnd=false;applyVol();$('#main').innerHTML='';tray='f';frame='none';draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
     toast(ME().priv?'Photo dump posted for your approved followers':'Photo dump posted! Tap the speaker to hear the song.')}
   catch(e){posting=false;render(true);toast(e==='room'?'No room for more posts. Delete a few older posts first.':'Your photo dump could not be posted. Please try again.')}}
 async function share(toStory){
-  posting=true;draft=$('#cap').value;render(true);
-  const out=addStickers(paint(src,F(cur),600));let img='';
+  posting=true;draft=$('#cap').value;stopMusic();render(true);
+  const out=addFrame(addStickers(paint(src,F(cur),600)));let img='';
   img=await uploadPic(out,360);
+  let au='';if(music&&ASSETS&&!toStory){const b=$('#share');if(b)b.textContent='Adding your song…';try{const w=await dumpAudio(5);if(w){const a=await ASSETS.upload(w);if(a&&a.id)au='/_blob/'+a.id}}catch(e){}
+    if(!au){posting=false;render(true);return toast('Your song couldn’t be added. Try again, or pick “No music”.')}}
   posting=false;
-  const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),img,filter:cur,cap:draft.trim(),t:Date.now()};
+  const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),img,filter:cur,cap:draft.trim(),t:Date.now(),...(au?{imgs:[img],au,mu:music.name}:{})};
+  if(au){music=null;psnd=false;applyVol()}
   if(toStory)return addStory(post);
   if(JSON.stringify({...ME(),posts:[post,...ME().posts]}).length>250000){render(true);return toast('No room for more photos. Delete a few older posts first.')}
-  $('#main').innerHTML='';stk=[];sel=-1;tray='f';src=null;draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
+  $('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';src=null;draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
   toast(ME().priv?'Posted for your approved followers':'Posted! Everyone on Glimpse can see it.');
 }
+
+/* ---------- who saw your posts: each viewer writes pv/<owner>/v/<viewer>; only the owner (and that viewer) can read it ---------- */
+let PSEEN={};try{PSEEN=JSON.parse(localStorage.getItem('glimpse-pseen')||'{}')||{}}catch(e){}
+let PVIEWS={},pviewsErr=false,pviewsSub=null;const PVSENT={},PVBASE={},pvTimers={},pvWait={};
+function savePSeen(){const ks=Object.keys(PSEEN);if(ks.length>3000)ks.sort((a,b)=>PSEEN[a]-PSEEN[b]).slice(0,ks.length-3000).forEach(k=>delete PSEEN[k]);try{localStorage.setItem('glimpse-pseen',JSON.stringify(PSEEN))}catch(e){}}
+function scanSeen(){if(mode!=='ready'||!ME()||document.hidden||!canWrite)return;const H=innerHeight;
+  document.querySelectorAll('.post[data-owner]').forEach(el=>{const o=el.dataset.owner,id=el.dataset.id;if(o===uid||!P(o)||PSEEN[id])return;const r=el.getBoundingClientRect(),vis=Math.min(r.bottom,H)-Math.max(r.top,0);
+    if(vis>Math.min(r.height,H)*.5){if(!pvWait[id]){pvWait[id]=Date.now();return}if(Date.now()-pvWait[id]<900)return;delete pvWait[id];PSEEN[id]=Date.now();savePSeen();clearTimeout(pvTimers[o]);pvTimers[o]=setTimeout(()=>flushPV(o),2000)}else delete pvWait[id]})}
+setInterval(scanSeen,700);
+async function flushPV(o){if(!DB||!canWrite||!P(o))return;
+  if(!PVBASE[o]){let base={};try{const sn=await DB.doc(`pv/${o}/v/${uid}`).get();if(sn.exists)base=(sn.data()||{}).s||{}}catch(e){}PVBASE[o]=base}
+  const ids=new Set(P(o).posts.map(x=>x.id)),m={};Object.entries(PVBASE[o]).forEach(([k,v])=>{if(ids.has(k)&&+v)m[k]=+v});ids.forEach(k=>{if(PSEEN[k]&&!m[k])m[k]=PSEEN[k]});
+  const key=JSON.stringify(m);if(PVSENT[o]===key)return;PVSENT[o]=key;PVBASE[o]=m;DB.doc(`pv/${o}/v/${uid}`).set({s:m,t:Date.now()}).catch(()=>{delete PVSENT[o]})}
+function watchPViews(){if(pviewsSub||!DB||!uid)return;pviewsSub=DB.collection(`pv/${uid}/v`).onSnapshot(q=>{const v={};q.docs.forEach(d=>{const x=d.data()||{};if(x.s&&typeof x.s==='object')v[d.id]=x.s});PVIEWS=v;pviewsErr=false;updPV()},()=>{pviewsErr=true;pviewsSub=null;updPV()})}
+const pviewersOf=pid=>Object.entries(PVIEWS).filter(([v,m])=>v!==uid&&P(v)&&+m[pid]).map(([v,m])=>({v,t:+m[pid]})).sort((a,b)=>b.t-a.t);
+function pvList(pid){const l=pviewersOf(pid);return`<h3>👁 Seen by ${l.length}</h3>${pviewsErr?'<p>Viewers can’t be shown yet. Whoever runs this Glimpse needs to paste the newest rules into Firebase (Firestore Database → Rules → Publish).</p>':l.length?`<div class="vlist">${l.map(r=>`<div>${av(r.v,34)}<b>${esc(P(r.v).name)}</b><time>${ago(r.t)}</time></div>`).join('')}</div>`:'<p>No one has seen this post yet.</p>'}<p class="hint">Only you can see this list. Views count from when this feature was added.</p>`}
+function updPV(){document.querySelectorAll('[data-pv]').forEach(b=>{const sp=b.querySelector('span');if(sp)sp.textContent=pviewersOf(b.dataset.pv).length});const m=$('.pvm .pvbody');if(m)m.innerHTML=pvList(m.dataset.pid)}
+function openPV(pid){const m=document.createElement('div');m.className='modal pvm';m.innerHTML=`<div class="card"><button class="x" aria-label="Close">×</button><div class="pvbody" data-pid="${esc(pid)}">${pvList(pid)}</div></div>`;document.body.append(m);m.querySelector('.x').focus()}
 
 /* ---------- stories: photos and videos that disappear after 24 hours ---------- */
 const DAY=864e5;let stKeep=false;const alive=x=>x.keep||Date.now()-x.t<DAY;
@@ -1101,7 +1163,7 @@ const lastSt=id=>{const l=liveSt(id);return l.length?l[l.length-1].t:0};
 const stRank=id=>!seeSt(id)||!liveSt(id).length?0:unseenSt(id)?2:1;
 function markStSeen(id){if(STSEEN[id])return;STSEEN[id]=Date.now();const cut=Date.now()-2*DAY;for(const k in STSEEN)if(STSEEN[k]<cut)delete STSEEN[k];try{localStorage.setItem('glimpse-stseen',JSON.stringify(STSEEN))}catch(e){}}
 function addStory(post){const st={id:'s'+post.id.slice(1),img:post.img,vid:post.vid||'',filter:post.filter,cap:post.cap,keep:stKeep,t:Date.now()};const kept=stKeep;stKeep=false;
-  posting=false;$('#main').innerHTML='';stk=[];sel=-1;tray='f';src=null;draft='';view='feed';
+  posting=false;$('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';src=null;draft='';view='feed';
   save({stories:[...ME().stories.filter(alive),st]});scrollTo(0,0);
   toast((ME().priv?'Added to your story for your approved followers. ':'Added to your story! ')+(kept?'It stays until you delete it.':'It disappears in 24 hours.'))}
 function pruneStories(){const m=ME();if(!m||!canWrite)return;const old=m.stories.filter(x=>!alive(x));if(!old.length)return;
@@ -1234,7 +1296,7 @@ document.addEventListener('click',e=>{
   if(d.user)return go('profile',d.user);
   if(d.cdir){const car=t.closest('.car'),tr=car.querySelector('.track'),i=carGo(tr,carIdx(tr)+ +d.cdir);if(car.dataset.pid&&car.dataset.pid===carState.pid){carState.idx=i;clearInterval(carState.timer);carState.timer=setInterval(carTick,3000)}return}
   if(d.au)return toggleCar(t);
-  if(d.mx!==undefined&&multi){multi.splice(+d.mx,1);if(multi.length===1){src=multi[0];multi=null;stopMusic();stk=[];sel=-1;tray='f'}else if(!multi.length){multi=null;stopMusic()}return render()}
+  if(d.mx!==undefined&&multi){multi.splice(+d.mx,1);if(multi.length===1){src=multi[0];multi=null;stopMusic();stk=[];sel=-1;tray='f';frame='none'}else if(!multi.length){multi=null;stopMusic()}return render()}
   if(d.play){stopCar();return playVoice(d.play,d.src)}
   if(d.tune)return pickTune(d.tune);
   if(t.id==='psnd'){psnd=!psnd;ensureAudio();if(psnd)playMusic(vOff());else stopMusic();applyVol();t.innerHTML=psnd?SPK_ON:SPK_OFF;t.setAttribute('aria-label',psnd?'Turn preview sound off':'Turn preview sound on');return}
@@ -1253,13 +1315,14 @@ document.addEventListener('click',e=>{
   if(t.classList.contains('cbtn')){openC[pid]=!openC[pid];render(true);const i=document.querySelector(`[data-id="${pid}"] input`);i&&i.focus();return}
   if(t.classList.contains('del')){const p=ME().posts.find(x=>x.id===pid);if(!p)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.style.color='var(--pink)';return toast('Tap the bin again to delete this post')}
     if(ASSETS)[p.img,p.vid,p.au,...(p.imgs||[])].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})});const m=$('.modal');m&&m.remove();save({posts:ME().posts.filter(x=>x.id!==pid)});return toast('Post deleted')}
-  if(d.scene){cleanupVideo();multi=null;src=scene(d.scene,Math.floor(Math.random()*999));cur='Original';stk=[];sel=-1;return render()}
+  if(d.scene){cleanupVideo();multi=null;src=scene(d.scene,Math.floor(Math.random()*999));cur='Original';frame='none';stk=[];sel=-1;return render()}
   if(d.f&&multi){cur=d.f;document.querySelectorAll('#strip button').forEach(b=>b.setAttribute('aria-pressed',b===t));paintTrack();return}
   if(d.f&&vid){cur=d.f;document.querySelectorAll('#strip button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(d.speed){speed=+d.speed;vid&&(vid.playbackRate=speed);document.querySelectorAll('.speed button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(t.classList.contains('snd')){const v=t.parentNode.querySelector('video');const on=v.muted;document.querySelectorAll('video.shot').forEach(o=>{o.muted=true});document.querySelectorAll('.snd').forEach(b=>{b.innerHTML=SPK_OFF;b.setAttribute('aria-label','Turn sound on')});if(on){stopCar();v.muted=false;v.play().catch(()=>{});t.innerHTML=SPK_ON;t.setAttribute('aria-label','Turn sound off')}return}
   if(d.f){cur=d.f;document.querySelectorAll('#strip button').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#big').src=paint(src,F(cur),600).toDataURL('image/jpeg',.9);$('#big').alt='Preview with '+cur+' filter';return}
   if(d.tray){tray=d.tray;sel=-1;return render(true)}
+  if(d.frame){frame=d.frame;return render(true)}
   if(d.stk){stk.push({k:d.stk,x:.5+(Math.random()-.5)*.3,y:.5+(Math.random()-.5)*.3,s:STK[d.stk].word?.34:.26,r:Math.round((Math.random()-.5)*24)});sel=stk.length-1;drawStk();const b=document.querySelector('[data-tray=s]');b&&(b.textContent=`Stickers (${stk.length})`);return}
   if(t.classList.contains('sx')||d.tool==='del'){if(sel<0)return;stk.splice(sel,1);sel=-1;drawStk();const b=document.querySelector('[data-tray=s]');b&&(b.textContent='Stickers'+(stk.length?` (${stk.length})`:''));return}
   if(d.tool){const s=stk[sel];if(!s)return;if(d.tool==='smaller')s.s=clamp(s.s*.85,.08,1.2);if(d.tool==='bigger')s.s=clamp(s.s*1.18,.08,1.2);if(d.tool==='left')s.r-=15;if(d.tool==='right')s.r+=15;styleSt(sel);return}
@@ -1269,6 +1332,7 @@ document.addEventListener('click',e=>{
   if(t.id==='keepst'){stKeep=!stKeep;return render(true)}
   if(d.newstory){if(!canWrite)return;go('create');return toast('Pick a photo or video, then tap “Add to story”')}
   if(d.story)return openStory(d.story);
+  if(d.pv)return openPV(d.pv);
   if(d.hl){const [o,hid]=d.hl.split('|');return openHighlight(o,hid)}
   if(d.newhl){if(liveSt(uid).length){openStory(uid);return toast('Tap ⭐ Highlight to add this story to your profile')}go('create');return toast('Post a story first, then open it and tap ⭐ Highlight')}
   if(t.id==='edit'){editing=!editing;return render(true)}
@@ -1337,7 +1401,7 @@ function openLink(link){link=String(link||'');const [k,a,b]=link.split(':');
   if(k==='profile'&&P(a))return go('profile',a);
   if(k==='post'&&P(a)){go('profile',a);setTimeout(()=>{const x=document.querySelector(`[data-open="${CSS.escape(b||'')}"]`);x&&x.click()},300)}}
 function firstOpen(){if(openDone)return;openDone=true;const q=new URLSearchParams(location.search),l=q.get('open');
-  if(l){history.replaceState(null,'',location.pathname);setTimeout(()=>openLink(l),50)}else restoreSpot();updPush();setTimeout(pruneStories,2000);watchViews()}
+  if(l){history.replaceState(null,'',location.pathname);setTimeout(()=>openLink(l),50)}else restoreSpot();updPush();setTimeout(pruneStories,2000);watchViews();watchPViews()}
 /* ---------- standalone: smooth updates ----------
    When a new version is uploaded, the service worker installs it in the background. The page then reloads
    at a moment when nothing would be lost, and puts you back on the same screen and scroll position.
@@ -1421,7 +1485,7 @@ function camFrame(){const c=CAMS,v=c.video,cv=$('#camc');if(!cv||!v.videoWidth)r
 function closeCam(){const c=CAMS;if(!c)return;CAMS=null;cancelAnimationFrame(c.raf);try{c.rec&&c.rec.state!=='inactive'&&c.rec.stop()}catch(e){}
   if(c.stream)c.stream.getTracks().forEach(t=>t.stop());if(c.mic)c.mic.getTracks().forEach(t=>t.stop());c.el.remove()}
 function camPhoto(){const c=CAMS;if(!c||!c.video.videoWidth)return;const out=document.createElement('canvas');out.width=out.height=600;out.getContext('2d').drawImage(c.crop,0,0,600,600);
-  const f=c.f;closeCam();cleanupVideo();multi=null;src=out;cur=f;stk=[];sel=-1;tray='f';render()}
+  const f=c.f;closeCam();cleanupVideo();multi=null;src=out;cur=f;stk=[];sel=-1;tray='f';frame='none';render()}
 async function camRecord(){const c=CAMS;if(!c||c.rec)return;
   if(typeof MediaRecorder==='undefined'||!$('#camc').captureStream){closeCam();toast('This browser can’t record here. Opening your camera app instead.');return $('#vcam').click()}
   if(!c.mic){try{c.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){c.mic=null;toast('No microphone, so this video will be silent.')}}
