@@ -8,3 +8,6 @@ window.GLIMPSE_FIREBASE = {
   messagingSenderId: "436465789339",
   appId: "1:436465789339:web:1d5a1e9459b786e1b7993e"
 };
+
+// Notifications (optional): paste your Cloudflare worker link here, e.g. "https://glimpse-push.yourname.workers.dev"
+window.GLIMPSE_PUSH_URL = "";

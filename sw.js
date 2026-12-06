@@ -1,7 +1,9 @@
 // Glimpse service worker: offline app shell + serving /_blob/<id> media (photos, videos, voice notes).
-const SHELL='glimpse-shell-v1',BLOBS='glimpse-blobs';
+// Bump VERSION every time you upload a new Glimpse: that's how phones notice the update.
+const VERSION='3';
+const SHELL='glimpse-shell-v'+VERSION,BLOBS='glimpse-blobs';
 const FILES=['./','./index.html','./fb.js','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)).catch(()=>{}).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('glimpse-shell')&&k!==SHELL)await caches.delete(k);await self.clients.claim()})())});
 
 const asking={};
@@ -31,5 +33,14 @@ self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')retu
   const i=url.pathname.indexOf('/_blob/');
   if(i>=0){const id=url.pathname.slice(i+7);if(/^[A-Za-z0-9_\-.~:@+]+$/.test(id))e.respondWith(blobResponse(e,id));return}
   // app files: network first (so updates arrive), cache when offline
-  e.respondWith((async()=>{try{const r=await fetch(req);if(r.ok&&new URL(req.url).pathname.startsWith(new URL('./',self.location).pathname)){const c=await caches.open(SHELL);c.put(req,r.clone()).catch(()=>{})}return r}
+  e.respondWith((async()=>{try{const r=await fetch(req.url,{cache:'no-cache',credentials:'same-origin'});if(r.ok&&new URL(req.url).pathname.startsWith(new URL('./',self.location).pathname)){const c=await caches.open(SHELL);c.put(req,r.clone()).catch(()=>{})}return r}
     catch(err){const c=await caches.match(req,{ignoreSearch:true});if(c)return c;if(req.mode==='navigate'){const ix=await caches.match(new URL('./index.html',self.location).href);if(ix)return ix}throw err}})())});
+
+// ---- notifications ----
+self.addEventListener('push',e=>{let d={};try{const j=e.data?e.data.json():{};d=j.data||j.notification||j}catch(x){d={body:e.data?e.data.text():''}}
+  const icon=new URL('icon-192.png',self.registration.scope).href;
+  e.waitUntil(self.registration.showNotification(d.title||'Glimpse',{body:d.body||'Something new on Glimpse',icon,badge:icon,tag:d.tag||undefined,renotify:!!d.tag,data:{link:d.link||''}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const link=(e.notification.data&&e.notification.data.link)||'';
+  e.waitUntil((async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const c of cs){if(c.url.startsWith(self.registration.scope)){c.postMessage({type:'glimpse-open',link});try{return await c.focus()}catch(x){return}}}
+    return self.clients.openWindow(new URL('./?open='+encodeURIComponent(link),self.registration.scope).href)})())});

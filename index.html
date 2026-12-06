@@ -251,6 +251,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px;border:0;backgr
 .recbar i{width:12px;height:12px;border-radius:50%;background:#ff4f7e;animation:blink 1s infinite}
 .recbar span{flex:1}.recbar button{min-height:40px}
 .micb.on{background:#ff4f7e;color:#fff}
+.updbar{display:block;width:calc(100% - 24px);cursor:pointer;background:var(--acc);color:var(--on)}
 .offbar{position:sticky;top:0;z-index:6;margin:0 12px 6px;padding:6px 14px;font:700 17px/1.3 Gaegu,sans-serif;text-align:center;background:var(--sun);color:#2b2230;border:2px solid var(--ink);border-radius:var(--r2);box-shadow:2px 2px 0 var(--ink)}
 .speed{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .speed button{min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:var(--r2);background:var(--paper);font-size:17px}
@@ -283,6 +284,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px;border:0;backgr
     <button class="pill" id="pill" hidden aria-label="Your account privacy"></button>
   </header>
   <div class="offbar" id="offbar" role="status" hidden>You’re offline. Posts and messages will send when you’re back.</div>
+  <button class="offbar updbar" id="updbar" hidden>✨ Glimpse has an update. It’ll finish when you’re done, or tap to update now.</button>
   <main id="main"><p class="empty">Finding your friends…</p></main>
   <nav class="tabs" hidden>
     <button data-go="feed" aria-current="true"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4.2l8.6 7.1M5.6 10v9.8h4.6v-5.6h3.7v5.6h4.5V10"/></svg>Home</button>
@@ -444,7 +446,7 @@ function feed(){
   const ps=allPosts().filter(p=>p.user===uid||(follows(uid,p.user)&&canSee(p.user))).sort((a,b)=>b.t-a.t);
   const fr=ME().following.filter(P);
   return`<div class="people"><button data-user="${esc(uid)}">${av(uid,60)}<span class="n">You</span></button>${fr.map(id=>`<button data-user="${esc(id)}">${av(id,60)}<span class="n">${esc(P(id).name.split(' ')[0])}</span></button>`).join('')}<button data-go="friends"><span class="av add" style="--h:330;--s:60px">+</span><span class="n">Find friends</span></button></div>
-  ${slow&&navigator.onLine?'<p class="note">Your friends’ latest posts can’t be reached right now; this may be out of date.</p>':''}
+  ${pushNudge()}${slow&&navigator.onLine?'<p class="note">Your friends’ latest posts can’t be reached right now; this may be out of date.</p>':''}
   ${ps.map(postHTML).join('')||`<div class="empty"><h2 style="color:var(--ink);margin-bottom:8px">Your feed is quiet</h2><p>Follow friends to see their photos here, or share your first post.</p><div class="row" style="justify-content:center"><button class="btn" data-go="friends">Find friends</button><button class="btn alt" data-go="create">Create a post</button></div></div>`}`;
 }
 function friends(){
@@ -482,6 +484,7 @@ function profile(){
     if(canWrite)h+=`<div class="card"><div class="sw"><div style="flex:1"><h3>Private account</h3><p>${u.priv?'Only followers you approve can see your posts. New followers have to send a request.':'Everyone on Glimpse can see your posts and follow you without asking.'}</p></div><button class="switch" id="priv" role="switch" aria-checked="${u.priv}" aria-label="Private account"></button></div></div>`;
     h+=themeCard();
     h+=reqHTML();
+    h+=pushHTML();
     h+=appCard();
   }
   if(!me&&canWrite)h+=`<div class="row" style="padding:0 16px 14px"><button class="btn ${st==='Follow'?'':'alt'}" data-follow="${esc(id)}" style="flex:1">${st==='Follow'&&u.priv?'Request to follow':st}</button>${canMsg(id)?`<button class="btn alt" data-chat="${esc(id)}" style="flex:1">Message</button>`:''}</div>`;
@@ -517,6 +520,7 @@ function render(keep){
   if(on)document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===(view==='profile'&&prof===uid?'me':['chat','group','newgroup'].includes(view)?'chats':view)));
   const n=on?requests().length:0,dot=$('#dot');dot.hidden=!n;dot.textContent=n;
   const cn=on?unreadAll():0,cd=$('#cdot');cd.hidden=!cn;cd.textContent=cn;
+  try{if(on&&navigator.setAppBadge){const b=cn+n;b?navigator.setAppBadge(b).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}}catch(e){}
   pill();if(on&&view==='create'&&(src||vid||multi)&&canWrite)paintEditor();
   if((vid||multi)&&view!=='create'){vid&&vid.pause();stopMusic()}
   watchVideos();restoreCars();
@@ -657,7 +661,7 @@ function openChat(o){closeChat();chatWith=o;if(!DB)return;
 function sendMsg(msg){const o=chatWith;if(!o||!canMsg(o))return;
   msg={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:'',k:'',...msg};
   chatMine=[...chatMine,msg].slice(-300);unsendId=null;const body={m:chatMine};renderMsgs();scrollTo(0,document.documentElement.scrollHeight);
-  dmQ=dmQ.then(()=>DB.doc(`dms/${uid}/to/${o}`).set(body)).catch(()=>toast('Message not sent. Check your connection and try again.'));
+  dmQ=dmQ.then(()=>DB.doc(`dms/${uid}/to/${o}`).set(body)).then(()=>N({type:'dm',to:o})).catch(()=>toast('Message not sent. Check your connection and try again.'));
   save({chats:{...ME().chats,[o]:{t:msg.t,s:snip(msg)}}})}
 function unsend(id){const o=chatWith;chatMine=chatMine.filter(m=>m.id!==id);unsendId=null;const body={m:chatMine};renderMsgs();
   dmQ=dmQ.then(()=>DB.doc(`dms/${uid}/to/${o}`).set(body)).catch(()=>toast('Could not unsend. Try again.'));
@@ -734,7 +738,7 @@ function openGroup(k){closeGroup();gWith=k;syncGroupSubs()}
 function sendG(msg){const k=gWith,G=gInfo(k);if(!G||!inGroup(G)||!canWrite)return;
   msg={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:Date.now(),text:'',k:'',...msg};
   gMine=[...gMine,msg].slice(-300);unsendId=null;const body={m:gMine};renderG();scrollTo(0,document.documentElement.scrollHeight);
-  gQ=gQ.then(()=>DB.doc(`gmsg/${uid}/g/${k}`).set(body)).catch(()=>toast('Message not sent. Check your connection and try again.'));
+  gQ=gQ.then(()=>DB.doc(`gmsg/${uid}/g/${k}`).set(body)).then(()=>N({type:'group',key:k})).catch(()=>toast('Message not sent. Check your connection and try again.'));
   save({gchats:{...ME().gchats,[k]:{t:msg.t,s:snip(msg)}}})}
 function unsendG(id){const k=gWith;gMine=gMine.filter(m=>m.id!==id);unsendId=null;const body={m:gMine};renderG();
   gQ=gQ.then(()=>DB.doc(`gmsg/${uid}/g/${k}`).set(body)).catch(()=>toast('Could not unsend. Try again.'));
@@ -1047,6 +1051,10 @@ document.addEventListener('click',e=>{
   if(d.amode){const f=$('#auf');if(f){if(f.email)authEmail=f.email.value.trim();if(f.name)authName=f.name.value.trim()}authMode=d.amode;authErr='';return render()}
   if(t.id==='agoogle'){authErr='';authBusy=true;render();GlimpseFB.google().catch(err=>{authErr=err.message;authBusy=false;render()});return}
   if(t.id==='invite')return shareInvite();
+  if(t.id==='pushon'){if(pushBusy)return;pushBusy=true;render(true);GlimpseFB.enablePush().then(r=>{pushSt=r;pushBusy=false;try{localStorage.setItem('glimpse-nudge','1')}catch(e){}render(true);
+    toast(r==='on'?'Notifications are on!':r==='denied'?'Notifications are blocked. You can allow them in your phone’s settings.':r==='error'?'Couldn’t turn on notifications. Try again in a moment.':'Notifications are still off.')});return}
+  if(t.id==='pushoff'){GlimpseFB.disablePush().finally(()=>{pushSt='off';render(true);toast('Notifications are off')});return}
+  if(t.id==='nudgex'){try{localStorage.setItem('glimpse-nudge','1')}catch(e){}return render(true)}
   if(t.id==='recheck'){t.disabled=true;GlimpseFB.recheck().catch(()=>{}).finally(()=>location.reload());return}
   if(t.id==='resend'){GlimpseFB.resend().then(()=>toast('Sent! Check your inbox (and spam folder).'),()=>toast('Couldn’t send right now. Wait a minute and try again.'));return}
   if(t.id==='inst'){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render(true)})}return}
@@ -1078,7 +1086,7 @@ document.addEventListener('click',e=>{
   if(t.id==='stog'){const s=$('#stray'),o=s.hidden;s.hidden=!o;t.setAttribute('aria-expanded',o);return}
   if(d.ms){$('#stray').hidden=true;$('#stog').setAttribute('aria-expanded','false');return view==='group'?sendG({k:d.ms}):sendMsg({k:d.ms})}
   if(d.unsend)return view==='group'?unsendG(d.unsend):unsend(d.unsend);
-  if(t.classList.contains('like')){if(!canWrite)return;const l=ME().liked;return save({liked:l.includes(pid)?l.filter(x=>x!==pid):[pid,...l].slice(0,500)})}
+  if(t.classList.contains('like')){if(!canWrite)return;const l=ME().liked,on=!l.includes(pid),ow=post.dataset.owner;save({liked:on?[pid,...l].slice(0,500):l.filter(x=>x!==pid)});if(on&&ow!==uid)N({type:'like',to:ow,pid});return}
   if(t.classList.contains('cbtn')){openC[pid]=!openC[pid];render(true);const i=document.querySelector(`[data-id="${pid}"] input`);i&&i.focus();return}
   if(t.classList.contains('del')){const p=ME().posts.find(x=>x.id===pid);if(!p)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.style.color='var(--pink)';return toast('Tap the bin again to delete this post')}
     if(ASSETS)[p.img,p.vid,p.au,...(p.imgs||[])].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})});const m=$('.modal');m&&m.remove();save({posts:ME().posts.filter(x=>x.id!==pid)});return toast('Post deleted')}
@@ -1099,11 +1107,11 @@ document.addEventListener('click',e=>{
   if(t.id==='unprev'){preview=false;return render()}
   if(d.hue){document.querySelectorAll('.hues button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
   if(t.id==='priv'){const m=ME();if(m.priv){const r=requests();save({priv:false,approved:[...m.approved,...r]});toast(r.length?`You’re public now. ${r.length} waiting request${r.length>1?'s were':' was'} approved.`:'Your account is now public')}else{save({priv:true,approved:[...new Set([...m.approved,...followers(uid)])]});toast('Your account is now private. Current followers keep access.')}return}
-  if(d.acc){save({approved:[...ME().approved,d.acc]});return toast(`@${P(d.acc).handle} can now see your posts`)}
+  if(d.acc){save({approved:[...ME().approved,d.acc]});N({type:'accept',to:d.acc});return toast(`@${P(d.acc).handle} can now see your posts`)}
   if(d.dec){save({declined:[...ME().declined,d.dec]});return toast('Request declined')}
   if(d.follow){const id=d.follow,u=P(id),f=ME().following;
     if(f.includes(id)){save({following:f.filter(x=>x!==id)});return toast(status(id)==='Follow'&&u.priv?'Request cancelled':`Unfollowed @${u.handle}`)}
-    save({following:[...f,id]});return toast(u.priv&&!u.approved.includes(uid)?`Request sent to @${u.handle}`:`Following @${u.handle}`)}
+    save({following:[...f,id]});N({type:'follow',to:id});return toast(u.priv&&!u.approved.includes(uid)?`Request sent to @${u.handle}`:`Following @${u.handle}`)}
   if(d.open){const p=allPosts().find(x=>x.id===d.open&&x.user===d.owner);if(!p)return;const m=document.createElement('div');m.className='modal';m.dataset.id=p.id;m.innerHTML=`<div><button class="x" aria-label="Close">×</button>${postHTML(p)}</div>`;document.body.append(m);m.querySelector('.x').focus();watchVideos();return}
   if(t.classList.contains('x'))return t.closest('.modal').remove();
 });
@@ -1116,7 +1124,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     if(authMode==='up')joinName=nm;
     render();job.catch(err=>{authErr=err.message}).finally(()=>{authBusy=false;if(mode==='auth')render()});return}
   const nm=()=>f.name.value.trim(),hd=()=>f.handle.value.trim().replace(/^@/,'').replace(/\s+/g,'.').toLowerCase();
-  if(f.id==='jf'){if(!nm()||!hd())return;const priv=$('#jpriv').getAttribute('aria-checked')==='true';
+  if(f.id==='jf'){setTimeout(firstOpen,500);if(!nm()||!hd())return;const priv=$('#jpriv').getAttribute('aria-checked')==='true';
     people[uid]=clean({name:nm(),handle:hd(),bio:'',hue:[330,24,50,140,180,200,265][Math.floor(Math.random()*7)],priv,joined:Date.now(),theme:joinTheme});view='feed';render();flush();return toast('Welcome to Glimpse!')}
   if(f.id==='ef'){if(!nm()||!hd())return;const h=f.querySelector('.hues [aria-pressed=true]');editing=false;save({name:nm(),handle:hd(),bio:f.bio.value.trim(),hue:h?+h.dataset.hue:ME().hue});return toast('Profile saved')}
   if(f.id==='txf'){const v=f.t.value.trim();if(!v)return;f.t.value='';return addText(v)}
@@ -1124,7 +1132,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.id==='gf'){const name=f.name.value.trim(),mem=[...f.querySelectorAll('input[name=mem]:checked')].map(x=>x.value);if(!name)return;if(!mem.length)return toast('Pick at least one friend for your group');if(mem.length>11)return toast('Groups can have up to 11 friends');
     const g='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);save({groups:{...ME().groups,[g]:{name,members:mem,t:Date.now()}}});toast(`${name} is ready!`);return go('group',gk(uid,g))}
   if(f.id==='grn'){const G=gInfo(gWith),n=f.name.value.trim();if(!G||G.o!==uid||!n)return;setGroup(G,{name:n});return toast('Group renamed')}
-  if(f.classList.contains('cform')){const v=f.c.value.trim();if(!v)return;const pid=f.closest('.post').dataset.id;save({comments:[...ME().comments,{pid,text:v,t:Date.now()}].slice(-300)});const i=document.querySelector(`[data-id="${pid}"] input`);i&&i.focus()}});
+  if(f.classList.contains('cform')){const v=f.c.value.trim();if(!v)return;const pid=f.closest('.post').dataset.id,ow=f.closest('.post').dataset.owner;save({comments:[...ME().comments,{pid,text:v,t:Date.now()}].slice(-300)});if(ow!==uid)N({type:'comment',to:ow,pid});const i=document.querySelector(`[data-id="${pid}"] input`);i&&i.focus()}});
 
 /* ---------- standalone: sign-in ---------- */
 let authMode='up',authErr='',authBusy=false,authEmail='',authName='';
@@ -1140,6 +1148,61 @@ function deniedHTML(){const v=GlimpseFB.verified(),em=GlimpseFB.email();
     ?`<p>Your email (<b>${esc(em)}</b>) isn’t on the friends list yet. Ask whoever runs this Glimpse to add it, then tap Try again.</p>`
     :`<p>This Glimpse is friends-only, so we need to check your email first. We sent a link to <b>${esc(em)}</b>. Open it, then come back and tap <b>I’ve checked my email</b>.</p>`}
   <div class="row" style="margin-top:12px"><button class="btn" id="recheck">${v?'Try again':'I’ve checked my email'}</button>${v?'':'<button class="btn alt" id="resend">Send the link again</button>'}<button class="btn alt" id="signout">Sign out</button></div></div></div>`}
+/* ---------- standalone: notifications ---------- */
+const N=p=>{try{GlimpseFB.notify&&GlimpseFB.notify(p)}catch(e){}};
+let pushSt='unset',pushBusy=false;
+async function updPush(){try{pushSt=await GlimpseFB.pushState()}catch(e){pushSt='unsupported'}render(true)}
+function pushHTML(){const s=pushSt;if(s==='unset')return'';
+  const body=s==='on'?'<p>Notifications are <b>on</b>. You’ll hear about messages, follows, likes and comments, even when Glimpse is closed.</p><div class="row"><button class="btn alt" id="pushoff">Turn off</button></div>'
+    :s==='off'?`<p>Get a notification when friends message you, follow you, or like and comment on your posts.</p><div class="row"><button class="btn sun" id="pushon" ${pushBusy?'disabled':''}>${pushBusy?'One moment…':'Turn on notifications'}</button></div>`
+    :s==='install'?'<p>To get notifications on iPhone, first add Glimpse to your Home Screen (Share → Add to Home Screen), then open Glimpse from there and come back here.</p>'
+    :s==='denied'?'<p>Notifications are blocked for Glimpse. To allow them: on iPhone go to <b>Settings → Notifications → Glimpse</b>; on Android, tap the lock icon next to the address, or check your phone’s app notification settings.</p>'
+    :s==='error'?'<p>Notifications couldn’t be turned on just now. Check your internet and try again.</p><div class="row"><button class="btn sun" id="pushon">Try again</button></div>'
+    :'<p>This browser can’t show notifications. On iPhone, use Safari and add Glimpse to your Home Screen. On Android, use Chrome.</p>';
+  return`<div class="card"><h3>Notifications</h3>${body}</div>`}
+function pushNudge(){if(pushSt!=='off')return'';try{if(localStorage.getItem('glimpse-nudge'))return''}catch(e){}
+  return`<div class="banner" style="margin:10px 16px 0"><span>Want to know when friends message you?</span><button id="pushon">Turn on</button><button id="nudgex" aria-label="Not now">×</button></div>`}
+let openDone=false;
+function openLink(link){link=String(link||'');const [k,a,b]=link.split(':');
+  if(k==='chat'&&P(a))return go('chat',a);if(k==='group'&&a)return go('group',link.slice(6));if(k==='friends')return go('friends');
+  if(k==='profile'&&P(a))return go('profile',a);
+  if(k==='post'&&P(a)){go('profile',a);setTimeout(()=>{const x=document.querySelector(`[data-open="${CSS.escape(b||'')}"]`);x&&x.click()},300)}}
+function firstOpen(){if(openDone)return;openDone=true;const q=new URLSearchParams(location.search),l=q.get('open');
+  if(l){history.replaceState(null,'',location.pathname);setTimeout(()=>openLink(l),50)}else restoreSpot();updPush()}
+/* ---------- standalone: smooth updates ----------
+   When a new version is uploaded, the service worker installs it in the background. The page then reloads
+   at a moment when nothing would be lost, and puts you back on the same screen and scroll position.
+   You stay signed in (that lives in Firebase), and anything unsent is kept on the phone. */
+let lastSW=navigator.serviceWorker&&navigator.serviceWorker.controller;let updReady=false,updTimer=0;
+function safeToReload(){
+  if(CAMS||micRec||recording||posting||sendingVoice)return false;
+  if(mode==='loading'||mode==='off')return true;
+  if(mode!=='ready'||!ME())return false; // signing in or filling in the join form
+  if(view==='create'&&(src||vid||multi))return false;
+  if(editing)return false;
+  for(const el of document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),textarea'))if(el.value&&el.value.trim())return false;
+  return true}
+function saveSpot(){try{sessionStorage.setItem('glimpse-spot',JSON.stringify({view:view==='create'?'feed':view,prof,chat:chatWith,group:gWith,y:scrollY,t:Date.now()}))}catch(e){}}
+function restoreSpot(){let s;try{s=JSON.parse(sessionStorage.getItem('glimpse-spot')||'null');sessionStorage.removeItem('glimpse-spot')}catch(e){}
+  if(!s||Date.now()-s.t>120000)return;
+  const back=()=>{let n=0;const t=setInterval(()=>{scrollTo(0,s.y);n++;if(n>12||(n>3&&Math.abs(scrollY-s.y)<4))clearInterval(t)},120)};
+  if(s.view==='chat'&&s.chat&&P(s.chat))go('chat',s.chat);
+  else if(s.view==='group'&&s.group)go('group',s.group);
+  else if(s.view==='profile'&&s.prof&&P(s.prof))go('profile',s.prof);
+  else if(s.view!=='feed'&&s.view!=='create'){const b=document.querySelector('.tabs [data-go="'+s.view+'"]');if(b)b.click();else go(s.view)}
+  if(s.view!=='chat'&&s.view!=='group')back()}
+function applyUpdate(force){if(!updReady)return;
+  if(!force&&!safeToReload()){$('#updbar').hidden=false;return}
+  updReady=false;if(mode==='ready'&&ME())saveSpot();location.reload()}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{const was=lastSW;lastSW=navigator.serviceWorker.controller;if(!was)return;updReady=true;applyUpdate()});
+  const check=()=>navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();else if(updReady)applyUpdate()});
+  setInterval(check,30*60*1000);
+  // try again whenever the person finishes something (sends, posts, changes screens)
+  ['click','keyup','focusout'].forEach(t=>document.addEventListener(t,e=>{if(!updReady||(e.target&&e.target.id==='updbar'))return;clearTimeout(updTimer);updTimer=setTimeout(()=>applyUpdate(),1500)},true));
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#updbar'))applyUpdate(true)})}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(d&&d.type==='glimpse-open'&&ME())openLink(d.link)});
 /* ---------- standalone: offline ---------- */
 let offDirty=false;try{offDirty=localStorage.getItem('glimpse-pending')==='1'}catch(e){}
 const markOff=()=>{offDirty=true;try{localStorage.setItem('glimpse-pending','1')}catch(e){}};
@@ -1246,7 +1309,7 @@ render();
     else if(!next[uid]&&people[uid])next[uid]=people[uid];
     people=next;
     if(!snap.metadata.fromCache){clearTimeout(timer);slow=false}
-    if(mode!=='ready')setTimeout(syncedToast,1500);
+    if(mode!=='ready'){setTimeout(syncedToast,1500);if(next[uid])setTimeout(firstOpen,30)}
     mode='ready';
     if(drag||recording)return;if(view==='group'&&$('#msgs')){syncGroupSubs();renderG();return}
     if(view==='chat'&&$('#msgs')){renderMsgs();const cn=unreadN(),cd=$('#cdot');cd.hidden=!cn;cd.textContent=cn;return}const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea'))return;
