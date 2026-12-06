@@ -160,6 +160,23 @@ async function sendAll(n, db, env, project, tok) {
   return { sent, tokens: count, errs };
 }
 
+// Explains what is wrong with the secret without ever showing any of it.
+function setupCheck(env, sa) {
+  const raw = env.FIREBASE_SERVICE_ACCOUNT;
+  if (raw === undefined || raw === null || raw === '') {
+    const near = Object.keys(env).filter(k => /fire|service|account|secret|key/i.test(k));
+    return { ok: false, problem: 'missing', message: near.length
+      ? `The secret isn't called exactly FIREBASE_SERVICE_ACCOUNT. Found a setting named: ${near.map(k => JSON.stringify(k)).join(', ')}. Rename it (or delete it and add it again) with the exact name FIREBASE_SERVICE_ACCOUNT.`
+      : 'There is no FIREBASE_SERVICE_ACCOUNT secret on this worker yet. Add it in Settings → Variables and Secrets (Type: Secret), then press Deploy.' };
+  }
+  const t = String(raw).trim();
+  if (!sa) return { ok: false, problem: 'not-whole-file', message: `FIREBASE_SERVICE_ACCOUNT is there, but it isn't the whole key file, so it can't be read (it is ${t.length} characters long; the whole file is usually about 2,300). ` +
+    (t.startsWith('{') ? '' : 'It should start with { . ') + (t.endsWith('}') ? '' : 'It should end with } . ') + 'Edit the secret and paste the entire file again.' };
+  const miss = ['project_id', 'private_key', 'client_email'].filter(k => !sa[k]);
+  if (miss.length) return { ok: false, problem: 'wrong-file', message: `FIREBASE_SERVICE_ACCOUNT can be read but is missing ${miss.join(', ')}. Make sure you pasted the service-account key file from Firebase (Project settings → Service accounts → Generate new private key).` };
+  return { ok: true, message: 'Glimpse notifications are running for ' + sa.project_id };
+}
+
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
@@ -169,7 +186,7 @@ export default {
     let sa;
     try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { sa = null; }
     const url = new URL(req.url);
-    if (req.method === 'GET') return json(sa && sa.project_id ? { ok: true, message: 'Glimpse notifications are running for ' + sa.project_id } : { ok: false, message: 'Add the FIREBASE_SERVICE_ACCOUNT secret (see the setup notes at the top of the code).' }, sa ? 200 : 500);
+    if (req.method === 'GET') return json(setupCheck(env, sa), sa && sa.project_id && sa.private_key && sa.client_email ? 200 : 500);
     if (req.method !== 'POST' || url.pathname !== '/notify') return json({ error: 'not found' }, 404);
     if (!sa || !sa.project_id) return json({ error: 'worker not set up' }, 500);
     try {
