@@ -397,7 +397,7 @@ const okImg=u=>typeof u==='string'&&(/^\/_blob\/[A-Za-z0-9_\-.~:@+]+$/.test(u)||
 function clean(d){d=d||{};return{name:str(d.name,40)||'Someone',handle:str(d.handle,30)||'someone',bio:str(d.bio,160),hue:Math.max(0,Math.min(360,+d.hue||0)),pic:okImg(d.pic),theme:str(d.theme,12),priv:!!d.priv,
   following:ids(d.following),approved:ids(d.approved),declined:ids(d.declined),liked:ids(d.liked),joined:+d.joined||0,
   posts:(Array.isArray(d.posts)?d.posts:[]).filter(p=>p&&okImg(p.img)&&typeof p.id==='string').map(p=>({id:p.id.slice(0,40),img:p.img,vid:okVid(p.vid),sp:[.5,1,2].includes(p.sp)?p.sp:1,mu:str(p.mu,40),imgs:(Array.isArray(p.imgs)?p.imgs.map(okImg).filter(Boolean).slice(0,10):[]),au:okVid(p.au),filter:str(p.filter,20)||'Original',cap:str(p.cap,300),t:+p.t||0})),
-  stories:(Array.isArray(d.stories)?d.stories:[]).filter(x=>x&&okImg(x.img)&&typeof x.id==='string').slice(0,30).map(x=>({id:x.id.slice(0,40),img:x.img,vid:okVid(x.vid),filter:str(x.filter,20)||'Original',cap:str(x.cap,300),t:+x.t||0})),
+  stories:(Array.isArray(d.stories)?d.stories:[]).filter(x=>x&&okImg(x.img)&&typeof x.id==='string').slice(0,30).map(x=>({id:x.id.slice(0,40),img:x.img,vid:okVid(x.vid),filter:str(x.filter,20)||'Original',cap:str(x.cap,300),keep:!!x.keep,t:+x.t||0})),
   comments:(Array.isArray(d.comments)?d.comments:[]).filter(c=>c&&typeof c.pid==='string').map(c=>({pid:c.pid,text:str(c.text,200),t:+c.t||0})),
   chats:cleanMap(d.chats,v=>v&&typeof v==='object'?{t:+v.t||0,s:str(v.s,80)}:undefined),seen:cleanMap(d.seen,v=>+v||undefined),
   groups:cleanMap(d.groups,v=>v&&typeof v==='object'?{name:str(v.name,40)||'Group',members:ids(v.members).slice(0,15),t:+v.t||0}:undefined),left:ids(d.left),gchats:cleanMap(d.gchats,v=>v&&typeof v==='object'?{t:+v.t||0,s:str(v.s,80)}:undefined),gseen:cleanMap(d.gseen,v=>+v||undefined)}}
@@ -495,7 +495,8 @@ function create(){
   <textarea id="cap" placeholder="Write a caption…" maxlength="300" aria-label="Caption">${esc(draft)}</textarea>
   <div class="aud">${aud}</div>
   <div class="row"><button class="btn" id="share" ${posting?'disabled':''}>${posting?'Posting…':vid?'Share video':'Share post'}</button><button class="btn sun" id="tostory" ${posting?'disabled':''}>Add to story</button><button class="btn alt" id="swap">Change photo</button></div>
-  <p class="hint" style="margin-top:6px"><b>Stories</b> show at the top of your friends’ feeds and disappear after 24 hours.</p></div>`;
+  <div class="row" style="margin-top:8px;align-items:center"><button class="btn alt" id="keepst" aria-pressed="${stKeep}">${stKeep?'📌 Story stays until you delete it':'⏳ Story disappears after 24 hours'}</button></div>
+  <p class="hint" style="margin-top:6px"><b>Stories</b> show at the top of your friends’ feeds. Tap the button above to choose if your next story disappears after 24 hours or stays.</p></div>`;
 }
 function profile(){
   const id=prof,u=P(id);if(!u)return'<p class="empty">This person isn’t on Glimpse any more.</p>';
@@ -1075,21 +1076,21 @@ async function share(toStory){
 }
 
 /* ---------- stories: photos and videos that disappear after 24 hours ---------- */
-const DAY=864e5;
-const liveSt=id=>{const u=P(id);return u?u.stories.filter(x=>Date.now()-x.t<DAY).sort((a,b)=>a.t-b.t):[]};
+const DAY=864e5;let stKeep=false;const alive=x=>x.keep||Date.now()-x.t<DAY;
+const liveSt=id=>{const u=P(id);return u?u.stories.filter(alive).sort((a,b)=>a.t-b.t):[]};
 const seeSt=id=>id===uid||(follows(uid,id)&&canSee(id));
 let STSEEN={};try{STSEEN=JSON.parse(localStorage.getItem('glimpse-stseen')||'{}')||{}}catch(e){}
 const unseenSt=id=>liveSt(id).some(x=>!STSEEN[x.id]);
 const lastSt=id=>{const l=liveSt(id);return l.length?l[l.length-1].t:0};
 const stRank=id=>!seeSt(id)||!liveSt(id).length?0:unseenSt(id)?2:1;
 function markStSeen(id){if(STSEEN[id])return;STSEEN[id]=Date.now();const cut=Date.now()-2*DAY;for(const k in STSEEN)if(STSEEN[k]<cut)delete STSEEN[k];try{localStorage.setItem('glimpse-stseen',JSON.stringify(STSEEN))}catch(e){}}
-function addStory(post){const st={id:'s'+post.id.slice(1),img:post.img,vid:post.vid||'',filter:post.filter,cap:post.cap,t:Date.now()};
+function addStory(post){const st={id:'s'+post.id.slice(1),img:post.img,vid:post.vid||'',filter:post.filter,cap:post.cap,keep:stKeep,t:Date.now()};const kept=stKeep;stKeep=false;
   posting=false;$('#main').innerHTML='';stk=[];sel=-1;tray='f';src=null;draft='';view='feed';
-  save({stories:[...ME().stories.filter(x=>Date.now()-x.t<DAY),st]});scrollTo(0,0);
-  toast(ME().priv?'Added to your story for your approved followers. It disappears in 24 hours.':'Added to your story! It disappears in 24 hours.')}
-function pruneStories(){const m=ME();if(!m||!canWrite)return;const old=m.stories.filter(x=>Date.now()-x.t>=DAY);if(!old.length)return;
+  save({stories:[...ME().stories.filter(alive),st]});scrollTo(0,0);
+  toast((ME().priv?'Added to your story for your approved followers. ':'Added to your story! ')+(kept?'It stays until you delete it.':'It disappears in 24 hours.'))}
+function pruneStories(){const m=ME();if(!m||!canWrite)return;const old=m.stories.filter(x=>!alive(x));if(!old.length)return;
   if(ASSETS)old.forEach(x=>[x.img,x.vid].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})}));
-  save({stories:m.stories.filter(x=>Date.now()-x.t<DAY)})}
+  save({stories:m.stories.filter(alive)})}
 let SV=null;
 function storyUsers(){const fr=ME().following.filter(id=>P(id)&&seeSt(id)&&liveSt(id).length).sort((a,b)=>(stRank(b)-stRank(a))||(lastSt(b)-lastSt(a)));return liveSt(uid).length?[uid,...fr]:fr}
 function openStory(id){if(!ME()||!seeSt(id)||!liveSt(id).length)return go('profile',id);
@@ -1108,7 +1109,7 @@ function showStory(){const {id,list}=curSt();if(!list.length)return nextUser(1);
   <header>${av(id,38)}<span><span class="nm">${mine?'Your story':esc(u.name)}</span> <time>${ago(x.t)}</time></span><span class="sp"></span>${mine?'<button class="sdel" data-sv="del">Delete</button>':''}<button data-sv="x" aria-label="Close story">✕</button></header>
   <div class="stage2"><div class="bg" style="background-image:url('${esc(x.img)}')"></div>${x.vid?`<video src="${esc(x.vid)}" poster="${esc(x.img)}" playsinline preload="auto"></video>`:`<img src="${esc(x.img)}" alt="${esc(x.cap||'Story photo')}">`}${x.cap?`<div class="scap">${esc(x.cap)}</div>`:''}
   <button class="tapl" data-sv="prev" aria-label="Previous"></button><button class="tapr" data-sv="next" aria-label="Next"></button></div>
-  ${mine?`<footer><span style="flex:1;opacity:.75;align-self:center">Disappears in ${Math.max(1,Math.ceil((DAY-(Date.now()-x.t))/36e5))}h</span>${canWrite?'<button data-sv="more">+ Add more</button>':''}</footer>`:canMsg(id)?`<footer><form id="svr" style="display:flex;flex:1;gap:8px"><input name="r" maxlength="300" placeholder="Reply to ${esc(u.name.split(' ')[0])}…" aria-label="Reply to story" autocomplete="off"><button>Send</button></form><button data-sv="heart" aria-label="Send a heart">❤️</button></footer>`:''}`;
+  ${mine?`<footer><span style="flex:1;opacity:.75;align-self:center">${x.keep?'📌 Stays until you delete it':'Disappears in '+Math.max(1,Math.ceil((DAY-(Date.now()-x.t))/36e5))+'h'}</span>${canWrite?`<button data-sv="keep">${x.keep?'Let it disappear':'📌 Keep it'}</button><button data-sv="more">+ Add more</button>`:''}</footer>`:canMsg(id)?`<footer><form id="svr" style="display:flex;flex:1;gap:8px"><input name="r" maxlength="300" placeholder="Reply to ${esc(u.name.split(' ')[0])}…" aria-label="Reply to story" autocomplete="off"><button>Send</button></form><button data-sv="heart" aria-label="Send a heart">❤️</button></footer>`:''}`;
   SV.paused=false;SV.el0=0;SV.t0=performance.now();
   const v=SV.el.querySelector('video');
   if(v){v.addEventListener("ended",()=>step(1));v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
@@ -1133,7 +1134,11 @@ function svClick(e){e.stopPropagation();if(!SV)return;const b=e.target.closest('
   if(a==='del'){if(Date.now()-SV.delSure>4000){SV.delSure=Date.now();svPause(true);return toast('Tap Delete again to remove this story')}
     const x=curSt().list[SV.si];if(!x)return;if(ASSETS)[x.img,x.vid].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})});
     save({stories:ME().stories.filter(y=>y.id!==x.id)});toast('Story deleted');if(!liveSt(uid).length)return closeStory();return showStory()}
-  if(a==='heart')return storyReply('❤️')}
+  if(a==='heart')return storyReply('❤️');
+  if(a==='keep'){const x=curSt().list[SV.si];if(!x)return;const k=!x.keep;
+    if(!k&&Date.now()-x.t>=DAY){if(Date.now()-SV.delSure>4000){SV.delSure=Date.now();svPause(true);return toast('This story is over 24 hours old, so it will disappear now. Tap again to confirm.')}}
+    save({stories:ME().stories.map(y=>y.id===x.id?{...y,keep:k}:y)});toast(k?'📌 Kept! This story stays until you delete it.':'This story will disappear 24 hours after you posted it.');
+    if(!liveSt(uid).length)return closeStory();return showStory()}}
 function svReply(e){e.preventDefault();e.stopPropagation();const i=e.target.querySelector('input');const t=i&&i.value.trim();if(!t)return;i.value='';i.blur();storyReply(t)}
 function storyReply(text){const id=SV&&SV.users[SV.ui];if(!id||!canMsg(id))return;const x=curSt().list[SV.si];
   const msg={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:('Replied to your story: '+text).slice(0,500),t:Date.now()};
@@ -1202,6 +1207,7 @@ document.addEventListener('click',e=>{
   if(t.id==='swap'){draft=$('#cap').value;src=null;multi=null;cleanupVideo();stk=[];sel=-1;return render()}
   if(t.id==='share')return multi?shareMulti():vid?shareVideo():share();
   if(t.id==='tostory')return vid?shareVideo(true):share(true);
+  if(t.id==='keepst'){stKeep=!stKeep;return render(true)}
   if(d.newstory){if(!canWrite)return;go('create');return toast('Pick a photo or video, then tap “Add to story”')}
   if(d.story)return openStory(d.story);
   if(t.id==='edit'){editing=!editing;return render(true)}

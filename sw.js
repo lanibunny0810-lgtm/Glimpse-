@@ -1,6 +1,6 @@
 // Glimpse service worker: offline app shell + serving /_blob/<id> media (photos, videos, voice notes).
 // Bump VERSION every time you upload a new Glimpse: that's how phones notice the update.
-const VERSION='6';
+const VERSION='7';
 const SHELL='glimpse-shell-v'+VERSION,BLOBS='glimpse-blobs';
 const FILES=['./','./index.html','./fb.js','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()))});
