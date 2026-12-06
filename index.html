@@ -81,6 +81,18 @@ main{flex:1;padding:8px 0 100px}
 .sv footer input::placeholder{color:rgba(255,255,255,.7)}
 .sv footer button{color:#fff;font:700 18px Gaegu,sans-serif;padding:0 10px}
 .toast{z-index:60}
+.hls{padding:2px 16px 14px}
+.hlc{width:64px;height:64px;border-radius:50%;border:2.5px solid var(--ink);padding:3px;background:var(--card,#fff);display:grid;place-items:center;overflow:hidden}
+.hlc img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.hlc.add{font:700 30px/1 Gaegu,sans-serif;color:var(--ink);border-style:dashed}
+.hlpick{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#2b2230;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.hlpick h3{font:700 22px Gaegu,sans-serif;margin:0}
+.hlpick .opts{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.hlpick .opts button{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:15px;width:70px;flex:none}
+.hlpick .opts .hlc{background:#fff}
+.hlpick form{display:flex;gap:8px}
+.hlpick input{flex:1;background:transparent;border:2px solid rgba(255,255,255,.6);border-radius:16px;color:#fff;padding:10px 12px;font-size:17px}
+.hlpick form button,.hlpick>button{color:#fff;font:700 18px Gaegu,sans-serif;padding:6px 10px;border:2px solid rgba(255,255,255,.6);border-radius:14px}
 .people span.n{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .note{font-size:15px;color:var(--mute);padding:0 18px;margin:0}
 .post{position:relative;margin:34px 18px;padding:10px 10px 14px;background:var(--card);border:2.5px solid var(--ink);border-radius:var(--r2);box-shadow:5px 5px 0 var(--ink);transform:rotate(-.7deg)}
@@ -398,6 +410,7 @@ function clean(d){d=d||{};return{name:str(d.name,40)||'Someone',handle:str(d.han
   following:ids(d.following),approved:ids(d.approved),declined:ids(d.declined),liked:ids(d.liked),joined:+d.joined||0,
   posts:(Array.isArray(d.posts)?d.posts:[]).filter(p=>p&&okImg(p.img)&&typeof p.id==='string').map(p=>({id:p.id.slice(0,40),img:p.img,vid:okVid(p.vid),sp:[.5,1,2].includes(p.sp)?p.sp:1,mu:str(p.mu,40),imgs:(Array.isArray(p.imgs)?p.imgs.map(okImg).filter(Boolean).slice(0,10):[]),au:okVid(p.au),filter:str(p.filter,20)||'Original',cap:str(p.cap,300),t:+p.t||0})),
   stories:(Array.isArray(d.stories)?d.stories:[]).filter(x=>x&&okImg(x.img)&&typeof x.id==='string').slice(0,30).map(x=>({id:x.id.slice(0,40),img:x.img,vid:okVid(x.vid),filter:str(x.filter,20)||'Original',cap:str(x.cap,300),keep:!!x.keep,t:+x.t||0})),
+  highlights:(Array.isArray(d.highlights)?d.highlights:[]).filter(h=>h&&typeof h.id==='string').slice(0,20).map(h=>({id:h.id.slice(0,40),name:str(h.name,20)||'Highlight',items:(Array.isArray(h.items)?h.items:[]).filter(x=>x&&okImg(x.img)&&typeof x.id==='string').slice(0,50).map(x=>({id:x.id.slice(0,40),img:x.img,vid:okVid(x.vid),cap:str(x.cap,300),t:+x.t||0}))})).filter(h=>h.items.length),
   comments:(Array.isArray(d.comments)?d.comments:[]).filter(c=>c&&typeof c.pid==='string').map(c=>({pid:c.pid,text:str(c.text,200),t:+c.t||0})),
   chats:cleanMap(d.chats,v=>v&&typeof v==='object'?{t:+v.t||0,s:str(v.s,80)}:undefined),seen:cleanMap(d.seen,v=>+v||undefined),
   groups:cleanMap(d.groups,v=>v&&typeof v==='object'?{name:str(v.name,40)||'Group',members:ids(v.members).slice(0,15),t:+v.t||0}:undefined),left:ids(d.left),gchats:cleanMap(d.gchats,v=>v&&typeof v==='object'?{t:+v.t||0,s:str(v.s,80)}:undefined),gseen:cleanMap(d.gseen,v=>+v||undefined)}}
@@ -514,6 +527,7 @@ function profile(){
     h+=appCard();
   }
   if(!me&&canWrite)h+=`<div class="row" style="padding:0 16px 14px"><button class="btn ${st==='Follow'?'':'alt'}" data-follow="${esc(id)}" style="flex:1">${st==='Follow'&&u.priv?'Request to follow':st}</button>${canMsg(id)?`<button class="btn alt" data-chat="${esc(id)}" style="flex:1">Message</button>`:''}</div>`;
+  if(canSee(id)&&!(me&&preview&&u.priv)&&(u.highlights.length||(me&&canWrite&&!preview)))h+=`<div class="people hls">${u.highlights.map(x=>`<button data-hl="${esc(id)}|${esc(x.id)}" aria-label="Highlight: ${esc(x.name)}"><span class="hlc"><img src="${esc(x.items[0].img)}" alt=""></span><span class="n">${esc(x.name)}</span></button>`).join('')}${me&&canWrite&&!preview?'<button data-newhl="1" aria-label="New highlight"><span class="hlc add">+</span><span class="n">New</span></button>':''}</div>`;
   if(!canSee(id))h+=`<div class="lock">${LOCK}<h3>This account is private</h3><p>${me?'Visitors see only your name, picture and bio until you accept their request.':st==='Requested'?`Your request is waiting for @${esc(u.handle)} to accept.`:`Follow @${esc(u.handle)} to see their photos.`}</p></div>`;
   else h+=mine.length?`<div class="grid">${mine.map(p=>`<button data-open="${esc(p.id)}" data-owner="${esc(id)}" aria-label="Open ${p.vid?'video':(p.imgs||[]).length>1?'photo dump':'post'}"><img src="${esc(p.img)}" alt="">${p.vid?`<span class="vb">${PLAY}</span>`:(p.imgs||[]).length>1?`<span class="vb">${STACK}</span>`:''}</button>`).join('')}</div>`:`<p class="empty">No posts yet.${me?' Tap Create to share your first one!':''}</p>`;
   return h;
@@ -1089,7 +1103,7 @@ function addStory(post){const st={id:'s'+post.id.slice(1),img:post.img,vid:post.
   save({stories:[...ME().stories.filter(alive),st]});scrollTo(0,0);
   toast((ME().priv?'Added to your story for your approved followers. ':'Added to your story! ')+(kept?'It stays until you delete it.':'It disappears in 24 hours.'))}
 function pruneStories(){const m=ME();if(!m||!canWrite)return;const old=m.stories.filter(x=>!alive(x));if(!old.length)return;
-  if(ASSETS)old.forEach(x=>[x.img,x.vid].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})}));
+  const oldIds=new Set(old.map(x=>x.id));if(ASSETS)old.forEach(x=>[x.img,x.vid].forEach(u=>{if(u&&u.startsWith('/_blob/')&&!m.highlights.some(h=>h.items.some(y=>y.img===u||y.vid===u))&&!m.stories.some(y=>!oldIds.has(y.id)&&(y.img===u||y.vid===u))&&!m.posts.some(y=>y.img===u||y.vid===u))ASSETS.delete(u.slice(7)).catch(()=>{})}));
   save({stories:m.stories.filter(alive)})}
 let SV=null;
 function storyUsers(){const fr=ME().following.filter(id=>P(id)&&seeSt(id)&&liveSt(id).length).sort((a,b)=>(stRank(b)-stRank(a))||(lastSt(b)-lastSt(a)));return liveSt(uid).length?[uid,...fr]:fr}
@@ -1102,14 +1116,34 @@ function openStory(id){if(!ME()||!seeSt(id)||!liveSt(id).length)return go('profi
   el.addEventListener('pointerdown',svDown);el.addEventListener('pointerup',svUp);el.addEventListener('pointercancel',()=>svPause(false));
   el.addEventListener('click',svClick);el.addEventListener('submit',svReply)}
 function closeStory(){if(!SV)return;cancelAnimationFrame(SV.raf);const v=SV.el.querySelector('video');if(v){v.pause();v.removeAttribute('src')}SV.el.remove();SV=null;render(true)}
-function curSt(){const id=SV.users[SV.ui];return{id,list:liveSt(id)}}
+function curSt(){const id=SV.users[SV.ui];if(SV.hl){const h=hlOf(id,SV.hl);return{id,list:h?h.items:[],h}}return{id,list:liveSt(id)}}
+const hlOf=(o,hid)=>{const u=P(o);return u&&u.highlights.find(h=>h.id===hid)};
+function openHighlight(o,hid){const h=hlOf(o,hid);if(!h||!canSee(o))return;
+  try{stopCar();vAudio.pause();document.querySelectorAll('video.shot').forEach(v=>v.pause())}catch(e){}
+  const el=document.createElement('div');el.className='sv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Highlight');document.body.appendChild(el);
+  SV={el,users:[o],ui:0,si:0,hl:hid,t0:0,el0:0,paused:false,raf:0,delSure:0,down:0};showStory();
+  el.addEventListener('pointerdown',svDown);el.addEventListener('pointerup',svUp);el.addEventListener('pointercancel',()=>svPause(false));
+  el.addEventListener('click',svClick);el.addEventListener('submit',svReply)}
+const usedElsewhere=(u,skip)=>{const m=ME();return m.stories.some(x=>x.id!==skip.story&&(x.img===u||x.vid===u))||m.highlights.some(h=>h.items.some(x=>!(h.id===skip.hl&&x.id===skip.item)&&(x.img===u||x.vid===u)))||m.posts.some(x=>x.img===u||x.vid===u)};
+function freeBlobs(x,skip){if(ASSETS)[x.img,x.vid].forEach(u=>{if(u&&u.startsWith('/_blob/')&&!usedElsewhere(u,skip))ASSETS.delete(u.slice(7)).catch(()=>{})})}
+function hlPicker(){const hs=ME().highlights;
+  return`<div class="hlpick" data-sv="noop"><h3>Add to a highlight</h3><p style="opacity:.8;margin:0">Highlights stay on your profile, even after the story is gone.</p>
+  ${hs.length?`<div class="opts">${hs.map(h=>`<button data-sv="hladd" data-h="${esc(h.id)}"><span class="hlc"><img src="${esc(h.items[0].img)}" alt=""></span>${esc(h.name)}</button>`).join('')}</div>`:''}
+  <form id="hlnew"><input name="n" maxlength="20" placeholder="New highlight name (like Summer ☀️)" aria-label="New highlight name" autocomplete="off"><button>Create</button></form>
+  <button data-sv="hlcancel">Cancel</button></div>`}
+function addToHl(hid,name){const {list}=curSt();const x=list[SV.si];if(!x)return;const item={id:x.id,img:x.img,vid:x.vid||'',cap:x.cap,t:x.t};
+  let hs=ME().highlights.map(h=>({...h,items:[...h.items]}));let h=hid?hs.find(y=>y.id===hid):null;
+  if(!h){if(hs.length>=20)return toast('You have 20 highlights. Delete one first.');h={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:(name||'Highlight').slice(0,20),items:[]};hs.push(h)}
+  if(h.items.some(y=>y.id===item.id)){toast('That story is already in “'+h.name+'”');}
+  else{if(h.items.length>=50)return toast('That highlight is full (50 stories).');h.items.push(item);save({highlights:hs});toast('⭐ Added to “'+h.name+'” on your profile!')}
+  const pk=SV.el.querySelector('.hlpick');pk&&pk.remove();svPause(false)}
 function showStory(){const {id,list}=curSt();if(!list.length)return nextUser(1);if(SV.si>=list.length)SV.si=list.length-1;
-  const x=list[SV.si],u=P(id),mine=id===uid;markStSeen(x.id);cancelAnimationFrame(SV.raf);
+  const x=list[SV.si],u=P(id),mine=id===uid,hl=SV.hl&&hlOf(id,SV.hl);if(!SV.hl)markStSeen(x.id);cancelAnimationFrame(SV.raf);
   SV.el.innerHTML=`<div class="bars">${list.map((_,i)=>`<i><b style="width:${i<SV.si?100:0}%"></b></i>`).join('')}</div>
-  <header>${av(id,38)}<span><span class="nm">${mine?'Your story':esc(u.name)}</span> <time>${ago(x.t)}</time></span><span class="sp"></span>${mine?'<button class="sdel" data-sv="del">Delete</button>':''}<button data-sv="x" aria-label="Close story">✕</button></header>
+  <header>${av(id,38)}<span><span class="nm">${hl?(mine?'':esc(u.name)+' · ')+'⭐ '+esc(hl.name):mine?'Your story':esc(u.name)}</span> <time>${ago(x.t)}</time></span><span class="sp"></span>${mine&&canWrite?(hl?'<button class="sdel" data-sv="hlrm">Remove</button>':'<button class="sdel" data-sv="del">Delete</button>'):''}<button data-sv="x" aria-label="Close story">✕</button></header>
   <div class="stage2"><div class="bg" style="background-image:url('${esc(x.img)}')"></div>${x.vid?`<video src="${esc(x.vid)}" poster="${esc(x.img)}" playsinline preload="auto"></video>`:`<img src="${esc(x.img)}" alt="${esc(x.cap||'Story photo')}">`}${x.cap?`<div class="scap">${esc(x.cap)}</div>`:''}
   <button class="tapl" data-sv="prev" aria-label="Previous"></button><button class="tapr" data-sv="next" aria-label="Next"></button></div>
-  ${mine?`<footer><span style="flex:1;opacity:.75;align-self:center">${x.keep?'📌 Stays until you delete it':'Disappears in '+Math.max(1,Math.ceil((DAY-(Date.now()-x.t))/36e5))+'h'}</span>${canWrite?`<button data-sv="keep">${x.keep?'Let it disappear':'📌 Keep it'}</button><button data-sv="more">+ Add more</button>`:''}</footer>`:canMsg(id)?`<footer><form id="svr" style="display:flex;flex:1;gap:8px"><input name="r" maxlength="300" placeholder="Reply to ${esc(u.name.split(' ')[0])}…" aria-label="Reply to story" autocomplete="off"><button>Send</button></form><button data-sv="heart" aria-label="Send a heart">❤️</button></footer>`:''}`;
+  ${mine&&hl?`<footer><span style="flex:1;opacity:.75;align-self:center">⭐ On your profile</span>${canWrite?'<button data-sv="hldel">Delete highlight</button>':''}</footer>`:mine?`<footer><span style="flex:1;opacity:.75;align-self:center">${x.keep?'📌 Kept':'⏳ '+Math.max(1,Math.ceil((DAY-(Date.now()-x.t))/36e5))+'h left'}</span>${canWrite?`<button data-sv="hlpick">⭐ Highlight</button><button data-sv="keep">${x.keep?'Let it disappear':'📌 Keep'}</button><button data-sv="more">+ Add</button>`:''}</footer>`:canMsg(id)?`<footer><form id="svr" style="display:flex;flex:1;gap:8px"><input name="r" maxlength="300" placeholder="Reply to ${esc(u.name.split(' ')[0])}…" aria-label="Reply to story" autocomplete="off"><button>Send</button></form><button data-sv="heart" aria-label="Send a heart">❤️</button></footer>`:''}`;
   SV.paused=false;SV.el0=0;SV.t0=performance.now();
   const v=SV.el.querySelector('video');
   if(v){v.addEventListener("ended",()=>step(1));v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
@@ -1124,27 +1158,38 @@ function step(dir){if(!SV)return;const {list}=curSt();const n=SV.si+dir;
   if(n<0){if(SV.ui>0){SV.ui--;SV.si=liveSt(SV.users[SV.ui]).length-1;return showStory()}SV.si=0;return showStory()}
   if(n>=list.length)return nextUser(1);SV.si=n;showStory()}
 function nextUser(dir){SV.ui+=dir;if(SV.ui<0||SV.ui>=SV.users.length)return closeStory();const l=liveSt(SV.users[SV.ui]),f=l.findIndex(x=>!STSEEN[x.id]);SV.si=f<0?0:f;showStory()}
-function svDown(e){if(!SV||e.target.closest('footer,header'))return;SV.down=performance.now();SV.holdT=setTimeout(()=>svPause(true),220)}
-function svUp(e){if(!SV)return;clearTimeout(SV.holdT);if(SV.paused&&!(e.target.closest&&e.target.closest('footer')))svPause(false)}
+function svDown(e){if(!SV||e.target.closest('footer,header,.hlpick'))return;SV.down=performance.now();SV.holdT=setTimeout(()=>svPause(true),220)}
+function svUp(e){if(!SV)return;clearTimeout(SV.holdT);if(SV.paused&&!(e.target.closest&&e.target.closest('footer,header,.hlpick'))&&!SV.el.querySelector('.hlpick'))svPause(false)}
 function svClick(e){e.stopPropagation();if(!SV)return;const b=e.target.closest('[data-sv]');const held=SV.down&&performance.now()-SV.down>220;SV.down=0;
   if(!b)return;const a=b.dataset.sv;
   if(a==='x')return closeStory();
   if(a==='prev'||a==='next'){if(held)return;return step(a==='next'?1:-1)}
   if(a==='more'){closeStory();go('create');return toast('Pick a photo or video, then tap “Add to story”')}
   if(a==='del'){if(Date.now()-SV.delSure>4000){SV.delSure=Date.now();svPause(true);return toast('Tap Delete again to remove this story')}
-    const x=curSt().list[SV.si];if(!x)return;if(ASSETS)[x.img,x.vid].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})});
+    const x=curSt().list[SV.si];if(!x)return;freeBlobs(x,{story:x.id});
     save({stories:ME().stories.filter(y=>y.id!==x.id)});toast('Story deleted');if(!liveSt(uid).length)return closeStory();return showStory()}
   if(a==='heart')return storyReply('❤️');
+  if(a==='noop')return;
+  if(a==='hlpick'){svPause(true);if(!SV.el.querySelector('.hlpick'))SV.el.querySelector('.stage2').insertAdjacentHTML('beforeend',hlPicker());return}
+  if(a==='hlcancel'){const pk=SV.el.querySelector('.hlpick');pk&&pk.remove();return svPause(false)}
+  if(a==='hladd')return addToHl(b.dataset.h);
+  if(a==='hlrm'){if(Date.now()-SV.delSure>4000){SV.delSure=Date.now();svPause(true);return toast('Tap Remove again to take this off the highlight')}
+    const {list,h}=curSt();const x=list[SV.si];if(!x||!h)return;
+    const hs=ME().highlights.map(y=>y.id===h.id?{...y,items:y.items.filter(z=>z.id!==x.id)}:y).filter(y=>y.items.length);
+    freeBlobs(x,{hl:h.id,item:x.id});save({highlights:hs});toast('Removed from “'+h.name+'”');SV.delSure=0;if(!hlOf(uid,h.id))return closeStory();return showStory()}
+  if(a==='hldel'){if(Date.now()-SV.delSure>4000){SV.delSure=Date.now();svPause(true);return toast('Tap Delete highlight again to delete the whole highlight')}
+    const {h}=curSt();if(!h)return;const hs=ME().highlights.filter(y=>y.id!==h.id);save({highlights:hs});h.items.forEach(x=>freeBlobs(x,{hl:h.id,item:x.id}));toast('Highlight deleted');return closeStory()}
   if(a==='keep'){const x=curSt().list[SV.si];if(!x)return;const k=!x.keep;
     if(!k&&Date.now()-x.t>=DAY){if(Date.now()-SV.delSure>4000){SV.delSure=Date.now();svPause(true);return toast('This story is over 24 hours old, so it will disappear now. Tap again to confirm.')}}
     save({stories:ME().stories.map(y=>y.id===x.id?{...y,keep:k}:y)});toast(k?'📌 Kept! This story stays until you delete it.':'This story will disappear 24 hours after you posted it.');
     if(!liveSt(uid).length)return closeStory();return showStory()}}
-function svReply(e){e.preventDefault();e.stopPropagation();const i=e.target.querySelector('input');const t=i&&i.value.trim();if(!t)return;i.value='';i.blur();storyReply(t)}
+function svReply(e){e.preventDefault();e.stopPropagation();
+  if(e.target.id==='hlnew'){const n=e.target.querySelector('input').value.trim();if(!n)return toast('Give your highlight a name');return addToHl(null,n)}const i=e.target.querySelector('input');const t=i&&i.value.trim();if(!t)return;i.value='';i.blur();storyReply(t)}
 function storyReply(text){const id=SV&&SV.users[SV.ui];if(!id||!canMsg(id))return;const x=curSt().list[SV.si];
-  const msg={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:('Replied to your story: '+text).slice(0,500),t:Date.now()};
+  const msg={id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:((SV.hl?'Replied to your highlight: ':'Replied to your story: ')+text).slice(0,500),t:Date.now()};
   sendDirect(id,msg).then(()=>toast('Sent to '+P(id).name.split(' ')[0]+'!'),()=>toast('Couldn’t send that. Try again.'));svPause(false)}
 document.addEventListener('keydown',e=>{if(!SV)return;if(e.target.closest&&e.target.closest('input'))return;if(e.key==='Escape')closeStory();else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
-document.addEventListener('focusin',e=>{if(SV&&e.target.closest&&e.target.closest('.sv footer'))svPause(true)});
+document.addEventListener('focusin',e=>{if(SV&&e.target.closest&&e.target.closest('.sv footer,.hlpick'))svPause(true)});
 document.addEventListener('focusout',e=>{if(SV&&e.target.closest&&e.target.closest('.sv footer'))setTimeout(()=>svPause(false),200)});
 
 /* ---------- events ---------- */
@@ -1210,6 +1255,8 @@ document.addEventListener('click',e=>{
   if(t.id==='keepst'){stKeep=!stKeep;return render(true)}
   if(d.newstory){if(!canWrite)return;go('create');return toast('Pick a photo or video, then tap “Add to story”')}
   if(d.story)return openStory(d.story);
+  if(d.hl){const [o,hid]=d.hl.split('|');return openHighlight(o,hid)}
+  if(d.newhl){if(liveSt(uid).length){openStory(uid);return toast('Tap ⭐ Highlight to add this story to your profile')}go('create');return toast('Post a story first, then open it and tap ⭐ Highlight')}
   if(t.id==='edit'){editing=!editing;return render(true)}
   if(t.id==='prev'){preview=true;editing=false;return render()}
   if(t.id==='unprev'){preview=false;return render()}
