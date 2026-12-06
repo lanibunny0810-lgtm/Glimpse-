@@ -10,4 +10,4 @@ window.GLIMPSE_FIREBASE = {
 };
 
 // Notifications (optional): paste your Cloudflare worker link here, e.g. "https://glimpse-push.yourname.workers.dev"
-window.GLIMPSE_PUSH_URL = "";
+window.GLIMPSE_PUSH_URL = "https://glimpse-push.lanibunny0810.workers.dev";
