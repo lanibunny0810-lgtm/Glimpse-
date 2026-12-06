@@ -81,6 +81,14 @@ main{flex:1;padding:8px 0 100px}
 .sv footer input::placeholder{color:rgba(255,255,255,.7)}
 .sv footer button{color:#fff;font:700 18px Gaegu,sans-serif;padding:0 10px}
 .toast{z-index:60}
+.audpick{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.audpick>button{border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;font:700 18px Gaegu,sans-serif;background:var(--card)}
+.audpick>button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.audlist{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;border:2px dashed var(--ink);border-radius:var(--r2);padding:8px;margin:4px 0 8px}
+.audlist button{display:flex;align-items:center;gap:10px;font-size:18px;text-align:left;padding:4px;border-radius:12px}
+.audlist button .ck{margin-left:auto;width:26px;height:26px;border:2.5px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-weight:700}
+.audlist button[aria-pressed=true] .ck{background:var(--acc);color:var(--on)}
+.audtag{font:700 15px Gaegu,sans-serif;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;margin-left:4px}
 .frov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 #frstrip img{background:#eee}
 .pvb{display:inline-flex;align-items:center;gap:4px;font:700 18px Gaegu,sans-serif;padding:4px 8px;border-radius:12px}
@@ -436,7 +444,8 @@ const status=x=>!follows(uid,x)?'Follow':(P(x).priv&&!P(x).approved.includes(uid
 const requests=()=>{const m=ME();return m&&m.priv?Object.keys(people).filter(o=>o!==uid&&!hidden(o)&&follows(o,uid)&&!m.approved.includes(o)&&!m.declined.includes(o)):[]};
 const followers=x=>Object.keys(people).filter(o=>o!==x&&!hidden(o)&&follows(o,x)&&(!P(x).priv||P(x).approved.includes(o)));
 const followingN=x=>P(x).following.filter(t=>P(t)&&(!P(t).priv||P(t).approved.includes(x))).length;
-const allPosts=()=>Object.entries(people).flatMap(([id,u])=>u.posts.map(p=>({...p,user:id})));
+const postsOf=id=>{const u=P(id);if(!u)return[];const r=RP[id]||[];return r.length?[...u.posts,...r.filter(x=>!u.posts.some(y=>y.id===x.id))]:u.posts};
+const allPosts=()=>Object.keys(people).flatMap(id=>postsOf(id).map(p=>({...p,user:id})));
 const likes=pid=>Object.entries(people).filter(([id,u])=>!hidden(id)&&u.liked.includes(pid)).length;
 const cmts=pid=>Object.entries(people).filter(([id])=>!hidden(id)).flatMap(([id,u])=>u.comments.filter(c=>c.pid===pid).map(c=>({...c,u:id}))).sort((a,b)=>a.t-b.t);
 
@@ -488,7 +497,7 @@ function postHTML(p){
   const u=P(p.user),lk=!!ME()&&ME().liked.includes(p.id),cs=cmts(p.id),mine=p.user===uid;
   return`<article class="post" data-id="${esc(p.id)}" data-owner="${esc(p.user)}"><header><button class="who" data-user="${esc(p.user)}">${av(p.user)}<span><b>${esc(u.name)}</b><small>@${esc(u.handle)}</small></span></button><time>${ago(p.t)}</time></header>
   ${(p.imgs||[]).length>1||(p.au&&!p.vid&&(p.imgs||[]).length)?carHTML(p):p.vid?`<div class="vbox"><video class="shot" src="${esc(p.vid)}" poster="${esc(p.img)}" loop muted playsinline preload="metadata" aria-label="${esc(p.cap||'Video')}, ${esc(p.filter)} effect"></video><button class="snd" aria-label="Turn sound on">${SPK_OFF}</button>${p.sp!==1?`<span class="sptag">${p.sp<1?'Slow-mo':'Fast'}</span>`:''}${p.mu?`<span class="mutag">${NOTE}${esc(p.mu)}</span>`:''}</div>`:`<img class="shot" src="${esc(p.img)}" alt="${esc(p.cap||'Photo')}, ${esc(p.filter)} filter">`}
-  <div class="acts"><button class="like" aria-pressed="${lk}" aria-label="Like">${HEART}<span>${likes(p.id)}</span></button><button class="cbtn" aria-label="Comments">${BUBBLE}<span>${cs.length}</span></button>${p.filter!=='Original'?`<span class="ftag">${esc(p.filter)}</span>`:''}${mine?`<button class="pvb" data-pv="${esc(p.id)}" aria-label="Who saw this post">👁 <span>${pviewersOf(p.id).length}</span></button>`:''}${mine?`<button class="del" aria-label="Delete post" title="Delete post"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`:''}</div>
+  <div class="acts"><button class="like" aria-pressed="${lk}" aria-label="Like">${HEART}<span>${likes(p.id)}</span></button><button class="cbtn" aria-label="Comments">${BUBBLE}<span>${cs.length}</span></button>${p.filter!=='Original'?`<span class="ftag">${esc(p.filter)}</span>`:''}${mine&&p.aud?`<span class="audtag" title="${esc(p.aud.filter(P).map(o=>P(o).name).join(', '))}">👥 ${p.aud.length} ${p.aud.length===1?'person':'people'}</span>`:''}${mine?`<button class="pvb" data-pv="${esc(p.id)}" aria-label="Who saw this post">👁 <span>${pviewersOf(p.id).length}</span></button>`:''}${mine?`<button class="del" aria-label="Delete post" title="Delete post"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`:''}</div>
   ${p.cap?`<p class="cap"><b>@${esc(u.handle)}</b> ${esc(p.cap)}</p>`:''}
   ${openC[p.id]?`<div class="cmts">${cs.map(c=>`<p><b>@${esc(P(c.u).handle)}</b> ${esc(c.text)}</p>`).join('')||'<p>No comments yet. Say something nice!</p>'}${canWrite?`<form class="cform"><input name="c" placeholder="Add a comment…" maxlength="200" aria-label="Add a comment"><button class="btn">Post</button></form>`:''}</div>`:''}</article>`;
 }
@@ -548,7 +557,7 @@ function create(){
   <div class="tools" id="tools"></div>
   ${tray==='e'&&vid?editTray():tray==='m'?musicTray():tray==='r'?frameTray():tray==='f'?`<div class="strip" id="strip">${FILTERS.filter(f=>!f.v||vid).map(f=>`<button data-f="${f.n}" aria-pressed="${f.n===cur}"><img alt="">${f.n}</button>`).join('')}</div>`:`<form class="txrow" id="txf"><input name="t" maxlength="30" placeholder="Add your own words\u2026" aria-label="Words to add"><button class="btn">Add text</button></form><div class="strip sbox" id="sstrip">${Object.entries(STK).filter(([k])=>!k.startsWith('txt')).map(([k,d])=>`<button data-stk="${k}" aria-label="Add ${esc(d.n)} sticker"><img alt="" src="${simg(k)}">${esc(d.n)}</button>`).join('')}</div>`}
   <textarea id="cap" placeholder="Write a caption…" maxlength="300" aria-label="Caption">${esc(draft)}</textarea>
-  <div class="aud">${aud}</div>
+  ${postAud?"":`<div class="aud">${aud}</div>`}${audPicker()}
   <div class="row"><button class="btn" id="share" ${posting?'disabled':''}>${posting?'Posting…':vid?'Share video':'Share post'}</button><button class="btn sun" id="tostory" ${posting?'disabled':''}>Add to story</button><button class="btn alt" id="swap">Change photo</button></div>
   <div class="row" style="margin-top:8px;align-items:center"><button class="btn alt" id="keepst" aria-pressed="${stKeep}">${stKeep?'📌 Story stays until you delete it':'⏳ Story disappears after 24 hours'}</button></div>
   <p class="hint" style="margin-top:6px"><b>Stories</b> show at the top of your friends’ feeds. Tap the button above to choose if your next story disappears after 24 hours or stays.</p></div>`;
@@ -557,7 +566,7 @@ function profile(){
   const id=prof,u=P(id);if(!u)return'<p class="empty">This person isn’t on Glimpse any more.</p>';
   if(id!==uid&&blockedMe(id)&&!blockedByMe(id))return`<div class="empty"><h2 style="color:var(--ink);margin-bottom:8px">This account isn’t available</h2><p>You can’t see this profile right now.</p></div>`;
   if(id!==uid&&blockedByMe(id))return`<div class="phead">${av(id,92)}<div><h2>${esc(u.name)}</h2><div class="handle">@${esc(u.handle)}</div></div></div><div class="lock"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg><h3>You blocked @${esc(u.handle)}</h3><p>They can’t see your posts, stories or profile, find you in search, or message you. They aren’t told that you blocked them.</p>${canWrite?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-unblock="${esc(id)}">Unblock</button></div>`:''}</div>`;
-  const me=id===uid,mine=u.posts.slice().sort((a,b)=>b.t-a.t),st=status(id);
+  const me=id===uid,mine=postsOf(id).slice().sort((a,b)=>b.t-a.t),st=status(id);
   let h='';
   if(me&&preview)h+=`<div class="banner" style="margin-top:14px"><span>This is what someone who doesn’t follow you sees</span><button id="unprev">Done</button></div>`;
   h+=`<div class="phead">${av(id,92)}<div><h2>${esc(u.name)} ${u.priv?LOCK:''}</h2><div class="handle">@${esc(u.handle)}</div><div class="stats"><span><b>${mine.length}</b>posts</span><span><b>${followers(id).length}</b>followers</span><span><b>${followingN(id)}</b>following</span></div></div></div>${u.bio?`<p class="bio">${esc(u.bio)}</p>`:''}`;
@@ -1092,8 +1101,8 @@ async function shareVideo(toStory){
     if(!a||!a.id)throw new Error('upload');
     const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'video',vid:'/_blob/'+a.id,img,filter:cur,sp:speed,mu:music?music.name:'',cap:draft.trim(),t:Date.now()};
     if(toStory){recording=false;applyVol();cleanupVideo();return addStory(post)}
-    recording=false;applyVol();cleanupVideo();$('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
-    toast(ME().priv?'Video posted for your approved followers':'Video posted! Everyone on Glimpse can see it.');
+    recording=false;applyVol();cleanupVideo();$('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';draft='';view='feed';publishPost(post);scrollTo(0,0);
+    pubR||toast(ME().priv?'Video posted for your approved followers':'Video posted! Everyone on Glimpse can see it.');
   }catch(e){recording=false;applyVol();vid&&(vid.playbackRate=speed,vid.play().catch(()=>{}));render(true);
     toast(e&&e.message==='big'?'That video came out too big. Try a shorter one.':'Your video could not be posted. Please try again.')}
 }
@@ -1135,7 +1144,7 @@ function dumpEditor(aud){const n=multi.length,showM=tray==='m';
   <div class="seg"><button data-tray="f" aria-pressed="${tray!=='m'&&tray!=='r'}">Filters</button><button data-tray="r" aria-pressed="${tray==='r'}">Frames${frame!=='none'?' ✓':''}</button><button data-tray="m" aria-pressed="${showM}">Music${music?' ✓':''}</button></div>
   ${showM?musicTray():tray==='r'?frameTray():`<div class="strip" id="strip">${FILTERS.filter(f=>!f.v).map(f=>`<button data-f="${f.n}" aria-pressed="${f.n===cur}"><img alt="">${f.n}</button>`).join('')}</div>`}
   <textarea id="cap" placeholder="Write a caption…" maxlength="300" aria-label="Caption">${esc(draft)}</textarea>
-  <div class="aud">${aud}</div>
+  ${postAud?"":`<div class="aud">${aud}</div>`}${audPicker()}
   <div class="row"><button class="btn" id="share" ${posting?'disabled':''}>${posting?'Posting…':'Share photo dump'}</button><button class="btn alt" id="swap">Start over</button></div></div>`}
 function paintTrack(){const ims=document.querySelectorAll('#mtrack img');multi.forEach((c,i)=>{if(ims[i]){ims[i].src=addFrame(paint(c,F(cur),600)).toDataURL('image/jpeg',.88);ims[i].alt=`Photo ${i+1} of ${multi.length} with ${cur} filter`}})}
 function paintDump(){paintTrack();
@@ -1155,8 +1164,8 @@ async function shareMulti(){
     let au='';if(music){const b=btn();if(b)b.textContent='Adding your song…';const w=await dumpAudio(multi.length);if(w){const a=await ASSETS.upload(w);if(!a||!a.id)throw 0;au='/_blob/'+a.id}}
     const post={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'multi',img:imgs[0],imgs,au,mu:au&&music?music.name:'',filter:cur,cap:draft.trim(),t:Date.now()};
     if(JSON.stringify({...ME(),posts:[post,...ME().posts]}).length>250000)throw 'room';
-    posting=false;multi=null;psnd=false;applyVol();$('#main').innerHTML='';tray='f';frame='none';draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
-    toast(ME().priv?'Photo dump posted for your approved followers':'Photo dump posted! Tap the speaker to hear the song.')}
+    posting=false;multi=null;psnd=false;applyVol();$('#main').innerHTML='';tray='f';frame='none';draft='';view='feed';publishPost(post);scrollTo(0,0);
+    pubR||toast(ME().priv?'Photo dump posted for your approved followers':'Photo dump posted! Tap the speaker to hear the song.')}
   catch(e){posting=false;render(true);toast(e==='room'?'No room for more posts. Delete a few older posts first.':'Your photo dump could not be posted. Please try again.')}}
 async function share(toStory){
   posting=true;draft=$('#cap').value;stopMusic();render(true);
@@ -1169,9 +1178,31 @@ async function share(toStory){
   if(au){music=null;psnd=false;applyVol()}
   if(toStory)return addStory(post);
   if(JSON.stringify({...ME(),posts:[post,...ME().posts]}).length>250000){render(true);return toast('No room for more photos. Delete a few older posts first.')}
-  $('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';src=null;draft='';view='feed';save({posts:[post,...ME().posts]});scrollTo(0,0);
-  toast(ME().priv?'Posted for your approved followers':'Posted! Everyone on Glimpse can see it.');
+  $('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';src=null;draft='';view='feed';publishPost(post);scrollTo(0,0);
+  pubR||toast(ME().priv?'Posted for your approved followers':'Posted! Everyone on Glimpse can see it.');
 }
+
+/* ---------- choose who sees a post ----------
+   Posts for everyone live in your profile. Posts for chosen people live in rposts/<you>/to/<friend>:
+   one copy for each chosen friend, and the database only lets that friend (and you) read it. */
+let pubR=false,postAud=null,RP={},RPSELF=null,rpErr=false;const rpSubs={};
+const audCands=()=>{const m=ME();return Object.keys(people).filter(o=>o!==uid&&!hidden(o)&&(followers(uid).includes(o)||m.following.includes(o))).sort((a,b)=>P(a).name.localeCompare(P(b).name))};
+function audPicker(){if(!canWrite)return'';const pick=!!postAud,c=audCands();
+  return`<h3 style="font-size:20px;margin:8px 0 0">Who can see this post?</h3><div class="audpick"><button data-aud="all" aria-pressed="${!pick}">🌍 Everyone</button><button data-aud="pick" aria-pressed="${pick}">👥 Choose people</button></div>
+  ${pick?(rpErr?'<p class="note">Choosing people needs the newest rules. Whoever runs this Glimpse needs to paste them into Firebase (Firestore Database → Rules → Publish).</p>':c.length?`<p class="hint">${postAud.length?`Only <b>${postAud.length}</b> ${postAud.length===1?'person':'people'} (and you) will see this post.`:'Tap the people who can see this post.'}</p><div class="audlist">${c.map(o=>`<button data-audp="${esc(o)}" aria-pressed="${postAud.includes(o)}">${av(o,34)}<span><b>${esc(P(o).name)}</b> <small>@${esc(P(o).handle)}</small></span><span class="ck">${postAud.includes(o)?'✓':''}</span></button>`).join('')}</div>`:'<p class="note">Follow some friends first, then you can pick who sees your posts.</p>'):''}`}
+function cleanRP(a,self){return(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.id==='string').map(x=>{const c=clean({posts:[x]}).posts[0];return c&&(self?{...c,aud:ids(x.aud)}:c)}).filter(x=>x&&(!self||x.aud.length))}
+function softRender(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea'))return;if(['create','chat','group','newgroup'].includes(view))return;render(true)}
+function syncRP(){if(!DB||!ME())return;const want=new Set([uid,...ME().following.filter(o=>P(o)&&!hidden(o))]);
+  Object.keys(rpSubs).forEach(o=>{if(!want.has(o)){try{rpSubs[o]()}catch(e){}delete rpSubs[o];delete RP[o];}});
+  want.forEach(o=>{if(rpSubs[o])return;rpSubs[o]=DB.doc(`rposts/${o}/to/${uid}`).onSnapshot(sn=>{const self=o===uid;RP[o]=sn.exists?cleanRP((sn.data()||{}).p,self):[];if(self){RPSELF=RP[o];rpErr=false}softRender()},e=>{RP[o]=[];if(o===uid){rpErr=e&&e.code==='permission_denied';if(!rpErr)RPSELF=RPSELF||[]}})})}
+async function loadRPSelf(){if(RPSELF)return RPSELF;const sn=await DB.doc(`rposts/${uid}/to/${uid}`).get();RPSELF=sn.exists?cleanRP((sn.data()||{}).p,true):[];return RPSELF}
+async function writeRestricted(list){const old=RPSELF||[];RPSELF=list;RP[uid]=list;render(true);
+  const strip=({aud,...r})=>r,prev=new Set(old.flatMap(x=>x.aud)),now=new Set(list.flatMap(x=>x.aud));
+  await DB.doc(`rposts/${uid}/to/${uid}`).set({p:list,t:Date.now()});
+  await Promise.all([...new Set([...prev,...now])].map(v=>DB.doc(`rposts/${uid}/to/${v}`).set({p:list.filter(x=>x.aud.includes(v)).map(strip),t:Date.now()}).catch(()=>{})))}
+function publishPost(post){const aud=postAud&&postAud.length?postAud.filter(P):null;postAud=null;pubR=!!aud;
+  if(!aud)return save({posts:[post,...ME().posts]});
+  loadRPSelf().then(cur=>writeRestricted([{...post,aud},...cur.filter(x=>x.id!==post.id)])).then(()=>toast(`Posted for ${aud.length} ${aud.length===1?'person':'people'}!`),e=>{toast(e&&e.code==='permission_denied'?'Couldn’t post for chosen people: Glimpse needs the newest rules in Firebase.':'Couldn’t post that. Check your connection and try again.')})}
 
 /* ---------- who saw your posts: each viewer writes pv/<owner>/v/<viewer>; only the owner (and that viewer) can read it ---------- */
 let PSEEN={};try{PSEEN=JSON.parse(localStorage.getItem('glimpse-pseen')||'{}')||{}}catch(e){}
@@ -1183,7 +1214,7 @@ function scanSeen(){if(mode!=='ready'||!ME()||document.hidden||!canWrite)return;
 setInterval(scanSeen,700);
 async function flushPV(o){if(!DB||!canWrite||!P(o))return;
   if(!PVBASE[o]){let base={};try{const sn=await DB.doc(`pv/${o}/v/${uid}`).get();if(sn.exists)base=(sn.data()||{}).s||{}}catch(e){}PVBASE[o]=base}
-  const ids=new Set(P(o).posts.map(x=>x.id)),m={};Object.entries(PVBASE[o]).forEach(([k,v])=>{if(ids.has(k)&&+v)m[k]=+v});ids.forEach(k=>{if(PSEEN[k]&&!m[k])m[k]=PSEEN[k]});
+  const ids=new Set(postsOf(o).map(x=>x.id)),m={};Object.entries(PVBASE[o]).forEach(([k,v])=>{if(ids.has(k)&&+v)m[k]=+v});ids.forEach(k=>{if(PSEEN[k]&&!m[k])m[k]=PSEEN[k]});
   const key=JSON.stringify(m);if(PVSENT[o]===key)return;PVSENT[o]=key;PVBASE[o]=m;DB.doc(`pv/${o}/v/${uid}`).set({s:m,t:Date.now()}).catch(()=>{delete PVSENT[o]})}
 function watchPViews(){if(pviewsSub||!DB||!uid)return;pviewsSub=DB.collection(`pv/${uid}/v`).onSnapshot(q=>{const v={};q.docs.forEach(d=>{const x=d.data()||{};if(x.s&&typeof x.s==='object')v[d.id]=x.s});PVIEWS=v;pviewsErr=false;updPV()},()=>{pviewsErr=true;pviewsSub=null;updPV()})}
 const pviewersOf=pid=>Object.entries(PVIEWS).filter(([v,m])=>v!==uid&&P(v)&&!hidden(v)&&+m[pid]).map(([v,m])=>({v,t:+m[pid]})).sort((a,b)=>b.t-a.t);
@@ -1200,7 +1231,7 @@ const unseenSt=id=>liveSt(id).some(x=>!STSEEN[x.id]);
 const lastSt=id=>{const l=liveSt(id);return l.length?l[l.length-1].t:0};
 const stRank=id=>!seeSt(id)||!liveSt(id).length?0:unseenSt(id)?2:1;
 function markStSeen(id){if(STSEEN[id])return;STSEEN[id]=Date.now();const cut=Date.now()-2*DAY;for(const k in STSEEN)if(STSEEN[k]<cut)delete STSEEN[k];try{localStorage.setItem('glimpse-stseen',JSON.stringify(STSEEN))}catch(e){}}
-function addStory(post){const st={id:'s'+post.id.slice(1),img:post.img,vid:post.vid||'',filter:post.filter,cap:post.cap,keep:stKeep,t:Date.now()};const kept=stKeep;stKeep=false;
+function addStory(post){postAud=null;const st={id:'s'+post.id.slice(1),img:post.img,vid:post.vid||'',filter:post.filter,cap:post.cap,keep:stKeep,t:Date.now()};const kept=stKeep;stKeep=false;
   posting=false;$('#main').innerHTML='';stk=[];sel=-1;tray='f';frame='none';src=null;draft='';view='feed';
   save({stories:[...ME().stories.filter(alive),st]});scrollTo(0,0);
   toast((ME().priv?'Added to your story for your approved followers. ':'Added to your story! ')+(kept?'It stays until you delete it.':'It disappears in 24 hours.'))}
@@ -1351,8 +1382,8 @@ document.addEventListener('click',e=>{
   if(d.unsend)return view==='group'?unsendG(d.unsend):unsend(d.unsend);
   if(t.classList.contains('like')){if(!canWrite)return;const l=ME().liked,on=!l.includes(pid),ow=post.dataset.owner;save({liked:on?[pid,...l].slice(0,500):l.filter(x=>x!==pid)});if(on&&ow!==uid)N({type:'like',to:ow,pid});return}
   if(t.classList.contains('cbtn')){openC[pid]=!openC[pid];render(true);const i=document.querySelector(`[data-id="${pid}"] input`);i&&i.focus();return}
-  if(t.classList.contains('del')){const p=ME().posts.find(x=>x.id===pid);if(!p)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.style.color='var(--pink)';return toast('Tap the bin again to delete this post')}
-    if(ASSETS)[p.img,p.vid,p.au,...(p.imgs||[])].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})});const m=$('.modal');m&&m.remove();save({posts:ME().posts.filter(x=>x.id!==pid)});return toast('Post deleted')}
+  if(t.classList.contains('del')){const p=ME().posts.find(x=>x.id===pid)||(RPSELF||[]).find(x=>x.id===pid);if(!p)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.style.color='var(--pink)';return toast('Tap the bin again to delete this post')}
+    if(ASSETS)[p.img,p.vid,p.au,...(p.imgs||[])].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})});const m=$('.modal');m&&m.remove();if(p.aud)writeRestricted(RPSELF.filter(x=>x.id!==pid));else save({posts:ME().posts.filter(x=>x.id!==pid)});return toast('Post deleted')}
   if(d.scene){cleanupVideo();multi=null;src=scene(d.scene,Math.floor(Math.random()*999));cur='Original';frame='none';stk=[];sel=-1;return render()}
   if(d.f&&multi){cur=d.f;document.querySelectorAll('#strip button').forEach(b=>b.setAttribute('aria-pressed',b===t));paintTrack();return}
   if(d.f&&vid){cur=d.f;document.querySelectorAll('#strip button').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
@@ -1371,6 +1402,8 @@ document.addEventListener('click',e=>{
   if(d.newstory){if(!canWrite)return;go('create');return toast('Pick a photo or video, then tap “Add to story”')}
   if(d.story)return openStory(d.story);
   if(d.pv)return openPV(d.pv);
+  if(d.aud){postAud=d.aud==='pick'?(postAud||[]):null;return render(true)}
+  if(d.audp){const o=d.audp;postAud=postAud||[];postAud=postAud.includes(o)?postAud.filter(x=>x!==o):[...postAud,o];return render(true)}
   if(d.block){const o=d.block;if(!P(o)||!canWrite)return;if(blockSure!==o){blockSure=o;clearTimeout(blockT);blockT=setTimeout(()=>{blockSure=null;render(true)},4000);return render(true)}
     blockSure=null;const m=ME(),ch={...m.chats};delete ch[o];if(chatWith===o)closeChat();
     save({blocked:[...m.blocked.filter(x=>x!==o),o],following:m.following.filter(x=>x!==o),approved:m.approved.filter(x=>x!==o),chats:ch});
@@ -1586,7 +1619,7 @@ render();
     people=next;
     if(!snap.metadata.fromCache){clearTimeout(timer);slow=false}
     if(mode!=='ready'){setTimeout(syncedToast,1500);if(next[uid])setTimeout(firstOpen,30)}
-    mode='ready';
+    mode='ready';try{syncRP()}catch(e){}
     if(drag||recording)return;if(view==='group'&&$('#msgs')){syncGroupSubs();renderG();return}
     if(view==='chat'&&$('#msgs')){renderMsgs();const cn=unreadN(),cd=$('#cdot');cd.hidden=!cn;cd.textContent=cn;return}const a=document.activeElement;if(a&&a.id==='fsearch'&&view==='friends'){const r=$('#fres');if(r)r.innerHTML=searchHTML();return}if(a&&a.matches&&a.matches('input,textarea'))return;
     render(true);

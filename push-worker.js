@@ -128,7 +128,10 @@ async function compose(b, me, sender, db) {
     return { to: [to], title: 'Glimpse', body: `${nm} accepted your follow request`, link: 'profile:' + sender, tag: 'a-' + sender };
   }
   if (type === 'like' || type === 'comment') {
-    const them = await db.get('people/' + to); need(them && arr(them.posts).some(p => p && p.id === pid));
+    const them = await db.get('people/' + to); need(them);
+    let has = arr(them.posts).some(p => p && p.id === pid);
+    if (!has) { const rp = await db.get('rposts/' + to + '/to/' + sender); has = !!rp && arr(rp.p).some(p => p && p.id === pid); } // a post shared only with chosen people
+    need(has);
     if (type === 'like') { need(arr(me.liked).includes(pid)); return { to: [to], title: 'Glimpse', body: `${nm} liked your post`, link: `post:${to}:${pid}`, tag: `l-${pid}-${sender}` }; }
     const c = latest(arr(me.comments).filter(x => x && x.pid === pid)); need(fresh(c));
     return { to: [to], title: 'Glimpse', body: `${nm} commented: ${cut(c.text, 100)}`, link: `post:${to}:${pid}`, tag: `c-${pid}-${sender}` };
