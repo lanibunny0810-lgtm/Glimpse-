@@ -1,0 +1,6 @@
+node_modules/
+tests/shots/*
+!tests/shots/.keep
+tests/e2e4run.js
+tests/wk/worker.mjs
+*.log

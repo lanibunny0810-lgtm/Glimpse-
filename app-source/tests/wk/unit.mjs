@@ -1,0 +1,48 @@
+import worker from './worker.mjs';
+const enc=new TextEncoder();const RSA={name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'};
+const b64u=b=>Buffer.from(b).toString('base64url');
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+// Google's ID-token signing key (simulated) and the service-account key
+const idk=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['sign','verify']);
+const sak=await crypto.subtle.generateKey({...RSA,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['sign','verify']);
+const jwk={...(await crypto.subtle.exportKey('jwk',idk.publicKey)),kid:'k1',alg:'RS256',use:'sig'};
+const pem='-----BEGIN PRIVATE KEY-----\n'+Buffer.from(await crypto.subtle.exportKey('pkcs8',sak.privateKey)).toString('base64').match(/.{1,64}/g).join('\n')+'\n-----END PRIVATE KEY-----\n';
+const SA={type:'service_account',project_id:'glimpse-test',client_email:'svc@glimpse-test.iam.gserviceaccount.com',private_key:pem};
+const now=()=>Math.floor(Date.now()/1000);
+async function idToken(sub,{key=idk.privateKey,aud='glimpse-test',exp=now()+3600,kid='k1'}={}){const h=b64u(JSON.stringify({alg:'RS256',kid,typ:'JWT'})),p=b64u(JSON.stringify({sub,aud,iss:'https://securetoken.google.com/'+aud,iat:now(),exp}));
+  const sig=await crypto.subtle.sign(RSA,key,enc.encode(h+'.'+p));return h+'.'+p+'.'+b64u(sig)}
+// fake Google services
+const docs={'people/alice':{fields:{name:{stringValue:'Alice'},following:{arrayValue:{values:[{stringValue:'bob'}]}}}},'people/bob':{fields:{name:{stringValue:'Bob'},priv:{booleanValue:true}}},
+ 'push/bob':{fields:{tokens:{arrayValue:{values:[{stringValue:'tok-good'},{stringValue:'tok-dead'}]}}}},
+ 'dms/alice/to/bob':{fields:{m:{arrayValue:{values:[{mapValue:{fields:{id:{stringValue:'m1'},t:{integerValue:String(Date.now()-5000)},text:{stringValue:'hey bob!'}}}}]}}}}};
+const sent=[];let patched=null,tokenCalls=0;
+globalThis.fetch=async(url,o={})=>{url=String(url);
+  if(url.includes('securetoken'))return new Response(JSON.stringify({keys:[jwk]}),{headers:{'cache-control':'max-age=3600'}});
+  if(url.startsWith('https://oauth2.googleapis.com/token')){tokenCalls++;const a=new URLSearchParams(o.body).get('assertion').split('.');
+    const good=await crypto.subtle.verify(RSA,sak.publicKey,Buffer.from(a[2],'base64url'),enc.encode(a[0]+'.'+a[1]));const c=JSON.parse(Buffer.from(a[1],'base64url'));
+    if(!good||c.iss!==SA.client_email||!c.scope.includes('firebase.messaging'))return new Response('no',{status:400});return new Response(JSON.stringify({access_token:'AT',expires_in:3600}))}
+  if(url.includes('firestore.googleapis.com')){if(o.headers.Authorization!=='Bearer AT')return new Response('',{status:401});
+    const path=decodeURIComponent(url.split('/documents/')[1].split('?')[0]);if(o.method==='PATCH'){patched=JSON.parse(o.body);return new Response('{}')}
+    return docs[path]?new Response(JSON.stringify(docs[path])):new Response('{}',{status:404})}
+  if(url.includes('fcm.googleapis.com')){const m=JSON.parse(o.body).message;if(m.token==='tok-dead')return new Response('{"error":{"status":"NOT_FOUND","details":[{"errorCode":"UNREGISTERED"}]}}',{status:404});sent.push(m);return new Response('{}')}
+  throw new Error('unexpected '+url)};
+const env={FIREBASE_SERVICE_ACCOUNT:JSON.stringify(SA)};
+const call=(tok,body)=>worker.fetch(new Request('https://w.example/notify',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)}),env);
+let r=await worker.fetch(new Request('https://w.example/'),env);ok(r.status===200&&(await r.json()).message.includes('running'),'status page');
+r=await call(await idToken('alice'),{type:'dm',to:'bob'});const j=await r.json();
+ok(r.status===200&&j.sent===1,'real signed token + real message → 1 sent '+JSON.stringify(j));
+ok(sent[0]&&sent[0].data.title==='Alice'&&sent[0].data.body==='hey bob!'&&sent[0].data.link==='chat:alice','notification text comes from the database: '+JSON.stringify(sent[0]&&sent[0].data));
+ok(patched&&patched.fields.tokens.arrayValue.values.length===1,'dead phone token cleaned up');
+ok(tokenCalls===1,'service-account sign-in worked (signature checked by fake Google)');
+r=await call(await idToken('alice'),{type:'follow',to:'bob'});ok(r.status===200&&sent[1].data.body==='Alice wants to follow you','follow request to a private account');
+r=await call(await idToken('alice',{key:sak.privateKey}),{type:'dm',to:'bob'});ok(r.status===401,'forged token (wrong key) rejected: '+r.status);
+r=await call(await idToken('alice',{aud:'other-project'}),{type:'dm',to:'bob'});ok(r.status===401,'token for another project rejected');
+r=await call(await idToken('alice',{exp:now()-10}),{type:'dm',to:'bob'});ok(r.status===401,'expired token rejected');
+const t=await idToken('alice');r=await call(t.slice(0,-4)+'AAAA',{type:'dm',to:'bob'});ok(r.status===401,'tampered token rejected');
+r=await call(await idToken('bob'),{type:'dm',to:'alice'});ok(r.status===403,'can’t notify about a message you never sent: '+r.status);
+r=await call(await idToken('alice'),{type:'like',to:'bob',pid:'p1'});ok(r.status===403,'can’t notify a like that didn’t happen');
+r=await call('',{type:'dm',to:'bob'});ok(r.status===401,'no sign-in rejected');
+r=await call(await idToken('bob'),{type:'test'});var jj=await r.json();ok(r.status===200&&jj.sent===1&&jj.tokens===2&&jj.fcm.length===1&&/404/.test(jj.fcm[0]),'test notification goes to yourself, reports tokens and Google errors '+JSON.stringify(jj));
+ok(sent[sent.length-1].data.body.includes('Test notification'),'test notification text');
+r=await call(await idToken('alice'),{type:'test'});jj=await r.json();ok(r.status===200&&jj.sent===0&&jj.tokens===0,'test with no saved phone says 0 tokens '+JSON.stringify(jj));
+console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)

@@ -1,0 +1,21 @@
+{
+  "name": "glimpse",
+  "private": true,
+  "description": "Glimpse: a friends-only photo sharing app (PWA on Firebase). Source for the site at the repo root.",
+  "scripts": {
+    "build": "esbuild src/adapter.js --bundle --minify --format=iife --target=es2020 --outfile=fb.js",
+    "flat": "node tools/flat.mjs",
+    "pretest": "node -e \"require('fs').copyFileSync('push-worker.js','tests/wk/worker.mjs')\"",
+    "test:worker": "npm run pretest && node tests/wk/unit.mjs",
+    "test": "npm run pretest && firebase emulators:exec --project demo-glimpse \"node tests/e2e.js\"",
+    "test:all": "node tools/test-all.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase-tools": "^15.38.1",
+    "playwright": "^1.50.0"
+  }
+}

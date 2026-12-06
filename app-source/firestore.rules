@@ -1,0 +1,85 @@
+rules_version = '2';
+// Glimpse security rules. Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Friends-only mode (optional): create a document "config/access" with a field "emails" (an array of
+    // lower-case email addresses). Then only those people can use your Glimpse. Without that document,
+    // anyone who signs up can join.
+    function friend() {
+      return signedIn() && (
+        !exists(/databases/$(database)/documents/config/access) ||
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email.lower() in get(/databases/$(database)/documents/config/access).data.emails)
+      );
+    }
+    function isMe(u) { return friend() && request.auth.uid == u; }
+
+    function inGroup(key) {
+      let parts = key.split('~');
+      let owner = parts[0];
+      let groups = get(/databases/$(database)/documents/people/$(owner)).data.get('groups', {});
+      return request.auth.uid == owner ||
+        (parts.size() == 2 && parts[1] in groups && request.auth.uid in groups[parts[1]].get('members', []));
+    }
+
+    match /config/{doc} { allow read, write: if false; }
+
+    // Profiles and posts: everyone in your Glimpse can read them; only you can change yours.
+    match /people/{u} {
+      allow read: if friend();
+      allow create, update, delete: if isMe(u);
+    }
+
+    // Direct messages: each person writes their own side; only the two people in the chat can read it.
+    match /dms/{u}/to/{o} {
+      allow read: if friend() && (request.auth.uid == u || request.auth.uid == o);
+      allow create, update, delete: if isMe(u);
+    }
+
+    // Group chats: each member writes their own messages; only members of that group can read them.
+    match /gmsg/{u}/g/{key} {
+      allow read: if friend() && (request.auth.uid == u || inGroup(key));
+      allow create, update, delete: if isMe(u);
+    }
+
+    // Notification settings: each person's phone codes. Only they can see or change them
+    // (the Glimpse sender worker reads them with its own key).
+    match /push/{u} {
+      allow read, create, update, delete: if isMe(u);
+    }
+
+    // Who viewed your story: each viewer writes their own record; only the story's owner (and that viewer) can read it.
+    match /stv/{owner}/v/{viewer} {
+      allow read: if friend() && (request.auth.uid == owner || request.auth.uid == viewer);
+      allow create, update, delete: if isMe(viewer);
+    }
+
+    // Who saw your posts: same idea as story viewers.
+    match /pv/{owner}/v/{viewer} {
+      allow read: if friend() && (request.auth.uid == owner || request.auth.uid == viewer);
+      allow create, update, delete: if isMe(viewer);
+    }
+
+    // Posts shared with chosen people: one copy per chosen friend. Only that friend (and the owner) can read it.
+    match /rposts/{owner}/to/{viewer} {
+      allow read: if friend() && (request.auth.uid == owner || request.auth.uid == viewer);
+      allow create, update, delete: if isMe(owner);
+    }
+
+    // Photos, videos and voice notes (stored in pieces). The ids are long and random.
+    match /blobs/{id} {
+      allow read: if friend();
+      allow create: if friend() && request.resource.data.owner == request.auth.uid;
+      allow delete: if friend() && resource.data.owner == request.auth.uid;
+      match /c/{n} {
+        allow read: if friend();
+        allow create: if friend() && request.resource.data.owner == request.auth.uid &&
+          get(/databases/$(database)/documents/blobs/$(id)).data.owner == request.auth.uid;
+        allow delete: if friend() && resource.data.owner == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,203 @@
+// Glimpse notification sender: a Cloudflare Worker (free plan).
+// Setup: Cloudflare dashboard → Workers & Pages → Create → "Hello World" worker → Edit code → paste this file → Deploy.
+// Then Settings → Variables and Secrets → add a *Secret* named FIREBASE_SERVICE_ACCOUNT whose value is the whole
+// service-account JSON file from Firebase (Project settings → Service accounts → Generate new private key).
+//
+// What it does: the Glimpse app calls POST /notify after you message, follow, like or comment. The worker checks who
+// is asking (their Firebase sign-in), checks in the database that the thing really happened, writes the notification
+// text itself, and sends it with Firebase Cloud Messaging to the right person's devices. Nobody can send made-up text.
+
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64u = buf => { let s = ''; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64uStr = s => b64u(enc.encode(s));
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const RSA = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
+const cache = { jwks: null, jwksExp: 0, tok: null, tokExp: 0 };
+
+class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+
+/* ---------- who is asking: verify the Firebase ID token ---------- */
+async function getJwks(env) {
+  if (cache.jwks && cache.jwksExp > Date.now()) return cache.jwks;
+  const r = await fetch(env.JWKS_URL || 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+  if (!r.ok) throw new HttpError(503, 'keys unavailable');
+  const m = /max-age=(\d+)/.exec(r.headers.get('cache-control') || '');
+  cache.jwks = await r.json(); cache.jwksExp = Date.now() + (m ? +m[1] : 3600) * 1000;
+  return cache.jwks;
+}
+async function verifyIdToken(token, env, project) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 3) throw new HttpError(401, 'bad token');
+  let header, payload;
+  try { header = JSON.parse(dec.decode(unb64u(parts[0]))); payload = JSON.parse(dec.decode(unb64u(parts[1]))); } catch (e) { throw new HttpError(401, 'bad token'); }
+  if (!env.EMULATOR) {
+    if (header.alg !== 'RS256') throw new HttpError(401, 'bad token');
+    const jwk = ((await getJwks(env)).keys || []).find(k => k.kid === header.kid);
+    if (!jwk) throw new HttpError(401, 'unknown key');
+    const key = await crypto.subtle.importKey('jwk', jwk, RSA, false, ['verify']);
+    const ok = await crypto.subtle.verify(RSA, key, unb64u(parts[2]), enc.encode(parts[0] + '.' + parts[1]));
+    if (!ok) throw new HttpError(401, 'bad signature');
+  }
+  const now = Math.floor(Date.now() / 1000);
+  if (payload.aud !== project || payload.iss !== 'https://securetoken.google.com/' + project) throw new HttpError(401, 'wrong project');
+  if (!(payload.exp > now) || payload.iat > now + 300 || !payload.sub) throw new HttpError(401, 'expired');
+  return String(payload.sub);
+}
+
+/* ---------- Google access token from the service account ---------- */
+async function accessToken(sa, env) {
+  if (env.EMULATOR) return 'owner';
+  if (cache.tok && cache.tokExp > Date.now() + 60000) return cache.tok;
+  const now = Math.floor(Date.now() / 1000);
+  const claim = { iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 };
+  const unsigned = b64uStr(JSON.stringify({ alg: 'RS256', typ: 'JWT' })) + '.' + b64uStr(JSON.stringify(claim));
+  const der = Uint8Array.from(atob(String(sa.private_key).replace(/-----[^-]+-----/g, '').replace(/\s+/g, '')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, RSA, false, ['sign']);
+  const sig = await crypto.subtle.sign(RSA, key, enc.encode(unsigned));
+  const r = await fetch(env.TOKEN_URL || 'https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + unsigned + '.' + b64u(sig) });
+  if (!r.ok) throw new HttpError(503, 'Google sign-in for the worker failed. Check the FIREBASE_SERVICE_ACCOUNT secret.');
+  const j = await r.json(); cache.tok = j.access_token; cache.tokExp = Date.now() + (j.expires_in || 3600) * 1000;
+  return cache.tok;
+}
+
+/* ---------- Firestore (REST) ---------- */
+function decodeValue(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('mapValue' in v) return decodeFields(v.mapValue.fields || {});
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(decodeValue);
+  return null;
+}
+function decodeFields(f) { const o = {}; for (const k in f) o[k] = decodeValue(f[k]); return o; }
+function makeDb(env, project, tok) {
+  const base = (env.FIRESTORE_URL || 'https://firestore.googleapis.com') + `/v1/projects/${project}/databases/(default)/documents/`;
+  const enc = p => p.split('/').map(encodeURIComponent).join('/');
+  return {
+    async get(path) {
+      const r = await fetch(base + enc(path), { headers: { Authorization: 'Bearer ' + tok } });
+      if (r.status === 404) return null;
+      if (!r.ok) throw new HttpError(503, 'database unavailable');
+      return decodeFields((await r.json()).fields || {});
+    },
+    async setTokens(uid, tokens) {
+      await fetch(base + enc('push/' + uid) + '?updateMask.fieldPaths=tokens', { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { tokens: { arrayValue: { values: tokens.map(t => ({ stringValue: t })) } } } }) }).catch(() => {});
+    }
+  };
+}
+
+/* ---------- what to say ---------- */
+const s = (v, n) => String(v == null ? '' : v).slice(0, n);
+const cut = (t, n = 120) => { t = s(t, 400).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+const latest = arr => (Array.isArray(arr) ? arr : []).filter(m => m && typeof m === 'object').sort((a, b) => (+b.t || 0) - (+a.t || 0))[0];
+const fresh = m => m && +m.t > Date.now() - 24 * 3600 * 1000;
+const snip = m => m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
+const arr = v => Array.isArray(v) ? v : [];
+const ID = /^[A-Za-z0-9_\-]{1,128}$/;
+
+async function compose(b, me, sender, db) {
+  const nm = cut(me.name || 'Someone', 40), type = s(b.type, 20);
+  const to = s(b.to, 128), pid = s(b.pid, 40);
+  const need = ok => { if (!ok) throw new HttpError(403, 'nothing to notify about'); };
+  if (type === 'test') return { to: [sender], title: 'Glimpse', body: '🔔 Test notification! Your Glimpse notifications are working.', link: '', tag: 'test' };
+  if (['dm', 'follow', 'accept', 'like', 'comment'].includes(type)) need(ID.test(to) && to !== sender);
+  if (type === 'dm') {
+    const d = await db.get(`dms/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
+    return { to: [to], title: nm, body: snip(m), link: 'chat:' + sender, tag: 'dm-' + sender };
+  }
+  if (type === 'group') {
+    const key = s(b.key, 300), [o, g] = key.split('~'); need(ID.test(o || '') && /^[A-Za-z0-9]{1,40}$/.test(g || ''));
+    const owner = await db.get('people/' + o); const G = owner && owner.groups && owner.groups[g]; need(G);
+    const members = [o, ...arr(G.members)].filter((v, i, a) => a.indexOf(v) === i); need(members.includes(sender));
+    const d = await db.get(`gmsg/${sender}/g/${key}`); const m = latest(d && d.m); need(fresh(m));
+    const rcpt = [];
+    for (const u of members.slice(0, 15)) { if (u === sender || !ID.test(u)) continue; const p = await db.get('people/' + u); if (p && !arr(p.left).includes(key)) rcpt.push(u); }
+    return { to: rcpt, title: cut(G.name || 'Group', 40), body: nm + ': ' + snip(m), link: 'group:' + key, tag: 'g-' + key };
+  }
+  if (type === 'follow') {
+    need(arr(me.following).includes(to)); const them = await db.get('people/' + to); need(them);
+    const pending = !!them.priv && !arr(them.approved).includes(sender);
+    return { to: [to], title: 'Glimpse', body: pending ? `${nm} wants to follow you` : `${nm} started following you`, link: pending ? 'friends' : 'profile:' + sender, tag: 'f-' + sender };
+  }
+  if (type === 'accept') {
+    need(arr(me.approved).includes(to));
+    return { to: [to], title: 'Glimpse', body: `${nm} accepted your follow request`, link: 'profile:' + sender, tag: 'a-' + sender };
+  }
+  if (type === 'like' || type === 'comment') {
+    const them = await db.get('people/' + to); need(them);
+    let has = arr(them.posts).some(p => p && p.id === pid);
+    if (!has) { const rp = await db.get('rposts/' + to + '/to/' + sender); has = !!rp && arr(rp.p).some(p => p && p.id === pid); } // a post shared only with chosen people
+    need(has);
+    if (type === 'like') { need(arr(me.liked).includes(pid)); return { to: [to], title: 'Glimpse', body: `${nm} liked your post`, link: `post:${to}:${pid}`, tag: `l-${pid}-${sender}` }; }
+    const c = latest(arr(me.comments).filter(x => x && x.pid === pid)); need(fresh(c));
+    return { to: [to], title: 'Glimpse', body: `${nm} commented: ${cut(c.text, 100)}`, link: `post:${to}:${pid}`, tag: `c-${pid}-${sender}` };
+  }
+  throw new HttpError(400, 'unknown type');
+}
+
+/* ---------- send ---------- */
+async function sendAll(n, db, env, project, tok) {
+  let sent = 0, count = 0; const errs = [];
+  for (const uid of n.to) {
+    const p = await db.get('push/' + uid); const tokens = arr(p && p.tokens).filter(t => typeof t === 'string').slice(0, 10);
+    count += tokens.length; if (!tokens.length) continue;
+    const dead = [];
+    for (const t of tokens) {
+      const r = await fetch((env.FCM_URL || 'https://fcm.googleapis.com') + `/v1/projects/${project}/messages:send`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: { token: t, data: { title: n.title, body: n.body, link: n.link, tag: n.tag }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } } })
+      });
+      if (r.ok) sent++;
+      else { const txt = await r.text().catch(() => ''); errs.push(r.status + ' ' + txt.replace(/\s+/g, ' ').slice(0, 140)); if (r.status === 404 || /UNREGISTERED|registration-token-not-registered|INVALID_ARGUMENT/.test(txt)) dead.push(t); }
+    }
+    if (dead.length) await db.setTokens(uid, tokens.filter(t => !dead.includes(t)));
+  }
+  return { sent, tokens: count, errs };
+}
+
+// Explains what is wrong with the secret without ever showing any of it.
+function setupCheck(env, sa) {
+  const raw = env.FIREBASE_SERVICE_ACCOUNT;
+  if (raw === undefined || raw === null || raw === '') {
+    const near = Object.keys(env).filter(k => /fire|service|account|secret|key/i.test(k));
+    return { ok: false, problem: 'missing', message: near.length
+      ? `The secret isn't called exactly FIREBASE_SERVICE_ACCOUNT. Found a setting named: ${near.map(k => JSON.stringify(k)).join(', ')}. Rename it (or delete it and add it again) with the exact name FIREBASE_SERVICE_ACCOUNT.`
+      : 'There is no FIREBASE_SERVICE_ACCOUNT secret on this worker yet. Add it in Settings → Variables and Secrets (Type: Secret), then press Deploy.' };
+  }
+  const t = String(raw).trim();
+  if (!sa) return { ok: false, problem: 'not-whole-file', message: `FIREBASE_SERVICE_ACCOUNT is there, but it isn't the whole key file, so it can't be read (it is ${t.length} characters long; the whole file is usually about 2,300). ` +
+    (t.startsWith('{') ? '' : 'It should start with { . ') + (t.endsWith('}') ? '' : 'It should end with } . ') + 'Edit the secret and paste the entire file again.' };
+  const miss = ['project_id', 'private_key', 'client_email'].filter(k => !sa[k]);
+  if (miss.length) return { ok: false, problem: 'wrong-file', message: `FIREBASE_SERVICE_ACCOUNT can be read but is missing ${miss.join(', ')}. Make sure you pasted the service-account key file from Firebase (Project settings → Service accounts → Generate new private key).` };
+  return { ok: true, message: 'Glimpse notifications are running for ' + sa.project_id };
+}
+
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' };
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+export default {
+  async fetch(req, env) {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    let sa;
+    try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { sa = null; }
+    const url = new URL(req.url);
+    if (req.method === 'GET') return json(setupCheck(env, sa), sa && sa.project_id && sa.private_key && sa.client_email ? 200 : 500);
+    if (req.method !== 'POST' || url.pathname !== '/notify') return json({ error: 'not found' }, 404);
+    if (!sa || !sa.project_id) return json({ error: 'worker not set up' }, 500);
+    try {
+      const project = sa.project_id;
+      const sender = await verifyIdToken((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), env, project);
+      const body = await req.json().catch(() => ({}));
+      const tok = await accessToken(sa, env), db = makeDb(env, project, tok);
+      const me = await db.get('people/' + sender); if (!me) throw new HttpError(403, 'no profile');
+      const n = await compose(body, me, sender, db);
+      const r = await sendAll(n, db, env, project, tok);
+      return json({ sent: r.sent, tokens: r.tokens, fcm: r.errs.slice(0, 2) });
+    } catch (e) { return json({ error: e.message || 'error' }, e.status || 500); }
+  }
+};
