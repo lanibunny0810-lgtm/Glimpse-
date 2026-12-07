@@ -301,7 +301,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px;border:0;backgr
 .thread .tx{flex:1;display:grid}.thread b{font:700 22px/1.1 Gaegu,sans-serif}.thread small{color:var(--mute);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thread time{color:var(--mute);font-size:14px;white-space:nowrap}.thread.new small{color:var(--ink)}
 .udot{width:14px;height:14px;border-radius:var(--blob);background:var(--acc);border:2px solid var(--ink);flex:none}
-.chat{display:flex;flex-direction:column;min-height:calc(100vh - 110px)}
+.chat{display:flex;flex-direction:column;min-height:calc(100vh - 76px)}
+/* Chats hide the bottom tabs, so drop the space kept for them: the message box then sits at the bottom of the screen. */
+main:has(>.chat){padding-bottom:0}
 .chead{position:sticky;top:68px;z-index:4;display:flex;align-items:center;gap:6px;padding:10px 12px 8px;background:var(--paper);border-bottom:2px dashed color-mix(in srgb,var(--ink) 25%,transparent)}
 .back{width:44px;height:44px;display:grid;place-items:center}.back svg{width:28px;height:28px}
 .msgs{flex:1;display:flex;flex-direction:column;gap:6px;padding:22px 14px 12px}
@@ -370,6 +372,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:30px;border:0;backgr
 .native .chead{top:calc(68px + env(safe-area-inset-top))}
 .native .offbar{top:env(safe-area-inset-top)}
 .native .modal{padding-top:calc(16px + env(safe-area-inset-top))}
+.native .chat{min-height:calc(100vh - 76px - env(safe-area-inset-top))}
 .speed{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .speed button{min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:var(--r2);background:var(--paper);font-size:17px}
 .speed button[aria-pressed=true]{background:var(--sun);color:var(--on)}

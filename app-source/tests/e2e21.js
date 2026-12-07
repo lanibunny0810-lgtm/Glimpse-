@@ -45,6 +45,7 @@ await B.p.reload();await B.p.waitForSelector('.post',{timeout:20000});ok(await s
 
 // voice note: recorded, then played by the friend
 await A.p.click('.tabs [data-go=friends]');await A.p.click(`.who[data-user="${B.uid}"]`);await A.p.waitForSelector(`[data-chat="${B.uid}"]`,{timeout:15000});await A.p.click(`[data-chat="${B.uid}"]`);
+await A.p.waitForSelector('#cf');ok(await A.p.evaluate(()=>{scrollTo(0,1e6);const b=document.querySelector('.composer').getBoundingClientRect().bottom;return Math.abs(b-innerHeight)<=2}),'chat message box sits at the bottom of the screen in the app: '+await A.p.evaluate(()=>[Math.round(document.querySelector('.composer').getBoundingClientRect().bottom),innerHeight].join('/')));
 await A.p.waitForSelector('#cf');await A.p.waitForTimeout(500);await A.p.click('#micb');await A.p.waitForSelector('.recbar');await A.p.waitForTimeout(1800);await A.p.click('#recsend');
 await A.p.waitForSelector('.vn',{timeout:20000});
 await B.p.click('.tabs [data-go=chats]');await B.p.waitForSelector(`[data-chat="${A.uid}"]`,{timeout:15000});await B.p.click(`[data-chat="${A.uid}"]`);await B.p.waitForSelector('.vn .vplay',{timeout:20000});
