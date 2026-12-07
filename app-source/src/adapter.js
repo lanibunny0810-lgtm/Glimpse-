@@ -63,6 +63,8 @@ if(configured){
       set:b=>settle(setDoc(r,b).catch(e=>{throw errCode(e)}),15000),
       get:()=>getDoc(r).then(snapDoc,e=>{throw errCode(e)}),
       delete:()=>settle(deleteDoc(r).catch(e=>{throw errCode(e)}),15000),
+      merge:b=>settle(setDoc(r,b,{merge:true}).catch(e=>{throw errCode(e)}),15000),
+      push:(f,vals)=>settle(setDoc(r,{[f]:arrayUnion(...vals)},{merge:true}).catch(e=>{throw errCode(e)}),15000),
       onSnapshot:(cb,err)=>onSnapshot(r,s=>cb(snapDoc(s)),e=>err&&err(errCode(e)))}},
     collection(path){const r=collection(fs,path);return{
       onSnapshot:(cb,err)=>onSnapshot(r,{includeMetadataChanges:true},q=>cb({docs:q.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()})),metadata:{fromCache:q.metadata.fromCache}}),e=>err&&err(errCode(e)))}}};
@@ -136,6 +138,13 @@ if(configured){
     catch(e){}finally{flushing=false}
     if(loadQ().length&&navigator.onLine)setTimeout(flushNotify,30000)}
   window.addEventListener('online',()=>setTimeout(flushNotify,1500));
+  /* Relay servers for calls (from the worker, which keeps the Cloudflare TURN key). Cached for 12 hours. */
+  G.iceServers=async()=>{const stun=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+    try{const c=JSON.parse(ls.get('glimpse-ice')||'null');if(c&&Date.now()-c.t<12*3600e3)return[...stun,...c.s]}catch(e){}
+    if(!PUSH||!auth.currentUser)return stun;
+    try{const tok=await auth.currentUser.getIdToken();const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),4000);
+      const r=await fetch(PUSH+'/turn',{method:'POST',headers:{Authorization:'Bearer '+tok},signal:ctl.signal});clearTimeout(tm);
+      const j=await r.json();const s=Array.isArray(j.iceServers)?j.iceServers:[];if(s.length)ls.set('glimpse-ice',JSON.stringify({t:Date.now(),s}));return[...stun,...s]}catch(e){return stun}};
   G.lastNotifyErr=()=>{try{return JSON.parse(ls.get('glimpse-notify-err')||'null')}catch(e){return null}};
   // "Send me a test notification": checks each piece in turn and says which one is broken
   G.testPush=async()=>{if(!PUSH)return{step:'url'};if(!auth.currentUser)return{step:'signin'};

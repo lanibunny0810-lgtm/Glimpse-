@@ -58,6 +58,18 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `stv/{owner}/v/{viewer}`, `pv/{owner}/v/{viewer}`: who viewed stories / posts (private to the owner).
 - `rposts/{owner}/to/{viewer}`: posts shared with chosen people only (one copy per viewer).
 - `push/{uid}`: notification tokens.
+- `rtc/{callee}/from/{caller}`: call ringing/setup (offer/answer SDP, extra ICE candidates as JSON strings, `st` =
+  ring | ok | no | busy | end). Each side writes its own doc; both listen to `rtc/{me}/from`.
+
+## Calls
+
+- 1:1 voice and video calls are built in (WebRTC, code under "calls: 1:1 voice and video" in index.html). Group
+  calls still send a Jitsi call link. If the `rtc` rules aren't published yet, a 1:1 call falls back to a link too.
+- The worker sends the "📹 Incoming video call" notification (`type:'call'`, only while a fresh ring exists) and
+  serves `POST /turn`: relay servers for networks that block direct connections. That needs two optional worker
+  secrets, `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (Cloudflare dashboard → Realtime → TURN Server → create key).
+  Without them calls use Google's free STUN only, which works on most Wi-Fi but can fail on some mobile networks.
+- In a native (Capacitor) app, ringing while the app is closed would need CallKit/VoIP push; not done.
 
 ## Turning it into a real iPhone app (notes for that project)
 

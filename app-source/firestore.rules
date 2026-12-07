@@ -39,6 +39,12 @@ service cloud.firestore {
       allow create, update, delete: if isMe(u);
     }
 
+    // Calls: ringing and connection setup. Each person writes their own side; only the two people in the call can read it.
+    match /rtc/{a}/from/{b} {
+      allow read: if friend() && (request.auth.uid == a || request.auth.uid == b);
+      allow create, update, delete: if isMe(b);
+    }
+
     // Group chats: each member writes their own messages; only members of that group can read them.
     match /gmsg/{u}/g/{key} {
       allow read: if friend() && (request.auth.uid == u || inGroup(key));

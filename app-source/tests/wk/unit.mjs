@@ -45,4 +45,23 @@ r=await call('',{type:'dm',to:'bob'});ok(r.status===401,'no sign-in rejected');
 r=await call(await idToken('bob'),{type:'test'});var jj=await r.json();ok(r.status===200&&jj.sent===1&&jj.tokens===2&&jj.fcm.length===1&&/404/.test(jj.fcm[0]),'test notification goes to yourself, reports tokens and Google errors '+JSON.stringify(jj));
 ok(sent[sent.length-1].data.body.includes('Test notification'),'test notification text');
 r=await call(await idToken('alice'),{type:'test'});jj=await r.json();ok(r.status===200&&jj.sent===0&&jj.tokens===0,'test with no saved phone says 0 tokens '+JSON.stringify(jj));
+// calls: ringing notification + relay servers
+const ring=(t,st='ring',kind='v')=>({fields:{id:{stringValue:'c1'},st:{stringValue:st},kind:{stringValue:kind},t:{integerValue:String(t)}}});
+docs['rtc/bob/from/alice']=ring(Date.now()-3000);
+r=await call(await idToken('alice'),{type:'call',to:'bob'});jj=await r.json();
+ok(r.status===200&&jj.sent===1&&sent[sent.length-1].data.body==='📹 Incoming video call'&&sent[sent.length-1].data.link==='call:alice'&&sent[sent.length-1].data.tag==='call-alice','ringing someone sends “Incoming video call” '+JSON.stringify(sent[sent.length-1].data));
+docs['rtc/bob/from/alice']=ring(Date.now()-3000,'ring','a');r=await call(await idToken('alice'),{type:'call',to:'bob'});ok(r.status===200&&sent[sent.length-1].data.body==='📞 Incoming voice call','voice call notification');
+docs['rtc/bob/from/alice']=ring(Date.now()-120000);r=await call(await idToken('alice'),{type:'call',to:'bob'});ok(r.status===403,'old ring can’t be re-sent: '+r.status);
+docs['rtc/bob/from/alice']=ring(Date.now()-3000,'end');r=await call(await idToken('alice'),{type:'call',to:'bob'});ok(r.status===403,'ended call can’t ring');
+r=await call(await idToken('bob'),{type:'call',to:'alice'});ok(r.status===403,'can’t fake a call you didn’t start');
+const turn=(tok,e=env)=>worker.fetch(new Request('https://w.example/turn',{method:'POST',headers:{Authorization:'Bearer '+tok}}),e);
+r=await turn(await idToken('alice'));jj=await r.json();ok(r.status===200&&Array.isArray(jj.iceServers)&&jj.iceServers.length===0,'no TURN key → empty relay list');
+r=await turn('');ok(r.status===401,'relay list needs sign-in');
+const f0=globalThis.fetch;let turnReq=null;
+globalThis.fetch=async(url,o={})=>{if(String(url).startsWith('https://rtc.live.cloudflare.com/')){turnReq={url:String(url),o};
+  return new Response(JSON.stringify({iceServers:[{urls:['stun:stun.cloudflare.com:3478','stun:stun.cloudflare.com:53']},{urls:['turn:turn.cloudflare.com:3478?transport=udp','turn:turn.cloudflare.com:53?transport=udp','turns:turn.cloudflare.com:443?transport=tcp'],username:'u1',credential:'p1'}]}),{status:201})}return f0(url,o)};
+r=await turn(await idToken('alice'),{...env,TURN_KEY_ID:'kid',TURN_KEY_API_TOKEN:'sek'});jj=await r.json();
+ok(turnReq&&turnReq.url.endsWith('/v1/turn/keys/kid/credentials/generate-ice-servers')&&turnReq.o.headers.Authorization==='Bearer sek'&&JSON.parse(turnReq.o.body).ttl===86400,'asks Cloudflare for relay passwords with the key');
+ok(jj.iceServers.length===2&&jj.iceServers[1].username==='u1'&&!JSON.stringify(jj).includes(':53'),'relay list returned without port-53 addresses '+JSON.stringify(jj));
+globalThis.fetch=f0;
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)

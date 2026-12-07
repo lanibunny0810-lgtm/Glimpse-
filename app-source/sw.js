@@ -1,6 +1,6 @@
 // Glimpse service worker: offline app shell + serving /_blob/<id> media (photos, videos, voice notes).
 // Bump VERSION every time you upload a new Glimpse: that's how phones notice the update.
-const VERSION='19';
+const VERSION='20';
 const SHELL='glimpse-shell-v'+VERSION,BLOBS='glimpse-blobs';
 const FILES=['./','./index.html','./fb.js','./config.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()))});
@@ -39,7 +39,7 @@ self.addEventListener('fetch',e=>{const req=e.request;if(req.method!=='GET')retu
 // ---- notifications ----
 self.addEventListener('push',e=>{let d={};try{const j=e.data?e.data.json():{};d=j.data||j.notification||j}catch(x){d={body:e.data?e.data.text():''}}
   const icon=new URL('icons/icon-192.png',self.registration.scope).href;
-  e.waitUntil(self.registration.showNotification(d.title||'Glimpse',{body:d.body||'Something new on Glimpse',icon,badge:icon,tag:d.tag||undefined,renotify:!!d.tag,data:{link:d.link||''}}))});
+  e.waitUntil(self.registration.showNotification(d.title||'Glimpse',{body:d.body||'Something new on Glimpse',icon,badge:icon,tag:d.tag||undefined,renotify:!!d.tag,data:{link:d.link||''},...(/^call-/.test(d.tag||'')?{requireInteraction:true,vibrate:[400,200,400,200,400]}:{})}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const link=(e.notification.data&&e.notification.data.link)||'';
   e.waitUntil((async()=>{const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     for(const c of cs){if(c.url.startsWith(self.registration.scope)){c.postMessage({type:'glimpse-open',link});try{return await c.focus()}catch(x){return}}}

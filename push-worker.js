@@ -105,10 +105,14 @@ async function compose(b, me, sender, db) {
   const to = s(b.to, 128), pid = s(b.pid, 40);
   const need = ok => { if (!ok) throw new HttpError(403, 'nothing to notify about'); };
   if (type === 'test') return { to: [sender], title: 'Glimpse', body: '🔔 Test notification! Your Glimpse notifications are working.', link: '', tag: 'test' };
-  if (['dm', 'follow', 'accept', 'like', 'comment'].includes(type)) need(ID.test(to) && to !== sender);
+  if (['dm', 'call', 'follow', 'accept', 'like', 'comment'].includes(type)) need(ID.test(to) && to !== sender);
   if (type === 'dm') {
     const d = await db.get(`dms/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
     return { to: [to], title: nm, body: snip(m), link: 'chat:' + sender, tag: 'dm-' + sender };
+  }
+  if (type === 'call') { // someone is ringing you right now (the ring lives at rtc/{you}/from/{them} for under a minute)
+    const r = await db.get(`rtc/${to}/from/${sender}`); need(r && r.st === 'ring' && +r.t > Date.now() - 60 * 1000);
+    return { to: [to], title: nm, body: r.kind === 'a' ? '📞 Incoming voice call' : '📹 Incoming video call', link: 'call:' + sender, tag: 'call-' + sender };
   }
   if (type === 'group') {
     const key = s(b.key, 300), [o, g] = key.split('~'); need(ID.test(o || '') && /^[A-Za-z0-9]{1,40}$/.test(g || ''));
@@ -177,6 +181,18 @@ function setupCheck(env, sa) {
   return { ok: true, message: 'Glimpse notifications are running for ' + sa.project_id };
 }
 
+// Optional: Cloudflare's free TURN relay. Add TURN_KEY_ID and TURN_KEY_API_TOKEN (Realtime → TURN Server) as worker secrets.
+async function turnServers(env) {
+  if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return { iceServers: [] };
+  const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(env.TURN_KEY_ID)}/credentials/generate-ice-servers`,
+    { method: 'POST', headers: { Authorization: 'Bearer ' + env.TURN_KEY_API_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: 86400 }) });
+  if (!r.ok) return { iceServers: [], error: 'turn ' + r.status };
+  const j = await r.json().catch(() => ({}));
+  const list = Array.isArray(j.iceServers) ? j.iceServers : j.iceServers ? [j.iceServers] : [];
+  // browsers stall on port 53, so leave those addresses out
+  return { iceServers: list.map(x => ({ ...x, urls: [].concat(x.urls || []).filter(u => !/:53(\?|$)/.test(u)) })).filter(x => x.urls.length) };
+}
+
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
@@ -187,6 +203,11 @@ export default {
     try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { sa = null; }
     const url = new URL(req.url);
     if (req.method === 'GET') return json(setupCheck(env, sa), sa && sa.project_id && sa.private_key && sa.client_email ? 200 : 500);
+    if (req.method === 'POST' && url.pathname === '/turn') { // relay servers so calls connect on any network
+      if (!sa || !sa.project_id) return json({ iceServers: [] });
+      try { await verifyIdToken((req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, ''), env, sa.project_id); return json(await turnServers(env)); }
+      catch (e) { return json({ error: e.message || 'error' }, e.status || 500); }
+    }
     if (req.method !== 'POST' || url.pathname !== '/notify') return json({ error: 'not found' }, 404);
     if (!sa || !sa.project_id) return json({ error: 'worker not set up' }, 500);
     try {
