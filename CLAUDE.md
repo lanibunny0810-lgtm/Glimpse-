@@ -64,6 +64,8 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `people/{uid}.streak[o] = [firstDay, lastDay]`: the run of local day numbers you messaged friend `o` (bumped in
   `sendMsg`/`sendDirect`). The shared 🔥 streak is the overlap of both people's runs, alive while both ends are today
   or yesterday (`streakOf()`); shown from 2 days, ⏳ when someone hasn't messaged today, milestone toasts at 3/7/10/30….
+  `people/{uid}.stbest[o]`: longest streak with each friend (updated when you send). Profile → 🔥 Streak leaderboard
+  (`streakBoard()`) is shown only to the owner.
 - `rtc/{callee}/from/{caller}`: call ringing/setup (offer/answer SDP, extra ICE candidates as JSON strings, `st` =
   ring | ok | no | busy | end). Each side writes its own doc; both listen to `rtc/{me}/from`.
 
