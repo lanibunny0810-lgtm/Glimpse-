@@ -31,6 +31,7 @@ async function person(name,email){const x=await open(name);
 const A=await person('Alice','alice@example.com'),B=await person('Bob','bob@example.com');
 ok(A.uid&&B.uid&&A.uid!==B.uid,'email sign-up works in the app');
 ok(await A.p.evaluate(async()=>(await navigator.serviceWorker.getRegistrations()).length===0&&!navigator.serviceWorker.controller),'no service worker in the app');
+ok(await A.p.evaluate(()=>document.documentElement.classList.contains('native')&&getComputedStyle(document.querySelector('.top')).paddingTop!==''),'app marks itself native so the top bar clears the iPhone clock');
 
 // photos without the service worker
 await B.p.click('.tabs [data-go=friends]');await B.p.waitForSelector(`[data-follow="${A.uid}"]`,{timeout:15000});await B.p.click(`[data-follow="${A.uid}"]`);await B.p.waitForTimeout(800);
