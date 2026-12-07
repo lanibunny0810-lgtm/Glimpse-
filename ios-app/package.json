@@ -1,0 +1,19 @@
+{
+  "name": "glimpse-ios",
+  "private": true,
+  "description": "Glimpse as an iPhone app (Capacitor). Wraps the web app from ../app-source; see README.md.",
+  "scripts": {
+    "ios": "node build.mjs && npx cap sync ios",
+    "open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^8.7.0",
+    "@capacitor-firebase/messaging": "^8.7.0",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "esbuild": "^0.28.2"
+  }
+}
