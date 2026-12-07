@@ -58,6 +58,9 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `stv/{owner}/v/{viewer}`, `pv/{owner}/v/{viewer}`: who viewed stories / posts (private to the owner).
 - `rposts/{owner}/to/{viewer}`: posts shared with chosen people only (one copy per viewer).
 - `push/{uid}`: notification tokens.
+- `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
+  Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
+  is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
 - `rtc/{callee}/from/{caller}`: call ringing/setup (offer/answer SDP, extra ICE candidates as JSON strings, `st` =
   ring | ok | no | busy | end). Each side writes its own doc; both listen to `rtc/{me}/from`.
 
