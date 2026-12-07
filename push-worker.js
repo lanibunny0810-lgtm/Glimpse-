@@ -84,9 +84,9 @@ function makeDb(env, project, tok) {
       if (!r.ok) throw new HttpError(503, 'database unavailable');
       return decodeFields((await r.json()).fields || {});
     },
-    async setTokens(uid, tokens) {
-      await fetch(base + enc('push/' + uid) + '?updateMask.fieldPaths=tokens', { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fields: { tokens: { arrayValue: { values: tokens.map(t => ({ stringValue: t })) } } } }) }).catch(() => {});
+    async setTokens(uid, tokens, field = 'tokens') {
+      await fetch(base + enc('push/' + uid) + '?updateMask.fieldPaths=' + field, { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: { [field]: { arrayValue: { values: tokens.map(t => ({ stringValue: t })) } } } }) }).catch(() => {});
     }
   };
 }
@@ -149,7 +149,10 @@ async function sendAll(n, db, env, project, tok) {
   let sent = 0, count = 0; const errs = [];
   for (const uid of n.to) {
     const p = await db.get('push/' + uid); const tokens = arr(p && p.tokens).filter(t => typeof t === 'string').slice(0, 10);
-    count += tokens.length; if (!tokens.length) continue;
+    // The iPhone app (ios-app/) saves its codes in a separate list, "ios". They get an extra "apns" part with the
+    // title and text, because an iPhone app only shows a notification that carries them. Website codes are sent exactly as before.
+    const ios = arr(p && p.ios).filter(t => typeof t === 'string').slice(0, 10);
+    count += tokens.length + ios.length; if (!tokens.length && !ios.length) continue;
     const dead = [];
     for (const t of tokens) {
       const r = await fetch((env.FCM_URL || 'https://fcm.googleapis.com') + `/v1/projects/${project}/messages:send`, {
@@ -160,6 +163,17 @@ async function sendAll(n, db, env, project, tok) {
       else { const txt = await r.text().catch(() => ''); errs.push(r.status + ' ' + txt.replace(/\s+/g, ' ').slice(0, 140)); if (r.status === 404 || /UNREGISTERED|registration-token-not-registered|INVALID_ARGUMENT/.test(txt)) dead.push(t); }
     }
     if (dead.length) await db.setTokens(uid, tokens.filter(t => !dead.includes(t)));
+    const deadIos = [];
+    for (const t of ios) {
+      const r = await fetch((env.FCM_URL || 'https://fcm.googleapis.com') + `/v1/projects/${project}/messages:send`, {
+        method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: { token: t, data: { title: n.title, body: n.body, link: n.link, tag: n.tag },
+          apns: { headers: { 'apns-priority': '10', ...(n.tag ? { 'apns-collapse-id': String(n.tag).slice(0, 64) } : {}) }, payload: { aps: { alert: { title: n.title, body: n.body }, sound: 'default' } } } } })
+      });
+      if (r.ok) sent++;
+      else { const txt = await r.text().catch(() => ''); errs.push(r.status + ' ' + txt.replace(/\s+/g, ' ').slice(0, 140)); if (r.status === 404 || /UNREGISTERED|registration-token-not-registered/.test(txt)) deadIos.push(t); }
+    }
+    if (deadIos.length) await db.setTokens(uid, ios.filter(t => !deadIos.includes(t)), 'ios');
   }
   return { sent, tokens: count, errs };
 }

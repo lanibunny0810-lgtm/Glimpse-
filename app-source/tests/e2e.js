@@ -48,6 +48,7 @@ ok(await B.p.$eval('.post video.shot',v=>v.readyState)>=2,'friend can play the v
 // Alice -> Bob: text + mic voice message
 await A.p.goto(`http://localhost:5050/`);await A.p.waitForSelector('.tabs:not([hidden])',{timeout:20000});
 await A.p.click('.tabs [data-go=friends]');await A.p.click(`.who[data-user="${B.uid}"]`);await A.p.waitForSelector(`[data-chat="${B.uid}"]`,{timeout:15000});await A.p.click(`[data-chat="${B.uid}"]`);
+await A.p.waitForSelector('#cf');ok(await A.p.evaluate(()=>{scrollTo(0,1e6);const b=document.querySelector('.composer').getBoundingClientRect().bottom;return Math.abs(b-innerHeight)<=2}),'chat message box sits at the bottom of the screen: '+await A.p.evaluate(()=>[Math.round(document.querySelector('.composer').getBoundingClientRect().bottom),innerHeight].join('/')));
 await A.p.waitForSelector('#cf');await A.p.fill('#cf input[name], #cf input',`hi bob!`).catch(async()=>{await A.p.fill('#cf textarea','hi bob!')});await A.p.press('#cf input','Enter').catch(()=>{});
 await A.p.waitForTimeout(500);await A.p.click('#micb');await A.p.waitForSelector('.recbar');await A.p.waitForTimeout(1800);await A.p.screenshot({path:SP+'sa5.png'});await A.p.click('#recsend');
 await A.p.waitForSelector('.vn',{timeout:20000});ok(true,'voice message recorded with the mic and sent');

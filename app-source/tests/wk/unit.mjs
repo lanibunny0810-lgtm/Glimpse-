@@ -63,5 +63,17 @@ globalThis.fetch=async(url,o={})=>{if(String(url).startsWith('https://rtc.live.c
 r=await turn(await idToken('alice'),{...env,TURN_KEY_ID:'kid',TURN_KEY_API_TOKEN:'sek'});jj=await r.json();
 ok(turnReq&&turnReq.url.endsWith('/v1/turn/keys/kid/credentials/generate-ice-servers')&&turnReq.o.headers.Authorization==='Bearer sek'&&JSON.parse(turnReq.o.body).ttl===86400,'asks Cloudflare for relay passwords with the key');
 ok(jj.iceServers.length===2&&jj.iceServers[1].username==='u1'&&!JSON.stringify(jj).includes(':53'),'relay list returned without port-53 addresses '+JSON.stringify(jj));
+// iPhone app tokens (the "ios" list): get the apns part; website tokens are sent exactly as before
+docs['push/bob'].fields.ios={arrayValue:{values:[{stringValue:'ios-good'},{stringValue:'tok-dead'}]}};sent.length=0;patched=null;const patches=[];
+{const f1=globalThis.fetch;globalThis.fetch=async(url,o={})=>{const r=await f1(url,o);if(String(url).includes('firestore.googleapis.com')&&o.method==='PATCH')patches.push({url:String(url),body:JSON.parse(o.body)});return r};
+r=await call(await idToken('alice'),{type:'dm',to:'bob'});const ji=await r.json();globalThis.fetch=f1;
+const web=sent.find(m=>m.token==='tok-good'),ip=sent.find(m=>m.token==='ios-good');
+ok(r.status===200&&ji.sent===2&&ji.tokens===4,'website phone + iPhone app both notified '+JSON.stringify(ji));
+ok(web&&!web.apns&&web.webpush&&JSON.stringify(Object.keys(web))==='["token","data","webpush"]','website message unchanged: '+JSON.stringify(web&&Object.keys(web)));
+ok(ip&&!ip.webpush&&ip.apns.payload.aps.alert.title==='Alice'&&ip.apns.payload.aps.alert.body==='hey bob!'&&ip.apns.payload.aps.sound==='default'&&ip.data.link==='chat:alice'&&ip.apns.headers['apns-collapse-id']===ip.data.tag,'iPhone message carries title, text, sound and link: '+JSON.stringify(ip&&ip.apns));
+const pi=patches.find(x=>x.url.includes('fieldPaths=ios')),pw=patches.find(x=>x.url.includes('fieldPaths=tokens'));
+ok(pi&&pi.body.fields.ios.arrayValue.values.length===1&&pi.body.fields.ios.arrayValue.values[0].stringValue==='ios-good'&&!pi.body.fields.tokens,'dead iPhone token cleaned from the ios list only');
+ok(pw&&pw.body.fields.tokens.arrayValue.values.length===1&&!pw.body.fields.ios,'dead website token cleaned from the tokens list only');
+delete docs['push/bob'].fields.ios}
 globalThis.fetch=f0;
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)
