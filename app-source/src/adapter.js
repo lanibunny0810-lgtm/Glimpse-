@@ -130,6 +130,7 @@ if(configured){
   const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   const ios=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   G.pushConfigured=!!PUSH;
+  const TF=N?'ios':'tokens'; // the iPhone app keeps its codes in their own list in push/{uid}; the worker sends those the iPhone way
   G.pushState=async()=>{if(!PUSH)return'unset';
     if(N){let p;try{p=(await N.messaging.checkPermissions()).receive}catch(e){return'unsupported'}
       return p==='denied'?'denied':p==='granted'&&ls.get('glimpse-push')==='on'&&ls.get('glimpse-push-uid')===(auth.currentUser&&auth.currentUser.uid)?'on':'off'}
@@ -138,11 +139,11 @@ if(configured){
     if(!EMU&&!(await messagingSupported().catch(()=>false)))return ios()&&!standalone()?'install':'unsupported';
     if(Notification.permission==='denied')return'denied';
     return Notification.permission==='granted'&&ls.get('glimpse-push')==='on'&&ls.get('glimpse-push-uid')===(auth.currentUser&&auth.currentUser.uid)?'on':'off'};
-  async function pushToken(){if(EMU)return'test-token-'+auth.currentUser.uid;if(N)return(await N.messaging.getToken()).token;const reg=await navigator.serviceWorker.ready;
+  async function pushToken(){if(N)return(await N.messaging.getToken()).token;if(EMU)return'test-token-'+auth.currentUser.uid;const reg=await navigator.serviceWorker.ready;
     return getToken(getMessaging(app),{serviceWorkerRegistration:reg,...(CFG.vapidKey?{vapidKey:CFG.vapidKey}:{})})}
   async function saveToken(t){const u=auth.currentUser.uid,old=ls.get('glimpse-push-token');
-    await settle(setDoc(doc(fs,'push',u),{tokens:arrayUnion(t),t:Date.now()},{merge:true}),15000);
-    if(old&&old!==t)settle(setDoc(doc(fs,'push',u),{tokens:arrayRemove(old)},{merge:true}),15000);
+    await settle(setDoc(doc(fs,'push',u),{[TF]:arrayUnion(t),t:Date.now()},{merge:true}),15000);
+    if(old&&old!==t)settle(setDoc(doc(fs,'push',u),{[TF]:arrayRemove(old)},{merge:true}),15000);
     ls.set('glimpse-push-token',t);ls.set('glimpse-push','on');ls.set('glimpse-push-uid',u)}
   G.enablePush=async()=>{if(!auth.currentUser)return'off';const p=N?(await N.messaging.requestPermissions()).receive:await Notification.requestPermission();if(p!=='granted')return p==='denied'?'denied':'off';
     G.pushErr='';let t;
@@ -150,7 +151,7 @@ if(configured){
     if(!t)return'error';
     try{await saveToken(t);G.pushErr='';return'on'}catch(e){console.warn('push',e);G.pushErr='save: '+((e&&(e.code||e.name))||'')+' '+String(e&&e.message||e).slice(0,160);return'error'}};
   G.disablePush=async()=>{const t=ls.get('glimpse-push-token'),u=auth.currentUser&&auth.currentUser.uid;ls.set('glimpse-push','off');
-    if(t&&u)await settle(setDoc(doc(fs,'push',u),{tokens:arrayRemove(t)},{merge:true}),15000);ls.set('glimpse-push-token',null);
+    if(t&&u)await settle(setDoc(doc(fs,'push',u),{[TF]:arrayRemove(t)},{merge:true}),15000);ls.set('glimpse-push-token',null);
     try{if(N)await N.messaging.deleteToken();else if(!EMU)await deleteToken(getMessaging(app))}catch(e){}};
   G.refreshPush=async()=>{try{if(await G.pushState()==='on'){const t=await pushToken();if(t&&t!==ls.get('glimpse-push-token'))await saveToken(t)}}catch(e){}};
   // tell the sender something happened; queued so it also works after being offline

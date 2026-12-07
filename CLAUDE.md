@@ -20,6 +20,7 @@ GitHub Pages, with a small Cloudflare Worker that sends notifications.
 | `app-source/push-worker.js` | Cloudflare Worker. Root copy + `wrangler.toml` deploy automatically on push to `main` (Workers Builds). |
 | `app-source/tests/` | Playwright end-to-end tests against the Firebase emulators (`e2e*.js`), worker unit test (`wk/unit.mjs`). |
 | `config.js` | Public Firebase web config + worker URL. Not secret. |
+| `ios-app/` | The **iPhone app** (Capacitor 8 shell around `app-source/`). `npm run ios` copies the web app in. Owner's guide: `ios-app/README.md`. |
 
 ## Everyday workflow
 
@@ -57,7 +58,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `dms/{from}/to/{to}`, `gmsg/{from}/g/{owner~group}`: messages. `blobs/{id}/c/{n}`: media chunks.
 - `stv/{owner}/v/{viewer}`, `pv/{owner}/v/{viewer}`: who viewed stories / posts (private to the owner).
 - `rposts/{owner}/to/{viewer}`: posts shared with chosen people only (one copy per viewer).
-- `push/{uid}`: notification tokens.
+- `push/{uid}`: notification tokens (`tokens`: website/PWA; `ios`: the iPhone app, which the worker sends with an extra `apns` part).
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -74,18 +75,25 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   Without them calls use Google's free STUN only, which works on most Wi-Fi but can fail on some mobile networks.
 - In a native (Capacitor) app, ringing while the app is closed would need CallKit/VoIP push; not done.
 
-## Turning it into a real iPhone app (notes for that project)
+## The iPhone app (`ios-app/`)
 
-- Easiest path: wrap the existing web app with **Capacitor** (keeps this code). Needs a **Mac with Xcode** to build,
-  and an **Apple Developer Program** membership (US$99/year; the account holder must be an adult) to put it on the
-  App Store or TestFlight. A cloud Claude session can write the code but can't run Xcode or sign the app.
-- Things that change inside a native wrapper:
-  - **Notifications:** web push + service worker don't run in Capacitor's WKWebView. Use native push
-    (e.g. `@capacitor-firebase/messaging` with an APNs key uploaded to Firebase); the worker already sends via FCM
-    by token, so it can stay — the app just saves the native FCM token to `push/{uid}` instead.
-  - **Offline/updates:** `sw.js` won't run; the app files ship inside the app bundle. Remove or skip the
-    update banner when running natively.
-  - **Google sign-in:** popups don't work in the webview; use `@capacitor-firebase/authentication` (email sign-in works as is).
-  - **Camera, mic, photo library:** add the usage descriptions to `Info.plist`.
-- Apple's review rules for social apps: ways to **report** and **block** users (block exists), a way to **delete
-  your account**, and a privacy policy. Plan those before submitting.
+- A **Capacitor 8** shell (bundle ID `com.dd.glimpse`) that shows the same web app. Pinned to 8 because
+  `@capacitor-firebase/authentication` + `/messaging` 8.x need it. Building needs a **Mac with Xcode** and the
+  Apple Developer account; a cloud Claude session can change the code but can't build, sign or run it.
+  The owner's step-by-step guide (Firebase setup, Xcode, TestFlight) is `ios-app/README.md`.
+- `ios-app/build.mjs` copies `app-source/` into `www/` (without `sw.js`) and adds `native.js`, which sets
+  `window.GlimpseNative`. The website never loads it. All iPhone-only code is behind `if(N)` in
+  `src/adapter.js` and `NATIVE` in `index.html`; keep it that way so the website can't be affected.
+- What differs inside the app:
+  - **No service worker**, so no update bar and no `/_blob/` serving. `adapter.js` swaps `/_blob/<id>` addresses
+    on screen (`src`, `poster`, `style`, `data-src`, `data-au`) for `blob:` addresses it downloads with
+    `fetchBlob`, and makes `play()` wait for the download. New places that show media must use one of those attributes.
+  - **Sign-in:** Google and Apple use the native sheet (`skipNativeAuth`), then `signInWithCredential`. Auth is
+    created with `initializeAuth(indexedDBLocalPersistence)` (plain `getAuth` hangs in the webview). Apple sign-in
+    exists only in the app (App Store rule 4.8 requires it next to Google).
+  - **Notifications:** native FCM token saved to `push/{uid}.ios`; taps arrive as a `glimpse-open` window event.
+  - "Share invite link" uses `GlimpseNative.webURL` (the website address).
+- `tests/e2e21.js` runs these paths in Chromium with fake plugins. The real plugins, camera/mic/calls inside
+  WKWebView and real push can only be checked on an iPhone.
+- **Not built yet, and required before App Store review** (not for TestFlight): report a post/person and a way
+  for the owner to act on reports, delete-my-account, a privacy policy and a support link.
