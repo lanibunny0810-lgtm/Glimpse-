@@ -70,16 +70,17 @@ This copies the newest Glimpse from `app-source/` into the app and sets up Googl
 npm run open
 ```
 
-## Part 4: Set up Xcode (once)
+## Part 4: Check Xcode (once)
+
+Most of this is already set in the project: the Firebase file is part of the app, the team is `W2R4T33TGH`
+(the same as FinanceTracker), and Push Notifications and Sign in with Apple are switched on. Just check:
 
 1. In the left sidebar click the blue **App** icon at the top, then under *TARGETS* click **App**.
-2. **Add the Firebase file to the app:** in Finder, find `ios/App/App/GoogleService-Info.plist` and drag
-   it onto the yellow **App** folder in Xcode's sidebar. In the box that appears, make sure **App** is
-   ticked under "Add to targets", then click Finish. *(If you skip this the app closes the moment it opens.)*
-3. 👤 **Signing & Capabilities** tab → tick *Automatically manage signing* → choose the **Team**.
-4. Still on that tab, click **+ Capability** and add these two, one at a time:
-   - **Push Notifications**
-   - **Sign in with Apple**
+2. 👤 **Signing & Capabilities** tab: *Automatically manage signing* is ticked, **Team** shows the developer
+   account, and *Push Notifications* and *Sign in with Apple* are listed. If Xcode shows a red message about
+   signing, click **Try Again** or pick the team from the list (the Apple account must be signed in to Xcode).
+3. In the sidebar, `GoogleService-Info.plist` should be under the yellow **App** folder in normal (not red)
+   text. Red means the file isn't in `ios/App/App/` yet: do part 2, step 2.
 
 ## Part 5: Run it on your iPhone
 
@@ -148,10 +149,10 @@ Apple will reject a social app that is missing these. They are **not built yet**
 
 | What you see | What to do |
 |---|---|
-| App closes the moment it opens | `GoogleService-Info.plist` isn't in the app. Redo part 4, step 2. |
+| Build fails with "GoogleService-Info.plist" not found | The file isn't in `ios/App/App/` yet. Do part 2, step 2. |
 | Google sign-in does nothing or shows an error | Run `npm run ios` again *after* the plist is in place (it copies an ID into `Info.plist`), then build again. |
-| Apple sign-in fails | Check part 2 step 3 (Firebase) and part 4 step 4 (the *Sign in with Apple* capability). |
-| "Turn on notifications" gives an error, or the test says the phone has no code | Check the *Push Notifications* capability (part 4) and the `.p8` upload (part 2 step 4). Use a real iPhone. |
+| Apple sign-in fails | Check part 2 step 3 (Firebase) and that *Sign in with Apple* is listed in part 4. |
+| "Turn on notifications" gives an error, or the test says the phone has no code | Check that *Push Notifications* is listed (part 4) and the `.p8` upload (part 2 step 4). Use a real iPhone. |
 | Test says "sent" but nothing arrives | The notification worker must be the new version (it is deployed when this branch is merged into `main`). |
 | Sign-in says something went wrong, on every method | In Google Cloud console → APIs & Services → Credentials, see whether the Firebase "Browser key" is limited to the website's address. The app's screens don't come from that address, so they would be blocked. Ask Claude before changing it. |
 | Xcode says packages can't be resolved | Run `npm install` and `npm run ios` again, then in Xcode: File → Packages → Reset Package Caches. |

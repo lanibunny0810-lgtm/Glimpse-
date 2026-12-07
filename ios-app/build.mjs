@@ -19,7 +19,7 @@ console.log('iPhone web files written to', out);
 // Google sign-in needs the app's "reversed client ID" as a URL type in Info.plist. It comes from
 // GoogleService-Info.plist (downloaded from Firebase; see README.md, it isn't secret), so fill it in here.
 const appDir = path.join(here, 'ios', 'App', 'App'), gsi = path.join(appDir, 'GoogleService-Info.plist'), info = path.join(appDir, 'Info.plist');
-if (!fs.existsSync(gsi)) console.warn('\n⚠️  ios/App/App/GoogleService-Info.plist is missing. The app will close as soon as it opens until you add it (README.md, part 2).\n');
+if (!fs.existsSync(gsi)) console.warn('\n⚠️  ios/App/App/GoogleService-Info.plist is missing. Xcode can't build the app until you add it (README.md, part 2).\n');
 else {
   const m = /<key>REVERSED_CLIENT_ID<\/key>\s*<string>([^<]+)<\/string>/.exec(fs.readFileSync(gsi, 'utf8'));
   const plist = fs.readFileSync(info, 'utf8');
