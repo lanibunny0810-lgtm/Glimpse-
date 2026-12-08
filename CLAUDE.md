@@ -56,8 +56,22 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `people/{uid}`: profile + posts, stories, highlights, comments, likes, following, approved, blocked, pinned (≤3), groups, theme…
 - `dms/{from}/to/{to}`, `gmsg/{from}/g/{owner~group}`: messages. `blobs/{id}/c/{n}`: media chunks.
 - `stv/{owner}/v/{viewer}`, `pv/{owner}/v/{viewer}`: who viewed stories / posts (private to the owner).
-- `rposts/{owner}/to/{viewer}`: posts shared with chosen people only (one copy per viewer).
+- `rposts/{owner}/to/{viewer}`: posts shared with chosen people only (one copy per viewer, field `p`) and Close Friends
+  stories (`s`, only in the copies of people on your list). Your own copy `rposts/{me}/to/{me}` is your private
+  settings doc (only you can read it): `p` with audiences, `s`, `cl` (Close Friends list), `sv` (saved posts as
+  "owner|postId"), `dr` (drafts: finished photo + caption). Always write it through `writeSelf(patch)`, which
+  rewrites your doc and the copies for everyone affected.
 - `push/{uid}`: notification tokens.
+- Messages `{id,text,k,a,d,w,c,t}` plus optional `p` (photo blob), `r` ({id,s,u}: the message being replied to) and
+  `gc` ({id,k}: group call card). New fields must be added in `cleanMsgs`. Reactions are `rx:{msgId: emoji}` on your
+  own side of the chat (`dms/{me}/to/{them}`, `gmsg/{me}/g/{key}`); keep `rx` (and `gcall`) when you `.set()` those docs.
+- Stories can carry `poll` {q, o:[a,b]} or `ask` {q}. Votes go in `stv/{owner}/v/{viewer}.vote[storyId]` (only the owner
+  sees results; `recordView` uses merge so votes survive). Answers to a question arrive as a chat message.
+- `reports/{id}`: reports from users; only the owner (`admin/owner.uid`, claimed once via the `?owner=1` link →
+  Profile → "Make me the owner") can read them. The worker pushes "🚩 New report" to the owner.
+- `people/{uid}.since[o]`: when you and `o` became friends (filled by `sinceSync()`; the earlier of both dates wins).
+  Feed cards at 1 month, 6 months and every year. `banner`, `song` (a built-in tune id), `nf` (name font key in
+  `NFONTS`), `tz` (getTimezoneOffset, for streak reminders) and `strem` (false = no streak reminders).
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -71,10 +85,25 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `rtc/{callee}/from/{caller}`: call ringing/setup (offer/answer SDP, extra ICE candidates as JSON strings, `st` =
   ring | ok | no | busy | end). Each side writes its own doc; both listen to `rtc/{me}/from`.
 
+## Account safety and privacy
+
+- Report (⚑ on posts, stories, messages; 🚩 on profiles) writes `reports/{id}` and notifies the owner; Block exists.
+- Profile → "Delete my account" re-checks the password (or Google), deletes the user's docs, media and auth account.
+- `privacy.html` is the privacy policy (linked from sign-in and the delete card); `tools/flat.mjs` copies it.
+
+## Streak reminders
+
+- The worker has a cron trigger (`[triggers] crons` in `wrangler.toml`, hourly). `scheduled()` reads everyone's
+  `name, streak, tz, strem, blocked` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
+  tonight!" if they haven't messaged that friend today. Toggle: Profile → Notifications.
+
 ## Calls
 
-- 1:1 voice and video calls are built in (WebRTC, code under "calls: 1:1 voice and video" in index.html). Group
-  calls still send a Jitsi call link. If the `rtc` rules aren't published yet, a 1:1 call falls back to a link too.
+- 1:1 voice and video calls are built in (WebRTC, code under "calls: 1:1 voice and video" in index.html). If the
+  `rtc` rules aren't published yet, a 1:1 call falls back to a Jitsi link.
+- Group calls (up to 8, code under "group calls") are a mesh: everyone connects to everyone. Starting one posts a
+  `gc` card; people in the call mark `gcall:{id,sid,t}` on their own `gmsg` doc (refreshed every 15 s); pairs set up
+  through `rtc/{them}/from/{me}` with `g` = group key and `sid`/`to` = which join it belongs to (lower uid offers).
 - The worker sends the "📹 Incoming video call" notification (`type:'call'`, only while a fresh ring exists) and
   serves `POST /turn`: relay servers for networks that block direct connections. That needs two optional worker
   secrets, `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` (Cloudflare dashboard → Realtime → TURN Server → create key).
@@ -94,5 +123,6 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
     update banner when running natively.
   - **Google sign-in:** popups don't work in the webview; use `@capacitor-firebase/authentication` (email sign-in works as is).
   - **Camera, mic, photo library:** add the usage descriptions to `Info.plist`.
-- Apple's review rules for social apps: ways to **report** and **block** users (block exists), a way to **delete
-  your account**, and a privacy policy. Plan those before submitting.
+- Apple's review rules for social apps: ways to **report** and **block** users, a way to **delete your account**,
+  and a privacy policy. All four exist now (see "Account safety and privacy"); the owner must claim the report
+  inbox so reports get read.
