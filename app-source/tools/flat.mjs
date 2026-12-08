@@ -4,6 +4,6 @@ import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.join(src, '..');
 const flat = s => s.replace(/icons\//g, '').replace(/url\(fonts\//g, 'url(');
 for (const f of ['index.html', 'sw.js', 'manifest.webmanifest']) fs.writeFileSync(path.join(out, f), flat(fs.readFileSync(path.join(src, f), 'utf8')));
-for (const f of ['fb.js', 'push-worker.js', 'config.js']) fs.copyFileSync(path.join(src, f), path.join(out, f));
+for (const f of ['fb.js', 'push-worker.js', 'config.js', 'privacy.html']) fs.copyFileSync(path.join(src, f), path.join(out, f));
 for (const d of ['icons', 'fonts']) for (const f of fs.readdirSync(path.join(src, d))) fs.copyFileSync(path.join(src, d, f), path.join(out, f));
 console.log('Flat site written to', out);

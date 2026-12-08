@@ -114,6 +114,12 @@ async function compose(b, me, sender, db) {
     const r = await db.get(`rtc/${to}/from/${sender}`); need(r && r.st === 'ring' && +r.t > Date.now() - 60 * 1000);
     return { to: [to], title: nm, body: r.kind === 'a' ? '📞 Incoming voice call' : '📹 Incoming video call', link: 'call:' + sender, tag: 'call-' + sender };
   }
+  if (type === 'report') { // tell the Glimpse owner a report came in (only for a real, fresh report by this person)
+    const rid = s(b.rid, 40); need(/^r[a-z0-9]{6,30}$/.test(rid));
+    const r = await db.get('reports/' + rid); need(r && r.by === sender && +r.t > Date.now() - 10 * 60 * 1000);
+    const own = await db.get('admin/owner'); need(own && ID.test(own.uid || ''));
+    return { to: [own.uid], title: 'Glimpse', body: '🚩 New report. Tap to review it.', link: 'reports', tag: 'report-' + rid };
+  }
   if (type === 'group') {
     const key = s(b.key, 300), [o, g] = key.split('~'); need(ID.test(o || '') && /^[A-Za-z0-9]{1,40}$/.test(g || ''));
     const owner = await db.get('people/' + o); const G = owner && owner.groups && owner.groups[g]; need(G);

@@ -75,6 +75,19 @@ service cloud.firestore {
       allow create, update, delete: if isMe(owner);
     }
 
+    // Reports: anyone can send one (as themselves); only the Glimpse owner can read or clear them.
+    match /reports/{id} {
+      allow create: if friend() && request.resource.data.by == request.auth.uid;
+      allow read, delete: if friend() && exists(/databases/$(database)/documents/admin/owner) &&
+        get(/databases/$(database)/documents/admin/owner).data.uid == request.auth.uid;
+    }
+
+    // Who owns this Glimpse (gets the reports). The first person to claim it keeps it; change it in the console.
+    match /admin/owner {
+      allow read: if friend();
+      allow create: if friend() && request.resource.data.uid == request.auth.uid;
+    }
+
     // Photos, videos and voice notes (stored in pieces). The ids are long and random.
     match /blobs/{id} {
       allow read: if friend();

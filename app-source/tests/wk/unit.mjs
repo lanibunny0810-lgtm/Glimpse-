@@ -64,4 +64,8 @@ r=await turn(await idToken('alice'),{...env,TURN_KEY_ID:'kid',TURN_KEY_API_TOKEN
 ok(turnReq&&turnReq.url.endsWith('/v1/turn/keys/kid/credentials/generate-ice-servers')&&turnReq.o.headers.Authorization==='Bearer sek'&&JSON.parse(turnReq.o.body).ttl===86400,'asks Cloudflare for relay passwords with the key');
 ok(jj.iceServers.length===2&&jj.iceServers[1].username==='u1'&&!JSON.stringify(jj).includes(':53'),'relay list returned without port-53 addresses '+JSON.stringify(jj));
 globalThis.fetch=f0;
+// reports: the owner gets told
+docs['admin/owner']={fields:{uid:{stringValue:'bob'}}};docs['reports/rabc123']={fields:{by:{stringValue:'alice'},t:{integerValue:String(Date.now()-2000)}}};
+r=await call(await idToken('alice'),{type:'report',rid:'rabc123'});jj=await r.json();ok(r.status===200&&sent[sent.length-1].data.body.includes('New report')&&sent[sent.length-1].data.link==='reports','owner is notified about a new report '+JSON.stringify(jj));
+r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===403,'can’t send a report notification for someone else’s report');
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)

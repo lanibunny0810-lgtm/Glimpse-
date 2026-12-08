@@ -4,7 +4,7 @@
 // Firestore so the free Spark plan is enough (no Cloud Storage / credit card needed).
 import {initializeApp} from 'firebase/app';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,
-  signInWithPopup,signInWithRedirect,getRedirectResult,signOut,updateProfile,sendPasswordResetEmail,sendEmailVerification,connectAuthEmulator} from 'firebase/auth';
+  signInWithPopup,signInWithRedirect,getRedirectResult,signOut,updateProfile,sendPasswordResetEmail,sendEmailVerification,connectAuthEmulator,reauthenticateWithCredential,reauthenticateWithPopup,EmailAuthProvider,deleteUser} from 'firebase/auth';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,doc,collection,setDoc,getDoc,
   onSnapshot,deleteDoc,Bytes,connectFirestoreEmulator,waitForPendingWrites,arrayUnion,arrayRemove} from 'firebase/firestore';
 import {getMessaging,getToken,deleteToken,isSupported as messagingSupported} from 'firebase/messaging';
@@ -49,6 +49,12 @@ if(configured){
   G.email=()=>(auth.currentUser&&auth.currentUser.email)||'';
   G.resend=async()=>{if(auth.currentUser)await sendEmailVerification(auth.currentUser)};
   G.recheck=async()=>{const u=auth.currentUser;if(!u)return false;await u.reload();await u.getIdToken(true);return u.emailVerified};
+  /* delete my account: prove it's you again (password, or Google), then remove the sign-in itself */
+  G.usesPassword=()=>!!(auth.currentUser&&auth.currentUser.providerData.some(p=>p.providerId==='password'));
+  G.reauth=async pw=>{const u=auth.currentUser;if(!u)throw new Error('Please sign in again.');
+    try{if(G.usesPassword())await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,pw||''));else await reauthenticateWithPopup(u,new GoogleAuthProvider())}
+    catch(e){const c=String(e&&e.code||'');throw new Error(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('missing-password')?'That password isn’t right.':friendly(e))}};
+  G.deleteMe=async()=>{const u=auth.currentUser;if(!u)return;await deleteUser(u)};
   G.signOut=async()=>{try{await signOut(auth)}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('glimpse-blobs')).map(k=>caches.delete(k)))}catch(e){}location.reload()};
 
   /* ---- offline: a write counts as done once it is saved on this device. Firestore keeps it
