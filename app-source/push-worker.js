@@ -96,7 +96,7 @@ const s = (v, n) => String(v == null ? '' : v).slice(0, n);
 const cut = (t, n = 120) => { t = s(t, 400).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const latest = arr => (Array.isArray(arr) ? arr : []).filter(m => m && typeof m === 'object').sort((a, b) => (+b.t || 0) - (+a.t || 0))[0];
 const fresh = m => m && +m.t > Date.now() - 24 * 3600 * 1000;
-const snip = m => m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
+const snip = m => m.p ? 'sent a photo' : m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
 const arr = v => Array.isArray(v) ? v : [];
 const ID = /^[A-Za-z0-9_\-]{1,128}$/;
 
