@@ -671,7 +671,7 @@ const cmts=pid=>Object.entries(people).filter(([id])=>!hidden(id)).flatMap(([id,
 
 /* one write at a time to my own document */
 let busy=false,dirty=false;
-function save(patch){if(!navigator.onLine)markOff();people[uid]={...ME(),...patch};render(true);flush()}
+function save(patch){if(!navigator.onLine)markOff();people[uid]={...ME(),...patch};flush();render(true)} // queue the write before redrawing, so it's saved even if the page closes right away
 async function flush(){if(busy){dirty=true;return}busy=true;
   do{dirty=false;const body=JSON.parse(JSON.stringify(ME()));
     try{await DB.doc('people/'+uid).set(body)}
@@ -860,8 +860,11 @@ try{wantOwner=new URLSearchParams(location.search).get('owner')==='1'}catch(e){}
 const isOwner=()=>!!OWNER&&OWNER===uid;
 function watchOwner(){if(ownerSub||!DB)return;
   ownerSub=DB.doc('admin/owner').onSnapshot(s=>{OWNER=s.exists?(s.data()||{}).uid||null:null;
-    if(isOwner()&&!repSub)repSub=DB.collection('reports').onSnapshot(q=>{REPORTS=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));if(view==='profile'&&prof===uid)render(true)},()=>{});
-    if(view==='profile'&&prof===uid)render(true)},()=>{})}
+    watchReports();if(view==='profile'&&prof===uid)render(true)},()=>{})}
+/* right after you claim the owner role the server may not know yet, so a refused listener is retried */
+function watchReports(){if(!isOwner()||repSub)return;
+  repSub=DB.collection('reports').onSnapshot(q=>{REPORTS=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.t||0)-(a.t||0));if(view==='profile'&&prof===uid)render(true)},
+    ()=>{repSub=null;setTimeout(watchReports,3000)})}
 const RREASONS=[['mean','It’s mean or bullying'],['bad','It’s inappropriate'],['spam','Spam or a fake account'],['danger','Someone might be in danger'],['other','Something else']];
 let REP=null; // what is being reported: {kind,who,ref,text,img}
 function openReport(r){if(!r||!P(r.who)||r.who===uid)return;REP=r;closeSheet();const u=P(r.who);
@@ -943,7 +946,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='delf'){e.preventDefault
    the app sees the friendship (friends from before this feature count from that day). The earlier of the two
    people's dates wins, so both see the same anniversary. 1 month, 6 months and every year get a card in the feed. */
 const isFriend=o=>o!==uid&&!!P(o)&&!hidden(o)&&follows(uid,o)&&follows(o,uid);
-function sinceSync(){const m=ME();if(!m||!canWrite||!DB)return;const add={};
+function sinceSync(){const m=ME();if(!m||!canWrite||!DB||!serverSeen||busy||dirty)return;const add={};
   Object.keys(people).filter(isFriend).forEach(o=>{if(!m.since[o]){const t=P(o).since[uid];add[o]=t&&t<Date.now()?t:Date.now()}});
   if(Object.keys(add).length)save({since:{...m.since,...add}})}
 setInterval(sinceSync,60e3);
@@ -1034,7 +1037,7 @@ function themePick(){const sel=(ME()&&ME().theme)||curTheme;return`<div class="t
 function themeCard(){return canWrite?`<div class="card"><h3>Colour theme</h3><p style="margin-bottom:12px">Make Glimpse yours. Only you see your theme.</p>${themePick()}</div>`:''}
 function pill(){if(ME()&&ME().theme)applyTheme(ME().theme);const m=ME(),b=$('#pill');b.hidden=!m;if(m){b.innerHTML=m.priv?LOCK+'Private':GLOBE+'Public';b.title='Your account is '+(m.priv?'private':'public')}}
 function render(keep){
-  const y=scrollY,main=$('#main');
+  const y=scrollY,main=$('#main');if(!main)return;
   {const cp=$('#cap');if(cp)draft=cp.value}
   if(mode==='loading')main.innerHTML='<p class="empty">Finding your friends…</p>';
   else if(mode==='off')main.innerHTML=`<div class="empty"><h2 style="color:var(--ink);margin-bottom:8px">Glimpse isn’t set up yet</h2><p>Whoever runs this Glimpse needs to paste their Firebase settings into <b>config.js</b>. The setup guide (README.md) walks through it step by step.</p></div>`;
@@ -2354,14 +2357,16 @@ function pushHTML(){const s=pushSt;if(s==='unset')return'';
   return`<div class="card"><h3>Notifications</h3>${body}</div>`}
 function pushNudge(){if(pushSt!=='off')return'';try{if(localStorage.getItem('glimpse-nudge'))return''}catch(e){}
   return`<div class="banner" style="margin:10px 16px 0"><span>Want to know when friends message you?</span><button id="pushon">Turn on</button><button id="nudgex" aria-label="Not now">×</button></div>`}
-let openDone=false;
+let openDone=false,serverSeen=false;
 function openLink(link){link=String(link||'');const [k,a,b]=link.split(':');
   if((k==='chat'||k==='call')&&P(a))return go('chat',a);if(k==='group'&&a)return go('group',link.slice(6));if(k==='friends')return go('friends');if(k==='chats')return go('chats');
   if(k==='profile'&&P(a))return go('profile',a);
   if(k==='reports'){go('profile',uid);return setTimeout(()=>{const r=$('#repcard');r&&r.scrollIntoView({block:'start'})},400)}
   if(k==='post'&&P(a)){go('profile',a);setTimeout(()=>{const x=document.querySelector(`[data-open="${CSS.escape(b||'')}"]`);x&&x.click()},300)}}
 function firstOpen(){if(openDone)return;openDone=true;const q=new URLSearchParams(location.search),l=q.get('open');
-  if(l){history.replaceState(null,'',location.pathname);setTimeout(()=>openLink(l),50)}else restoreSpot();updPush();setTimeout(pruneStories,2000);watchViews();watchPViews();watchRtc();watchOwner();saveTz();setTimeout(sinceSync,3000)}
+  if(l){history.replaceState(null,'',location.pathname);setTimeout(()=>openLink(l),50)}else restoreSpot();updPush();setTimeout(pruneStories,2000);watchViews();watchPViews();watchRtc();watchOwner();setTimeout(startupSaves,3000)}
+/* small profile fixes at start-up, only once fresh data has come from the server (never from a stale offline copy) */
+function startupSaves(){if(!serverSeen||busy||dirty)return setTimeout(startupSaves,3000);saveTz();sinceSync()}
 /* the notification worker needs your time zone to send streak reminders in your evening */
 function saveTz(){const m=ME(),z=new Date().getTimezoneOffset();if(m&&canWrite&&m.tz!==z)save({tz:z})}
 /* ---------- standalone: smooth updates ----------
@@ -2505,7 +2510,7 @@ render();
     if(busy||dirty)next[uid]=people[uid];
     else if(!next[uid]&&people[uid])next[uid]=people[uid];
     people=next;
-    if(!snap.metadata.fromCache){clearTimeout(timer);slow=false}
+    if(!snap.metadata.fromCache){clearTimeout(timer);slow=false;serverSeen=true}
     if(mode!=='ready'){setTimeout(syncedToast,1500);if(next[uid])setTimeout(firstOpen,30)}
     mode='ready';try{syncRP()}catch(e){}
     if(drag||recording)return;if(view==='group'&&$('#msgs')){syncGroupSubs();renderG();return}

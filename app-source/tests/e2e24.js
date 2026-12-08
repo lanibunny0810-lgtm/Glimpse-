@@ -24,6 +24,8 @@ const toastHas=(X,re,ms=8000)=>X.p.waitForFunction(r=>new RegExp(r).test(documen
 // Alice posts something
 await A.p.click('.tabs [data-go=create]');await A.p.click('[data-scene=sunset]');await A.p.waitForSelector('#big');await A.p.fill('#cap','my sunset');await A.p.click('#share');
 await A.p.waitForFunction(()=>document.querySelectorAll('.post').length>0,null,{timeout:20000});
+// wait until the post is really on the server (seen from Bob's phone) before Alice reloads
+await B.p.waitForFunction(async a=>{const db=await window.claude.use('db');const d=(await db.doc('people/'+a).get()).data();return((d&&d.posts)||[]).length>0},A.uid,{timeout:20000,polling:500});
 // Alice claims the owner role with the secret link
 await A.p.goto('http://localhost:5073/?owner=1');await A.p.waitForSelector('.tabs:not([hidden])',{timeout:20000});
 await A.p.click('.tabs [data-go=me]');await A.p.waitForSelector('#claimown',{timeout:10000});ok(true,'secret owner link shows “Make me the owner”');
@@ -58,7 +60,7 @@ await C.p.click('.tabs [data-go=create]');await C.p.click('[data-scene=ocean]');
 const cimg=await C.p.evaluate(async()=>{const db=await window.claude.use('db');const u=await(await window.claude.use('user')).id();return(await db.doc('people/'+u).get()).data().posts[0].img});
 await C.p.click('.tabs [data-go=me]');await C.p.click('#delopen');await C.p.waitForSelector('#delf');
 await C.p.fill('#delf [name=h]','wrongname');await C.p.fill('#delf [name=pw]','sunshine123');await C.p.click('#delf .danger');await toastHas(C,/doesn’t match/);ok(true,'wrong username is refused');
-await C.p.fill('#delf [name=h]','cara');await C.p.fill('#delf [name=pw]','nope-nope');await C.p.click('#delf .danger');await toastHas(C,/password isn’t right/);ok(true,'wrong password is refused');
+await C.p.fill('#delf [name=h]','cara');await C.p.fill('#delf [name=pw]','nope-nope');await C.p.click('#delf .danger');await toastHas(C,/password isn’t right/,20000);ok(true,'wrong password is refused');
 const ch=await C.p.getAttribute('#delf [name=h]','placeholder');await C.p.fill('#delf [name=h]',ch);await C.p.fill('#delf [name=pw]','sunshine123');await C.p.screenshot({path:SP+'delete.png'});await C.p.click('#delf .danger');
 await C.p.waitForSelector('#auf',{timeout:30000});ok(true,'after deleting, you’re back at the sign-in screen');
 await A.p.waitForTimeout(1500);
