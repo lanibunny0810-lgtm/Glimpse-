@@ -68,4 +68,23 @@ globalThis.fetch=f0;
 docs['admin/owner']={fields:{uid:{stringValue:'bob'}}};docs['reports/rabc123']={fields:{by:{stringValue:'alice'},t:{integerValue:String(Date.now()-2000)}}};
 r=await call(await idToken('alice'),{type:'report',rid:'rabc123'});jj=await r.json();ok(r.status===200&&sent[sent.length-1].data.body.includes('New report')&&sent[sent.length-1].data.link==='reports','owner is notified about a new report '+JSON.stringify(jj));
 r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===403,'can’t send a report notification for someone else’s report');
+// streak reminders: the hourly cron finds people for whom it's 8 pm and whose streak is about to end
+{const at20=Math.floor(Date.now()/864e5)*864e5+20*3600e3+5*60e3,today=Math.floor(at20/864e5);
+ const V=v=>Array.isArray(v)?{arrayValue:{values:v.map(V)}}:typeof v==='number'?{integerValue:String(v)}:typeof v==='boolean'?{booleanValue:v}:v&&typeof v==='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,V(x)]))}}:{stringValue:String(v)};
+ const P={alice:{name:'Alice Smith',tz:0,streak:{bob:[today-4,today-1],cara:[today-3,today-1]}},bob:{name:'Bob Jones',tz:0,streak:{alice:[today-4,today]}},
+   cara:{name:'Cara',tz:-60,streak:{alice:[today-3,today-1]}},dan:{name:'Dan',tz:0,strem:false,streak:{bob:[today-2,today-1]}}};
+ P.bob.streak.dan=[today-2,today];
+ docs['push/alice']={fields:{tokens:{arrayValue:{values:[{stringValue:'tok-alice'}]}}}};docs['push/dan']={fields:{tokens:{arrayValue:{values:[{stringValue:'tok-dan'}]}}}};
+ const f1=globalThis.fetch;let listUrl='';
+ globalThis.fetch=async(url,o={})=>{const u=String(url);if(/\/documents\/people\?/.test(u)){listUrl=u;return new Response(JSON.stringify({documents:Object.entries(P).map(([k,v])=>({name:'projects/x/databases/(default)/documents/people/'+k,fields:V(v).mapValue.fields}))}))}return f1(url,o)};
+ const before=sent.length;let waits=[];await worker.scheduled({scheduledTime:at20},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
+ const got=sent.slice(before);
+ ok(listUrl.includes('mask.fieldPaths=streak')&&listUrl.includes('mask.fieldPaths=tz'),'reads only the fields it needs');
+ ok(got.length===1&&got[0].token==='tok-alice','only Alice gets a reminder (Bob already messaged today, Cara’s 8 pm is later, Dan turned them off) '+JSON.stringify(got.map(g=>g.token)));
+ ok(got[0]&&got[0].data.body==='⏳ Your streaks with Bob, Cara end tonight! Send a message to keep them going.'&&got[0].data.link==='chats','reminder names the friends '+JSON.stringify(got[0]&&got[0].data));
+ P.alice.streak={bob:[today-4,today-1]};const b2=sent.length;waits=[];await worker.scheduled({scheduledTime:at20},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
+ ok(sent[b2]&&sent[b2].data.body==='⏳ Your 🔥4 streak with Bob ends tonight! Send a message to keep it going.'&&sent[b2].data.link==='chat:bob','one streak: says how long and opens that chat '+JSON.stringify(sent[b2]&&sent[b2].data));
+ const b3=sent.length;waits=[];await worker.scheduled({scheduledTime:at20+3600e3},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b3,'no reminder at 9 pm');
+ P.alice.blocked=['bob'];const b4=sent.length;waits=[];await worker.scheduled({scheduledTime:at20},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b4,'no reminder about someone you blocked');
+ globalThis.fetch=f1}
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)

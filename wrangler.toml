@@ -6,3 +6,7 @@ main = "push-worker.js"
 compatibility_date = "2025-01-01"
 # Keep settings added in the Cloudflare dashboard when GitHub deploys new code.
 keep_vars = true
+
+# Every hour: send "your streak ends tonight" reminders to people for whom it's 8 pm.
+[triggers]
+crons = ["0 * * * *"]

@@ -75,5 +75,7 @@ await A.p.waitForFunction(()=>{const r=document.querySelector('#msgs .rxs');retu
 await tapBub(B,'who wants pepperoni');await B.p.click('.mact [data-reply]');await B.p.fill('#cf input','me!');await B.p.press('#cf input','Enter');
 await bubWith(A,'me!');ok(await A.p.evaluate(()=>!!document.querySelector('#msgs .rquote')),'group replies show a quote');
 await A.p.screenshot({path:SP+'group-reply.png'});
+const tzd=await A.p.evaluate(async me=>{const db=await window.claude.use('db');const d=(await db.doc('people/'+me).get()).data();return[d.tz,new Date().getTimezoneOffset(),d.strem]},A.uid);
+ok(tzd[0]===tzd[1]&&tzd[2]===true,'your time zone is saved for streak reminders, which are on by default '+JSON.stringify(tzd));
 console.log('errors:',JSON.stringify(errs));console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();srv.close();process.exit(fails?1:0)
 })().catch(async e=>{console.log('CRASH',e.message.split('\n')[0]);process.exit(1)});
