@@ -2254,7 +2254,7 @@ document.addEventListener('click',e=>{
   if(d.unsend)return view==='group'?unsendG(d.unsend):unsend(d.unsend);
   if(t.classList.contains('like')){if(!canWrite)return;const l=ME().liked,on=!l.includes(pid),ow=post.dataset.owner;save({liked:on?[pid,...l].slice(0,500):l.filter(x=>x!==pid)});if(on&&ow!==uid)N({type:'like',to:ow,pid});return}
   if(t.classList.contains('cbtn')){openC[pid]=!openC[pid];render(true);const i=document.querySelector(`[data-id="${pid}"] input`);i&&i.focus();return}
-  if(t.classList.contains('del')){const p=ME().posts.find(x=>x.id===pid)||(RPSELF||[]).find(x=>x.id===pid);if(!p)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.style.color='var(--pink)';return toast('Tap the bin again to delete this post')}
+  if(t.classList.contains('del')){const p=ME().posts.find(x=>x.id===pid)||(RPSELF||[]).find(x=>x.id===pid);if(!p)return;if(!(delPostSure.id===pid&&Date.now()-delPostSure.t<6000)){delPostSure={id:pid,t:Date.now()};t.style.color='var(--pink)';return toast('Tap the bin again to delete this post')}delPostSure={};
     if(ASSETS)[p.img,p.vid,p.au,...(p.imgs||[])].forEach(u=>{if(u&&u.startsWith('/_blob/'))ASSETS.delete(u.slice(7)).catch(()=>{})});const m=$('.modal');m&&m.remove();if(ME().pinned.includes(pid))save({pinned:ME().pinned.filter(x=>x!==pid)});if(p.aud)writeRestricted(RPSELF.filter(x=>x.id!==pid));else save({posts:ME().posts.filter(x=>x.id!==pid)});return toast('Post deleted')}
   if(d.scene){cleanupVideo();multi=null;src=scene(d.scene,Math.floor(Math.random()*999));cur='Original';frame='none';stk=[];sel=-1;return render()}
   if(d.f&&multi){cur=d.f;document.querySelectorAll('#strip button').forEach(b=>b.setAttribute('aria-pressed',b===t));paintTrack();return}
@@ -2357,7 +2357,8 @@ function pushHTML(){const s=pushSt;if(s==='unset')return'';
   return`<div class="card"><h3>Notifications</h3>${body}</div>`}
 function pushNudge(){if(pushSt!=='off')return'';try{if(localStorage.getItem('glimpse-nudge'))return''}catch(e){}
   return`<div class="banner" style="margin:10px 16px 0"><span>Want to know when friends message you?</span><button id="pushon">Turn on</button><button id="nudgex" aria-label="Not now">×</button></div>`}
-let openDone=false,serverSeen=false;
+let openDone=false,serverSeen=false;let delPostSure={}; // "tap again to delete" survives a redraw between the two taps
+
 function openLink(link){link=String(link||'');const [k,a,b]=link.split(':');
   if((k==='chat'||k==='call')&&P(a))return go('chat',a);if(k==='group'&&a)return go('group',link.slice(6));if(k==='friends')return go('friends');if(k==='chats')return go('chats');
   if(k==='profile'&&P(a))return go('profile',a);
@@ -2512,7 +2513,7 @@ render();
     people=next;
     if(!snap.metadata.fromCache){clearTimeout(timer);slow=false;serverSeen=true}
     if(mode!=='ready'){setTimeout(syncedToast,1500);if(next[uid])setTimeout(firstOpen,30)}
-    mode='ready';try{syncRP()}catch(e){}
+    mode='ready';try{syncRP()}catch(e){}if(openDone)setTimeout(sinceSync,1500);
     if(drag||recording)return;if(view==='group'&&$('#msgs')){syncGroupSubs();renderG();return}
     if(view==='chat'&&$('#msgs')){renderMsgs();const cn=unreadN(),cd=$('#cdot');cd.hidden=!cn;cd.textContent=cn;return}const a=document.activeElement;if(a&&a.id==='fsearch'&&view==='friends'){const r=$('#fres');if(r)r.innerHTML=searchHTML();return}if(a&&a.matches&&a.matches('input,textarea'))return;
     render(true);
