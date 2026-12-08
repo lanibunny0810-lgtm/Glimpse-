@@ -47,9 +47,9 @@ const peek=await B.p.evaluate(async()=>{const db=await window.claude.use('db');t
 ok(/permission/.test(peek),'reports are private to the owner: '+peek);
 await A.p.click('#repcard [data-rdis]');await A.p.waitForFunction(()=>/No reports/.test(document.querySelector('#repcard').textContent),null,{timeout:8000});ok(true,'owner can dismiss a report');
 // report + block an account
-await B.p.click(`.post [data-user="${A.uid}"]`);await B.p.waitForSelector('.phead');await B.p.click('[data-report^="account|"]');await B.p.waitForSelector('#rsheet');
+await B.p.click('.tabs [data-go=friends]',{timeout:10000}).catch(async e=>{await B.p.screenshot({path:SP+'dbg-b.png'});console.log('DBG',await B.p.evaluate(()=>[...document.querySelectorAll('.modal,.sv,#rsheet,#callui,#gcui,.rsheet')].map(e=>e.className+'/'+e.id+'/'+e.hidden).join(',')));throw e});await B.p.waitForSelector(`[data-user="${A.uid}"]`,{timeout:15000});await B.p.click(`[data-user="${A.uid}"]`);await B.p.waitForSelector('.phead');await B.p.click('[data-report^="account|"]');await B.p.waitForSelector('#rsheet');
 await B.p.click('#rsheet input[value=spam]');await B.p.check('#rsheet [name=blk]');await B.p.screenshot({path:SP+'report-sheet.png'});await B.p.click('#rsheet .btn:not(.alt)');
-await toastHas(B,/blocked/);ok(await B.p.evaluate(async a=>{const db=await window.claude.use('db');const me=(await window.claude.use('user'));return((await db.doc('people/'+await me.id()).get()).data().blocked||[]).includes(a)},A.uid),'“Also block” blocks them');
+await toastHas(B,/blocked/);ok(await B.p.waitForFunction(async a=>{const db=await window.claude.use('db');const me=(await window.claude.use('user'));return((await db.doc('people/'+await me.id()).get()).data().blocked||[]).includes(a)},A.uid,{timeout:10000,polling:500}).then(()=>true,()=>false),'“Also block” blocks them');
 await A.p.waitForFunction(()=>/\(1\)/.test(document.querySelector('#repcard h3').textContent),null,{timeout:10000});ok((await A.p.textContent('#repcard')).includes('Spam'),'account report arrives');
 // privacy page
 const pp=await B.ctx.newPage();await pp.goto('http://localhost:5073/privacy.html');ok((await pp.textContent('h1')).includes('privacy policy'),'privacy policy page opens');await pp.close();

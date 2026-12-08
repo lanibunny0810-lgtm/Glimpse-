@@ -84,6 +84,18 @@ function makeDb(env, project, tok) {
       if (!r.ok) throw new HttpError(503, 'database unavailable');
       return decodeFields((await r.json()).fields || {});
     },
+    async list(coll, fields) { // every document in a collection, only the named fields
+      const out = {}; let page = '';
+      for (let i = 0; i < 50; i++) {
+        const q = 'pageSize=300' + fields.map(f => '&mask.fieldPaths=' + encodeURIComponent(f)).join('') + (page ? '&pageToken=' + encodeURIComponent(page) : '');
+        const r = await fetch(base + enc(coll) + '?' + q, { headers: { Authorization: 'Bearer ' + tok } });
+        if (!r.ok) throw new HttpError(503, 'database unavailable');
+        const j = await r.json();
+        for (const d of j.documents || []) out[String(d.name).split('/').pop()] = decodeFields(d.fields || {});
+        if (!j.nextPageToken) break; page = j.nextPageToken;
+      }
+      return out;
+    },
     async setTokens(uid, tokens) {
       await fetch(base + enc('push/' + uid) + '?updateMask.fieldPaths=tokens', { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
         body: JSON.stringify({ fields: { tokens: { arrayValue: { values: tokens.map(t => ({ stringValue: t })) } } } }) }).catch(() => {});
@@ -96,7 +108,7 @@ const s = (v, n) => String(v == null ? '' : v).slice(0, n);
 const cut = (t, n = 120) => { t = s(t, 400).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const latest = arr => (Array.isArray(arr) ? arr : []).filter(m => m && typeof m === 'object').sort((a, b) => (+b.t || 0) - (+a.t || 0))[0];
 const fresh = m => m && +m.t > Date.now() - 24 * 3600 * 1000;
-const snip = m => m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
+const snip = m => m.gc ? 'started a group call' : m.p ? 'sent a photo' : m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
 const arr = v => Array.isArray(v) ? v : [];
 const ID = /^[A-Za-z0-9_\-]{1,128}$/;
 
@@ -148,6 +160,44 @@ async function compose(b, me, sender, db) {
     return { to: [to], title: 'Glimpse', body: `${nm} commented: ${cut(c.text, 100)}`, link: `post:${to}:${pid}`, tag: `c-${pid}-${sender}` };
   }
   throw new HttpError(400, 'unknown type');
+}
+
+/* ---------- streak reminders (runs every hour from the cron trigger in wrangler.toml) ----------
+   At 8 pm in each person's own time zone (people/{uid}.tz, saved by the app), anyone with a 🔥 streak of 2+ days
+   who hasn't messaged that friend today gets one reminder. Turned off with people/{uid}.strem = false. */
+const REMIND_HOUR = 20;
+function streakReminders(people, now = Date.now()) {
+  const out = [];
+  for (const [u, me] of Object.entries(people)) {
+    if (!me || me.strem === false || !Number.isInteger(me.tz) || Math.abs(me.tz) > 900) continue;
+    const local = now - me.tz * 60000;
+    if (Math.floor(local / 3600000) % 24 !== REMIND_HOUR) continue;
+    const today = Math.floor(local / 864e5), list = [];
+    for (const [o, a] of Object.entries(me.streak && typeof me.streak === 'object' ? me.streak : {})) {
+      const f = people[o], b = f && f.streak && f.streak[u];
+      if (!Array.isArray(a) || !Array.isArray(b) || arr(me.blocked).includes(o) || arr(f.blocked).includes(u)) continue;
+      const e = Math.min(+a[1], +b[1]), st = Math.max(+a[0], +b[0]);
+      if (!(e >= today - 1 && e >= st) || +a[1] >= today) continue; // no streak, or you already messaged them today
+      const n = e - st + 1; if (n >= 2) list.push({ o, n, name: s(f.name, 40).split(' ')[0] || 'your friend' });
+    }
+    if (!list.length) continue;
+    list.sort((x, y) => y.n - x.n);
+    const top = list[0];
+    out.push({ to: [u], title: 'Glimpse', tag: 'streak',
+      body: list.length === 1 ? `⏳ Your 🔥${top.n} streak with ${top.name} ends tonight! Send a message to keep it going.`
+        : `⏳ Your streaks with ${list.slice(0, 3).map(x => x.name).join(', ')}${list.length > 3 ? ' and more' : ''} end tonight! Send a message to keep them going.`,
+      link: list.length === 1 ? 'chat:' + top.o : 'chats' });
+  }
+  return out;
+}
+async function runReminders(env, now = Date.now()) {
+  let sa; try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { return { sent: 0, error: 'not set up' }; }
+  if (!sa || !sa.project_id) return { sent: 0, error: 'not set up' };
+  const tok = await accessToken(sa, env), db = makeDb(env, sa.project_id, tok);
+  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked']);
+  let sent = 0; const ns = streakReminders(people, now);
+  for (const n of ns) sent += (await sendAll(n, db, env, sa.project_id, tok)).sent;
+  return { people: ns.length, sent };
 }
 
 /* ---------- send ---------- */
@@ -203,6 +253,7 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 export default {
+  async scheduled(event, env, ctx) { ctx.waitUntil(runReminders(env, event.scheduledTime || Date.now()).catch(() => {})); },
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     let sa;
