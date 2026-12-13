@@ -133,7 +133,24 @@ await go(A,'me');await A.p.waitForSelector('.stats');
 ok(/Tic-tac-toe/.test(await A.p.textContent('.panel:nth-of-type(3)'))||/Tic-tac-toe/.test(await A.p.textContent('body')),'Me tab shows the game record');
 ok((await A.p.$$('.shelf div:not(.off)')).length>=1,'a trophy is earned');
 await A.p.screenshot({path:SP+'gn-me.png',fullPage:true});
+// ---- on one phone
+const lcard=()=>A.p.evaluate(()=>(document.querySelector('#local .gc')||{}).textContent||'');
+const waitL=re=>A.p.waitForFunction(re=>new RegExp(re).test((document.querySelector('#local .gc')||{}).textContent||''),re,{timeout:10000});
+const local=async(y,names)=>{if(await A.p.$('#local [data-lback]')){await A.p.click('#local [data-lback]');await A.p.waitForSelector('.tabs')}await go(A,'play');await A.p.click(`.gcard[data-pick=${y}]`);await A.p.click('#sh [data-local]');await A.p.waitForSelector('#lf');
+  if(names){while((await A.p.$$('#lf [name=pn]')).length<names.length)await A.p.click('#lf [data-ladd]');const ins=await A.p.$$('#lf [name=pn]');for(let i=0;i<names.length;i++)await ins[i].fill(names[i])}
+  await A.p.click('#lf .btn')};
+await local('xo',['Maya','Sam']);await waitL('Maya’s turn');ok(true,'one phone: tic-tac-toe starts with the first player');
+for(const i of [0,4,1,8,2])await A.p.click(`#local .gc button[data-v="${i}"]`);await waitL('Maya wins');ok(true,'one phone: tic-tac-toe win, named');
+await A.p.screenshot({path:SP+'gn-local-xo.png'});
+await local('rps',['Maya','Sam']);await A.p.click('#local .gc button[data-v="0"]');await waitL('Pass the phone to Sam');ok(true,'one phone: secret pick hides behind “pass the phone”');
+await A.p.screenshot({path:SP+'gn-local-pass.png'});
+await A.p.click('#local [data-uncover]');await waitL('Sam');ok(!/You picked/.test(await lcard()),'Sam can’t see Maya’s pick');await A.p.click('#local .gc button[data-v="1"]');
+await A.p.waitForTimeout(300);ok(/won that round/.test(await lcard())||/Pass the phone/.test(await lcard()),'round resolves');
+await local('nh',['Maya','Sam','Jo']);for(let k=0;k<3;k++){const c=await lcard();if(/Pass the phone/.test(c))await A.p.click('#local [data-uncover]');await A.p.click('#local .gc button[data-v="0"]');await A.p.waitForTimeout(200)}
+await waitL('Jo');ok(/Maya/.test(await lcard())&&/Sam/.test(await lcard()),'one phone: never have I ever with 3 players reveals everyone');
+await A.p.click('#local [data-lback]');await A.p.waitForSelector('.tabs');ok(true,'back to the games');
 // ---- themes
+await go(A,'me');
 await A.p.click('[data-skin=ocean]');await A.p.click('[data-pat=hearts]');
 ok((await A.p.evaluate(()=>document.documentElement.style.getPropertyValue('--paper'))).includes('#eef7ff'),'picking a colour changes the paper');
 ok((await A.p.evaluate(()=>document.documentElement.style.getPropertyValue('--pm'))).includes('path'),'picking a pattern changes the paper pattern');

@@ -110,6 +110,9 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   `gnc/{me}/to/{them}` {m, r} (1:1 chat, each side writes its own); `gngm/{owner~gid}/from/{uid}` {m, r} (group chat).
 - Messages `{id,t,x|k|g,n}`; `g` = game move {i: game id, y: type, s:1 on the first move, v}. `gameState()` folds a game's
   moves in time order; types in `GAMES` (xo, c4, db, mm, sb sea battle, rv flip, pig, rps, hm, tv trivia, wy, nh never have I ever, ml most likely to, td). Only the newest message of a game draws its card.
+- On one phone: every chat game also runs locally (`LOC`, code under "on one phone"): the same moves and `gameState()`, players
+  `L0`, `L1`…, the card drawn as whoever's turn it is (`localMe()`), and a "pass the phone" screen between players in games with
+  secrets (`HIDDEN`). Nothing is saved to Firestore; player names are kept in localStorage `gn-local-names`.
 - Test: `tests/e2e31.js`.
 
 ## Account safety and privacy

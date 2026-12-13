@@ -347,7 +347,7 @@ applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('chan
 /* ---------- people and friends (shared with Glimpse) ---------- */
 const P=id=>people[id];
 const nameOf=id=>{const n=P(id)&&typeof P(id).name==='string'?P(id).name.trim().slice(0,40):'';return n||'Someone'};
-const first=id=>id===uid?'You':nameOf(id).split(/\s+/)[0];
+const first=id=>view==='local'&&LOC&&LOC.names&&LOC.names[id]?LOC.names[id]:id===uid?'You':nameOf(id).split(/\s+/)[0];
 const handleOf=id=>P(id)&&typeof P(id).handle==='string'?P(id).handle.slice(0,30):'';
 const follows=(a,b)=>!!P(a)&&arr(P(a).following).includes(b);
 const blocked=o=>!!o&&o!==uid&&(arr(P(uid)&&P(uid).blocked).includes(o)||arr(P(o)&&P(o).blocked).includes(uid));
@@ -592,15 +592,15 @@ Object.assign(GAMES,{
  ml:{name:'Most likely to',em:'👉',who:'Any chat',free:1,init:askInit(MLQ.length),apply:askApply(MLQ.length),
   status(S){const n=Object.keys(S.data.a).length;return S.data.a[uid]!=null?n+' voted':n?n+' voted · your vote!':'Vote!'},
   view(S,c){const d=S.data,my=d.a[uid],mem=c.mem||[];let h=`<p class="wyq">Who’s most likely to… <b>${esc(MLQ[d.q])}</b>?</p><div class="mlo">`;
-   if(my==null&&!S.over)h+=mem.map(u=>`<button data-gm="${S.id}" data-v="&quot;${esc(u)}&quot;">${av(u,'s')} ${esc(u===uid?'Me':first(u))}</button>`).join('');
+   if(my==null&&!S.over)h+=mem.map(u=>`<button data-gm="${S.id}" data-v="&quot;${esc(u)}&quot;">${av(u,'s')} ${esc(u===uid&&view!=='local'?'Me':first(u))}</button>`).join('');
    else{const cnt={};for(const v of Object.values(d.a))cnt[v]=(cnt[v]||0)+1;const top=Math.max(0,...Object.values(cnt));
-    h+=mem.map(u=>`<div class="${cnt[u]&&cnt[u]===top?'top':''}">${av(u,'s')} ${esc(u===uid?'You':first(u))}<small>${cnt[u]||0} vote${cnt[u]===1?'':'s'}${cnt[u]&&cnt[u]===top?' 👑':''}</small></div>`).join('')}
+    h+=mem.map(u=>`<div class="${cnt[u]&&cnt[u]===top?'top':''}">${av(u,'s')} ${esc(u===uid&&view!=='local'?'You':first(u))}<small>${cnt[u]||0} vote${cnt[u]===1?'':'s'}${cnt[u]&&cnt[u]===top?' 👑':''}</small></div>`).join('')}
    h+='</div>';if(my!=null&&!S.over)h+=nextBtn(S,MLQ.length);return h}}});
 ORDER.splice(0,ORDER.length,'xo','c4','db','mm','sb','rv','pig','rps','hm','tv','wy','nh','ml','td');
 
 /* fold a game's moves (in time order) into its state */
 function gameState(list,kind,chat){const st=list[0];if(!st||!st.g.s)return null;const D=GAMES[st.g.y];
-  const S={id:st.g.i,y:st.g.y,by:st.who,pl:kind==='dm'?[st.who,st.who===uid?chat:uid]:[st.who],turn:0,over:false,win:null,quit:null,t0:st.t,lt:st.t,n:0,
+  const S={id:st.g.i,y:st.g.y,by:st.who,pl:kind==='dm'?[st.who,st.who===uid?chat:uid]:kind==='local'?(D.free?[st.who]:['L0','L1']):[st.who],turn:0,over:false,win:null,quit:null,t0:st.t,lt:st.t,n:0,
     data:D.init(rngOf(st.g.i),st.g.v,st.who)};
   for(const m of list.slice(1)){if(S.over)break;const v=m.g.v,who=m.who;
     if(v==='quit'){if(D.free||S.pl.includes(who)){S.over=true;S.quit=who;const p=S.pl.indexOf(who);S.win=D.free||S.pl.length<2||p<0?null:1-p;S.lt=m.t}continue}
@@ -629,13 +629,13 @@ function chatGames(kind,id,ms){const by={};for(const m of ms||chatMsgs(kind,id))
 function yourTurns(){const out=[];for(const c of chatList()){if(!c.t||Date.now()-c.t>7*864e5)continue;
   for(const S of Object.values(chatGames(c.kind,c.id)))if(!S.over&&Date.now()-S.lt<7*864e5&&(GAMES[S.y].free?(S.y==='td'&&S.data.to===uid):S.pl.includes(uid)&&canMove(S)))out.push({c,S})}
   return out.sort((a,b)=>b.S.lt-a.S.lt)}
-function cardHTML(S,kind){const D=GAMES[S.y],c={can:canMove(S),mem:members(chatKind,chatId)};const playing=D.free||S.pl.includes(uid);
+function cardHTML(S,kind){const D=GAMES[S.y],c={can:canMove(S),mem:view==='local'&&LOC?LOC.ids:members(chatKind,chatId)};const playing=D.free||S.pl.includes(uid);
   const sc=D.score&&S.pl.length?`<div class="sc">${S.pl.map((u,p)=>`<span class="p${p}">${p?'◯':'✕'} ${esc(first(u))} ${D.score(S)[p]}</span>`).join('')}</div>`:
     !D.free&&S.pl.length?`<div class="sc">${S.pl.map((u,p)=>`<span class="p${p}">${S.y==='xo'||S.y==='c4'?(S.y==='xo'?(p?'◯':'✕'):(p?'🩷':'🩵')):''} ${esc(first(u))}</span>`).join('')}</div>`:'';
   let btns='';if(S.over)btns=`<button class="go" data-start="${S.y}">Play again ↻</button>`;
   else if(playing&&(D.free||S.pl.includes(uid)))btns=`<button data-gm="${S.id}" data-v="&quot;quit&quot;" data-quit="1">${armed['quit:'+S.id]>Date.now()?'Sure? Tap again':D.free?'End game':'Give up'}</button>`;
   return`<div class="gc g-${S.y}${S.by===uid?' mine':''}" data-card="${S.id}"><span class="tape"></span><div class="gh"><span class="em">${D.em}</span>${D.name}</div>
-    <p class="gs${c.can&&!D.free?' go':''}">${statusOf(S)}</p>${sc}<div style="margin-top:10px">${D.view(S,c)}</div><div class="gb">${btns}</div></div>`}
+    <p class="gs${c.can&&!D.free?' go':''}">${view==='local'?localStatus(statusOf(S),S):statusOf(S)}</p>${sc}<div style="margin-top:10px">${D.view(S,c)}</div><div class="gb">${btns}</div></div>`}
 
 /* ---------- views ---------- */
 const STK=['😂','🥳','😍','😭','🔥','👀','💀','🫶','👏','🤯','😤','🎉','🏆','🐔'];
@@ -656,7 +656,7 @@ function playView(){const yt=yourTurns(),un=chatList().reduce((a,c)=>a+(c.un?1:0
   return`<div class="wrap"><header><h1>Game <span class="or">night</span></h1><button class="lite" data-tab="me" aria-label="Me" style="border:0;box-shadow:none;padding:0;background:transparent">${av(uid)}</button></header>
   <p class="sub">Play with your Glimpse friends, then chat about it. Or pass one phone around.</p>${rulesNote()}
   ${yt.length?`<h2 class="sect">Your turn!</h2><div class="list" style="margin-top:22px">${yt.slice(0,6).map(({c,S})=>`<button class="item turnit" data-open="${c.kind}:${esc(c.id)}">${c.kind==='dm'?av(c.id):'<span class="av">👯</span>'}<span class="mid"><b>${GAMES[S.y].em} ${GAMES[S.y].name}</b><small>with ${esc(c.name)} · ${ago(S.lt)}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>`:''}
-  <h2 class="sect">Play with friends</h2><div class="games">${ORDER.map(y=>`<button class="gcard" data-pick="${y}"><span class="tape"></span>${PICS[y]}<b>${GAMES[y].name}</b><small>${CHIPS[y]}</small></button>`).join('')}</div>
+  <h2 class="sect">Play with friends</h2><p class="sub" style="margin-top:14px">In a chat, or together on one phone.</p><div class="games">${ORDER.map(y=>`<button class="gcard" data-pick="${y}"><span class="tape"></span>${PICS[y]}<b>${GAMES[y].name}</b><small>${CHIPS[y]}</small></button>`).join('')}</div>
   <h2 class="sect">Party games</h2><p class="sub" style="margin-top:14px">On one phone: pass it around!</p><div class="games">${PARTY1}</div>
   <h2 class="sect">Two-player games</h2><p class="sub" style="margin-top:14px">On one phone, with a friend or against the computer.</p><div class="games">${PARTY2}</div></div>`}
 function chatsView(){const l=chatList().filter(c=>c.t||c.kind==='group').sort((a,b)=>b.t-a.t),fr=friends();
@@ -741,7 +741,7 @@ function fillChat(){const ok=chatOk(chatKind,chatId),G=chatKind==='group'?groups
 /* sheets */
 function sheetHTML(){if(!sheet)return'';const x='<button class="x" data-close aria-label="Close">✕</button>';
   if(sheet.k==='pick'){const D=GAMES[sheet.y],fr=friends(),gs=Object.values(groups());
-    return`${x}<h2>${D.em} ${D.name}</h2>${sheet.y==='td'?heatRow():''}<h3>Play with…</h3><div class="list">${fr.map(f=>`<button class="item" data-startwith="dm:${esc(f)}">${av(f)}<span class="mid"><b>${esc(nameOf(f))}</b></span><span class="end">Play ➜</span></button>`).join('')}
+    return`${x}<h2>${D.em} ${D.name}</h2>${sheet.y==='td'?heatRow():''}<button class="btn" data-local="${sheet.y}" style="width:100%;margin-top:12px">📱 Play together on one phone</button><h3>Or play with a friend in chat…</h3><div class="list">${fr.map(f=>`<button class="item" data-startwith="dm:${esc(f)}">${av(f)}<span class="mid"><b>${esc(nameOf(f))}</b></span><span class="end">Play ➜</span></button>`).join('')}
     ${gs.map(G=>`<button class="item" data-startwith="group:${esc(G.key)}"><span class="av">👯</span><span class="mid"><b>${esc(G.name)}</b><small>${G.members.length} people${D.free?'':' · first to join plays'}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>
     ${fr.length||gs.length?'':'<p class="empty">Add some friends first, then you can play with them.</p><div class="center"><button class="btn" data-tab="friends">Find friends</button></div>'}`}
   if(sheet.k==='games')return`${x}<h2>Pick a game</h2><div class="pickg">${ORDER.map(y=>`<button data-startin="${y}"><span aria-hidden="true">${GAMES[y].em}</span>${GAMES[y].name}</button>`).join('')}</div>${heatRow()}<p class="note">Truth or dare uses the heat you pick here.</p>`;
@@ -764,7 +764,62 @@ function openSheet(o){sheet=o;renderSheet();const f=$('#sh .sheet input[type=tex
 function closeSheet(){sheet=null;renderSheet()}
 
 let rq=0;function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;draw()})}
+
+/* ---------- on one phone: every chat game, passed around one phone ----------
+   Uses the same game code: the moves live here instead of in a chat, players are L0, L1… and the card is drawn as
+   whoever's turn it is. Games with secrets show a "pass the phone" screen between players. */
+let LOC=null;
+const HIDDEN=['sb','rps','wy','nh','ml','tv'],ASK=['wy','nh','ml','tv'];
+const localNames=n=>{let a=[];try{a=JSON.parse(ls.get('gn-local-names')||'[]')}catch(e){}if(!Array.isArray(a))a=[];a=a.filter(x=>typeof x==='string').slice(0,8);
+  if(!a.length)a=[nameOf(uid).split(/\s+/)[0]];while(a.length<n)a.push('Player '+(a.length+1));return a};
+const localState=()=>gameState(LOC.ms,'local','');
+function localMe(S){const d=S.data;if(S.over)return S.lastBy||LOC.ids[0];
+  if(ASK.includes(S.y))return LOC.ids.find(u=>d.a[u]==null)||S.lastBy||LOC.ids[0];
+  if(S.y==='td')return d.to;if(S.y==='hm')return LOC.ids[0];if(GAMES[S.y].simul)return d.cur[0]==null?'L0':'L1';return S.pl[S.turn]||'L0'}
+function startLocal(y,l){LOC={y,l:l||0,setup:true,draft:null};LOC.draft=localNames(GAMES[y].free?3:2);if(!GAMES[y].free)LOC.draft=LOC.draft.slice(0,2);
+  if(view!=='local')history.pushState({gnLocal:1},'');view='local';closeSheet();draw();scrollTo(0,0)}
+function beginLocal(names){LOC.names={};LOC.ids=names.map((n,i)=>{LOC.names['L'+i]=n;return'L'+i});ls.set('gn-local-names',JSON.stringify(names));
+  const y=LOC.y,others=LOC.ids;let v;if(y==='wy')v={q:Math.floor(Math.random()*WYQ.length)};if(y==='td')v={l:LOC.l,to:pickR(others)};
+  LOC.ms=[{id:rid(),t:Date.now(),who:'L0',g:{i:rid(10),y,s:1,...(v?{v}:{})}}];LOC.setup=false;LOC.cover=null;memSel={};
+  const S=localState(),me=localMe(S);if(HIDDEN.includes(y)&&me!=='L0')LOC.cover=me;sfx('ok');draw()}
+function localMove(v){const S=localState(),who=localMe(S),last=LOC.ms[LOC.ms.length-1];
+  LOC.ms.push({id:rid(),t:Math.max(Date.now(),last.t+1),who,g:{i:S.id,y:S.y,v}});
+  const S2=localState(),nx=localMe(S2);LOC.cover=!S2.over&&HIDDEN.includes(S.y)&&nx!==who?nx:null;
+  if(S2.over&&!S.over){if(S2.win==='lost')sfx('bad');else{sfx('win');confetti()}}else sfx('pen');draw()}
+function localStatus(s,S){return s.replace(/^Your turn/,()=>esc(first(uid))+'’s turn').replace('You win!',()=>esc(first(S.pl[S.win]))+' wins!')}
+function localView(){if(!LOC)return'';const D=GAMES[LOC.y];
+  const top=`<div class="top"><button class="pill" data-lback>‹ Back</button><h1 style="font-size:clamp(30px,8vw,42px)">${D.em} ${D.name}</h1></div>`;
+  if(LOC.setup){const two=!D.free;return`<div class="wrap" id="local">${top}<p class="sub">On one phone: pass it around!</p>
+    <form class="panel" id="lf"><span class="tape"></span><h2 style="margin-top:0">Who’s playing?</h2>
+    ${LOC.draft.map((n,i)=>`<label class="f">${two?(i?'Player 2 ◯':'Player 1 ✕ (goes first)'):'Player '+(i+1)}<input type="text" name="pn" maxlength="24" value="${esc(n)}" autocomplete="off"></label>`).join('')}
+    ${two?'':`<div class="row">${LOC.draft.length<8?'<button type="button" class="lite" data-ladd>+ Add player</button>':''}${LOC.draft.length>2?'<button type="button" class="lite" data-ldel>− Remove</button>':''}</div>`}
+    ${LOC.y==='td'?`<h3>How spicy?</h3><div class="heatrow">${['Chill 🧁','Bold 🌶️','Wild 🔥'].map((l,i)=>`<button type="button" data-lheat="${i}" aria-pressed="${LOC.l===i}">${l}</button>`).join('')}</div>`:''}
+    <button class="btn" style="width:100%;margin-top:16px">Start ➜</button></form></div>`}
+  const S=localState();if(!S)return top;const me=localMe(S);let body;
+  if(LOC.cover&&!S.over)body=`<div class="gc g-${S.y}"><span class="tape"></span><p class="center" style="font-size:54px;margin:6px 0 0">📱</p><h2 class="center" style="margin:6px 0">Pass the phone to ${esc(LOC.names[LOC.cover])}</h2>
+    <p class="note center">No peeking, everyone else!</p><div class="gb"><button class="go" data-uncover>I’m ${esc(LOC.names[LOC.cover])}, let’s go!</button></div></div>`;
+  else{const old=uid;uid=me;try{body=cardHTML(S,'local')}finally{uid=old}}
+  return`<div class="wrap" id="local">${top}<p class="sub">${LOC.ids.map(u=>esc(LOC.names[u])).join(' · ')} <button type="button" class="linkb" data-lsetup>Change players</button></p>${body}</div>`}
+function localClick(t,d){
+  if('lback' in d){history.state&&history.state.gnLocal?history.back():leaveLocal();return true}
+  const keep=()=>{const f=$('#lf');if(f)LOC.draft=[...f.querySelectorAll('[name=pn]')].map(x=>x.value)};
+  if('ladd' in d){keep();LOC.draft.push('Player '+(LOC.draft.length+1));draw();return true}
+  if('ldel' in d){keep();LOC.draft.pop();draw();return true}
+  if(d.lheat){keep();LOC.l=+d.lheat;draw();return true}
+  if('lsetup' in d){LOC.setup=true;LOC.draft=LOC.ids.map(u=>LOC.names[u]);draw();return true}
+  if('uncover' in d){LOC.cover=null;sfx('tick');draw();return true}
+  if(d.start){LOC.y=d.start;beginLocal(LOC.ids.map(u=>LOC.names[u]));return true}
+  const S=LOC.setup?null:localState();if(!S)return false;const me=localMe(S),others=LOC.ids.filter(u=>u!==me);
+  if(d.gm){let v;try{v=JSON.parse(d.v)}catch(x){return true}
+    if(v==='quit'){if(!S.over&&confirmQuit(t))localMove('quit');return true}
+    if(canMove(S,me)){memSel={};localMove(v)}return true}
+  if(d.mm){if(!canMove(S,me))return true;const i=+d.v,s=memSel[S.id];if(s==null){memSel={[S.id]:i};sfx('tick');draw();return true}if(s!==i){memSel={};localMove([s,i])}return true}
+  if(d.pig){if(canMove(S,me))localMove({r:1+Math.floor(Math.random()*6)});return true}
+  if(d.td){if(S.over||S.data.to!==me)return true;if(d.td==='t'||d.td==='d')localMove({k:d.td,n:Math.floor(Math.random()*16),w:others.length?pickR(others):''});else localMove({r:d.td,nx:others.length?pickR(others):me});return true}
+  return false}
+function leaveLocal(){view=lastTab||'play';app.dataset.k='';draw();scrollTo(0,0)}
 function draw(){if(!uid)return;
+  if(view==='local'&&LOC&&peopleReady&&!needJoin&&!denied){const ae=document.activeElement;if(LOC.setup&&ae&&ae.closest&&ae.closest('#lf')&&app.dataset.k==='local')return;app.innerHTML=localView();app.dataset.k='local';return}
   if(denied){app.innerHTML=`<div class="auth center"><h1>Game Night</h1><div class="banner">This Glimpse is friends-only, and your email isn’t on the list yet. Ask whoever runs it to add you, and make sure your email is verified.</div><button class="btn alt" data-signout>Sign out</button></div>`;return}
   if(!peopleReady){app.innerHTML='<div class="auth center"><h1>Game Night</h1><p class="sub">Loading…</p></div>';return}
   if(needJoin){if(!$('#jf'))app.innerHTML=joinView();return}
@@ -779,7 +834,7 @@ function openChat(kind,id,push=true){if(!id)return;if(view!=='chat'&&push)histor
 function leaveChat(){view=chatKind==='group'||!lastTab?'chats':lastTab;chatKind=chatId=null;app.dataset.k='';draw();scrollTo(0,0)}
 let lastTab='play';
 function goTab(t){if(view==='chat'){if(history.state&&history.state.gnChat){lastTab=t;history.back();return}}view=t;lastTab=t;app.dataset.k='';closeSheet();draw();scrollTo(0,0)}
-addEventListener('popstate',()=>{if(sheet)closeSheet();if(view==='chat')leaveChat()});
+addEventListener('popstate',()=>{if(sheet)closeSheet();if(view==='chat')leaveChat();else if(view==='local')leaveLocal()});
 function startGame(kind,id,y,l){if(!chatOk(kind,id))return toast('You can only play with friends.');
   const mem=members(kind,id).filter(u=>u!==uid);let v;
   if(y==='wy')v={q:Math.floor(Math.random()*WYQ.length)};
@@ -795,6 +850,8 @@ async function addFriend(o){if(!P(o))return;const m=P(uid)||{};const patch={foll
 
 document.addEventListener('click',async e=>{if(e.target.classList&&e.target.classList.contains('shade'))return closeSheet();
   const t=e.target.closest('button,[data-gm],[data-mm],a');if(!t)return;const d=t.dataset;
+  if(view==='local'&&t.closest('#local')&&localClick(t,d))return;
+  if(d.local){const l=sheet&&sheet.l||0;closeSheet();startLocal(d.local,l);return}
   if(d.tab)return goTab(d.tab);
   if('close' in d)return closeSheet();
   if('back' in d){if(history.state&&history.state.gnChat)history.back();else leaveChat();return}
@@ -855,6 +912,8 @@ document.addEventListener('change',e=>{if(e.target.id==='hue'){setLook({h:+e.tar
 document.addEventListener('input',e=>{if(e.target.id==='hue'){applyTheme({...getLook(),h:+e.target.value});const sw=$('[data-skin=custom] i');if(sw){const k=skinOf({...getLook(),s:'custom',h:+e.target.value});sw.style.background=`radial-gradient(${k[3]} 2px,transparent 2.4px) 0 0/10px 10px,${k[1]}`;sw.style.setProperty('--a',k[7])}}if(e.target.id==='q'){q=e.target.value;$('#res').innerHTML=results()}
   if(e.target.id==='msgin'){const a=e.target;a.style.height='auto';a.style.height=Math.min(120,a.scrollHeight)+'px'}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.id==='lf'){const n=[...f.querySelectorAll('[name=pn]')].map((x,i)=>x.value.trim().slice(0,24)||'Player '+(i+1));const seen={};
+    beginLocal(n.map(x=>{seen[x]=(seen[x]||0)+1;return seen[x]>1?x+' '+seen[x]:x}));return}
   if(f.id==='cf'){const a=$('#msgin'),x=a.value.trim();if(!x)return;a.value='';a.style.height='auto';send(chatKind,chatId,{x});sfx('pen');return}
   if(f.id==='af'){const up=f.dataset.mode==='up',b=f.querySelector('.btn');b.disabled=true;$('#aerr').textContent='';
     joinName=up?f.name.value.trim():'';
