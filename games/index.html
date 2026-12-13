@@ -1588,7 +1588,12 @@ if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('messa
   document.addEventListener('visibilitychange',()=>{if(document.hidden)tryReload()});setInterval(tryReload,5000)}
 
 async function boot(){
-  if(!FB.configured){app.innerHTML='<div class="auth center"><h1>Game Night</h1><p class="sub">Not set up yet.</p></div>';return}
+  if(!FB.configured){ // a settings file didn't load (bad signal or mid-update): try again once by itself
+    let n=0;try{n=+sessionStorage.getItem('gn-cfg-retry')||0}catch(e){}
+    if(n<1){try{sessionStorage.setItem('gn-cfg-retry',n+1)}catch(e){}setTimeout(()=>location.reload(),1200);app.innerHTML='<div class="auth center"><h1>Game Night</h1><p class="sub">Loading…</p></div>';return}
+    try{sessionStorage.removeItem('gn-cfg-retry')}catch(e){}
+    app.innerHTML='<div class="auth center"><h1>Game Night</h1><p class="sub">Couldn’t load. Check your internet.</p><button class="btn" data-signin>↻ Try again</button><p></p><button class="btn alt" data-guest>📴 Play offline games</button></div>';return}
+  try{sessionStorage.removeItem('gn-cfg-retry')}catch(e){}
   await FB.ready;
   if(!FB.user){app.innerHTML=authView('in');await FB.signedIn}
   uid=FB.user.uid;DB=await window.claude.use('db');app.innerHTML='<div class="auth center"><h1>Game Night</h1><p class="sub">Loading…</p></div>';
