@@ -70,6 +70,14 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   `{s:'card',k:'t'|'d',x,n,l}` is the prompt they drew, `{s:'end',l}` shows scores. `l` = heat 0–2. Only the newest
   `td` message in a chat has buttons. Prompts live in `TOD` (`*` = another player's first name); a `text` fallback is
   stored too so older app versions still show something.
+- More chat games (same 🎲 sheet, code under "more chat games"): messages with a `gm` field. `{t:'wy',id,q,o?}` is
+  would you rather (`q` = index in `WYQ`; the message without `o` asks, each answer is a message with `o` 0/1; you only
+  see who picked what after you pick). `{t:'xo',id,i?}` is tic-tac-toe (no `i` = start; its sender is ✕ and moves
+  first; the first other person to move is ◯). Only the newest message of each game id is drawn (`gmShown()`), so
+  the card stays at the bottom. Game cards get the scrapbook look via `.bub.gamem`.
+- `people/{uid}.gstreak[o]`: game streak (🎲N next to 🔥), same shape and rules as `streak`, bumped by `gsBump()` when you
+  send any game message in a 1:1 chat. `people/{uid}.dq = {d, a}`: today's answer to the daily question (`DQ[dayNo() %
+  DQ.length]`, card at the top of the feed); friends' answers show only after you answer.
 - Stories can carry `poll` {q, o:[a,b]} or `ask` {q}. Votes go in `stv/{owner}/v/{viewer}.vote[storyId]` (only the owner
   sees results; `recordView` uses merge so votes survive). Answers to a question arrive as a chat message.
 - `reports/{id}`: reports from users; only the owner (`admin/owner.uid`, claimed once via the `?owner=1` link →
