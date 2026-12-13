@@ -126,6 +126,10 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   indexes), feed/play/sleep (needs f/u/s drop per hour in `mwTick()`), they grow Baby→Kid→Teen→Grown-up by xp (`MWST`), earn
   coins, buy decor/houses (`MWIT`, house = +3 people, max 12), hang out to become friends (`fr`). Saved in localStorage
   `gn-world` and `gnp/{uid}.mw` (newer `t` wins, `mwClean()` sanitizes). Friends can visit (look only) from the friend sheet.
+  Everything is hand-drawn SVG: `H()` = crayon fill (colour + `#mwhatch` hatching), wobble filters `#mwr`/`#mwr2` (defs injected
+  once), landscape `mwBg()`. Shop items `MWIT` {n, c cost, g group, w width, h home, a art} (`tent` is the free starter, never sold);
+  item `y` 0–100 maps to the ground by `mwTop()`, nearer = bigger (`mwScale()`). ✋ Move things = drag items (pointer events,
+  `mwDrag`; `draw()` waits while dragging), sell back for half. Pets: `person.pet = {k, n, c}` (`MWPET`, colours `MWPC`), one each.
 - Badges (`TROPHIES`) and the friends leaderboard are worked out on the phone from friends' `gnp` docs (`statsOf()`).
 - Reactions: `rx:{messageOrGameId: emoji}` on your own side of the chat (`gnc/{me}/to/{them}`, `gngm/{key}/from/{me}`), '' = removed.
 - Nudge: a "👋 Nudge!" text message (so it notifies), allowed 10 min after their last move, once per 30 min per game.

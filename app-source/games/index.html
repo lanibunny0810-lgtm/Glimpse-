@@ -344,10 +344,23 @@ button.dh.on{border-color:var(--ink);background:var(--mint)}button.dh:active{tra
 .scw span:nth-child(odd){transform:rotate(-4deg)}.scw span:nth-child(even){transform:rotate(3deg)}
 .tvo.one{grid-template-columns:1fr}
 .rtb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.rtb button{font:700 18px Gaegu,cursive;padding:4px 10px;min-height:48px}
-.mwscene{position:relative;height:340px;border:2.5px solid var(--ink);border-radius:var(--hand);overflow:hidden;box-shadow:4px 6px 0 var(--ink);background:radial-gradient(rgba(255,255,255,.35) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(#bfe6ff 0 42%,#a6e0a0 42% 100%)}
-.mwscene.night{background:radial-gradient(rgba(255,255,255,.15) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(#2c2a5a 0 42%,#4f8a5a 42% 100%)}
-.mwsky{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:26px;word-spacing:40px;opacity:.9;pointer-events:none}
-.mwit{position:absolute;font-size:42px;transform:translate(-50%,-100%);line-height:1;pointer-events:none}
+.mwscene{position:relative;isolation:isolate;height:380px;border:3px solid var(--ink);border-radius:255px 18px 225px 16px/16px 225px 18px 255px;overflow:hidden;box-shadow:4px 6px 0 var(--ink);background:#cdeeff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mwscene::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:200;opacity:.35;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .55 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mwbg{position:absolute;inset:0;width:100%;height:100%}.mwcloud{animation:mwcl var(--d) ease-in-out infinite alternate}@keyframes mwcl{to{transform:translateX(40px)}}
+.mwsun{transform-origin:340px 52px;animation:mwsun 14s linear infinite}@keyframes mwsun{to{transform:rotate(360deg)}}
+.mwglow{opacity:0;transition:opacity 1s}.night .mwglow{opacity:.85}.night .mwwin{fill:#ffe27a}.night .mwlit{fill:#fff3a0}
+.mwball{animation:mwbounce 1.4s ease-in-out infinite}@keyframes mwbounce{50%{transform:translateY(16px)}}
+.mwscene.night{background:#2c2a5a}.mwscene.night .mwp small{background:#fff6ea;color:#3b2a3f}
+.mwhint{position:absolute;left:0;right:0;top:6px;text-align:center;z-index:150;font:700 17px Gaegu,cursive;color:#3b2a3f;margin:0}.mwscene.edit .mwhint{background:rgba(255,246,234,.85);padding:2px 0}
+.mwit{position:absolute;transform:translate(-50%,-100%);line-height:0;pointer-events:none}.mwit svg{display:block;width:100%;height:auto;overflow:visible}
+.mwscene.edit .mwit{pointer-events:auto;touch-action:none;cursor:grab;outline:2px dashed rgba(59,42,63,.45);outline-offset:2px;border-radius:10px}.mwscene.edit .mwit.drag{cursor:grabbing;outline-color:var(--acc);filter:drop-shadow(0 8px 4px rgba(0,0,0,.25))}
+.mwscene.edit .mwp{pointer-events:none;opacity:.55}
+.mwx{position:absolute;top:-8px;right:-8px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;font:700 14px system-ui;background:#fff;color:#3b2a3f;border:2px solid #3b2a3f;box-shadow:1px 2px 0 #3b2a3f;line-height:1;white-space:nowrap}
+.mwx:not(:empty){width:auto;padding:0 8px}.mwscene.edit .mwit:not(.sel) .mwx{display:none}.mwscene.edit .mwit.sel{outline:3px solid var(--acc)}
+.mwsay.l{left:-6px;transform:none}.mwsay.r{left:auto;right:-6px;transform:none}
+.mwpet{position:absolute;left:78%;bottom:16px;line-height:0}.mwp.flip .mwpet{left:auto;right:78%}.mwpet svg{animation:mwhop 1.1s ease-in-out infinite}@keyframes mwhop{40%{transform:translateY(-4px)}}
+.mwhero{display:flex;align-items:flex-end;justify-content:center;gap:4px}
+.mwcats{display:flex;gap:6px;overflow-x:auto;margin:12px -4px 0;padding:2px 4px 6px}.mwcats button{flex:none;min-height:38px;padding:2px 12px;font:700 17px Gaegu,cursive;box-shadow:2px 2px 0 var(--ink)}.mwcats button[aria-pressed=true]{background:var(--sun);color:#3b2a3f}
 .mwp{position:absolute;transform:translate(-50%,-100%);background:none;border:0;box-shadow:none;padding:0;min-height:0;display:grid;justify-items:center;transition:left 2.4s ease-in-out,top 2.4s ease-in-out}
 .mwp:active{transform:translate(-50%,-100%) scale(.95);box-shadow:none}.mwp.flip .mwsvg{transform:scaleX(-1)}
 .mwp small{font:700 13px Gaegu,cursive;background:var(--note);border:1.5px solid var(--ink);border-radius:8px;padding:0 5px;margin-top:-4px;color:var(--ink);white-space:nowrap}
@@ -361,7 +374,8 @@ button.dh.on{border-color:var(--ink);background:var(--mint)}button.dh:active{tra
 .mwacts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mwacts button{font:700 19px Gaegu,cursive;min-height:50px;background:var(--mint);color:#3b2a3f}
 .mwopts{display:flex;flex-wrap:wrap;gap:6px}.mwopts button{min-height:36px;padding:2px 10px;font:700 16px Gaegu,cursive;box-shadow:2px 2px 0 var(--ink)}.mwopts button[aria-pressed=true]{background:var(--sun);color:#3b2a3f}
 .mwopts .sw{width:36px;padding:0;border-radius:50%;background:var(--c)}.mwopts .sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px;background:var(--c)}
-.mwshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}.mwshop button{display:grid;justify-items:center;gap:0;padding:8px 4px;font:700 16px/1.1 Gaegu,cursive}.mwshop span{font-size:34px}.mwshop small{font:400 13px 'Patrick Hand',cursive;color:var(--soft)}
+.mwshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}.mwshop button{display:grid;justify-items:center;gap:0;padding:8px 4px;font:700 16px/1.1 Gaegu,cursive;background:#fffdf6;color:#3b2a3f}.mwshop button:disabled{opacity:.5}.mwshop small{font:400 13px 'Patrick Hand',cursive;color:#7a6a80}.mwshop svg{margin-bottom:4px}
+.pickg button[aria-pressed=true]{background:var(--sun);color:#3b2a3f}
 .item.world{background:var(--mint);color:#3b2a3f}.pickg button{gap:6px}
 </style>
 </head>
@@ -1067,7 +1081,7 @@ function sheetHTML(){if(!sheet)return'';const x='<button class="x" data-close ar
     ${gs.map(G=>`<button class="item" data-startwith="group:${esc(G.key)}"><span class="av">👯</span><span class="mid"><b>${esc(G.name)}</b><small>${G.members.length} people${D.free?'':' · first to join plays'}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>
     ${fr.length||gs.length?'':GUEST?'<p class="empty">Sign in when you’re online to play with friends in chats.</p>':'<p class="empty">Add some friends first, then you can play with them.</p><div class="center"><button class="btn" data-tab="friends">Find friends</button></div>'}`}
   if(sheet.k==='draw')return padSheet();
-  if(sheet.k==='mwp')return mwPersonSheet();if(sheet.k==='mwnew')return mwNewSheet();if(sheet.k==='mwshop')return mwShopSheet();
+  if(sheet.k==='mwp')return mwPersonSheet();if(sheet.k==='mwnew')return mwNewSheet();if(sheet.k==='mwshop')return mwShopSheet();if(sheet.k==='mwadopt')return mwAdoptSheet();
   if(sheet.k==='ttw')return`${x}<h2>✍️ Two truths & a lie</h2><form id="ttf">${[0,1,2].map(i=>`<label class="f">${['First','Second','Third'][i]} thing about you<input type="text" name="s${i}" maxlength="90" required autocomplete="off"></label>`).join('')}
     <h3>Which one is the lie?</h3><div class="seg" role="radiogroup">${[0,1,2].map(i=>`<label class="chk"><input type="radio" name="l" value="${i}" ${i===2?'checked':''}> ${['First','Second','Third'][i]}</label>`).join('')}</div><button class="btn" style="width:100%;margin-top:12px">Send it</button></form>`;
   if(sheet.k==='guess'){const S=gById(sheet.gid);return`${x}<h2>${S&&S.y==='sc'?'Unscramble it! 🔀':'What is it? 🤔'}</h2>${S&&S.y==='sc'?`<div class="scw">${[...scMix(S)].map(ch=>`<span>${esc(ch)}</span>`).join('')}</div>`:S&&S.data.p?`<img class="drimg" src="${esc(S.data.p)}" alt="The drawing">`:''}<form id="gg" class="row" style="margin-top:10px"><input type="text" name="g" maxlength="40" autocomplete="off" placeholder="Type your guess" aria-label="Your guess" style="flex:1 1 160px" required><button class="btn">Guess</button></form>`}
@@ -1153,7 +1167,7 @@ function draw(){if(!uid)return;
   if(needJoin){if(!$('#jf'))app.innerHTML=joinView();return}
   checkBadges();
   if(view==='daily'){app.innerHTML=dailyView();app.dataset.k='daily';return}
-  if(view==='world'){app.innerHTML=worldView();app.dataset.k='world';return}
+  if(view==='world'){if(mwDrag)return;app.innerHTML=worldView();app.dataset.k='world';return}
   if(view==='chat'){const k='chat|'+chatKind+'|'+chatId;if(app.dataset.k!==k){app.innerHTML=chatShell();app.dataset.k=k;seenOver=null;lastSeenMsg=null}fillChat();return}
   const k=view,y=scrollY,same=app.dataset.k===k,ae=document.activeElement;
   if(same&&ae&&app.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.id!=='q'){const tb=$('.tabs');if(tb)tb.outerHTML=tabs();return}
@@ -1208,13 +1222,13 @@ function statsOf(id){const r=recsOf(id),g=gnp[id]||{},ct=g.ct&&typeof g.ct==='ob
   for(const x of r){run=x.r==='w'?run+1:0;best=Math.max(best,run);ty[x.y]=(ty[x.y]||0)+1;if(x.r==='w')wy[x.y]=(wy[x.y]||0)+1}
   const hrs=r.filter(x=>x.t).map(x=>new Date(x.t).getHours());
   return{n:r.length,w:r.filter(x=>x.r==='w').length,l:r.filter(x=>x.r==='l').length,d:r.filter(x=>x.r==='d').length,best,kinds:Object.keys(ty).length,ty,wy,
-    opp:new Set(r.map(x=>x.o)).size,mwp:(mwClean(g.mw)||{people:[]}).people.length,mwa:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.xp>=220).length,night:hrs.some(h=>h<5),early:hrs.some(h=>h>=5&&h<8),dw:+dw.s||0,dst:+dw.st||0,tv:+ct.tv||0,dg:+ct.dg||0,nd:+ct.nd||0,
+    opp:new Set(r.map(x=>x.o)).size,mwp:(mwClean(g.mw)||{people:[]}).people.length,mwa:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.xp>=220).length,mwpet:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.pet).length,night:hrs.some(h=>h<5),early:hrs.some(h=>h>=5&&h<8),dw:+dw.s||0,dst:+dw.st||0,tv:+ct.tv||0,dg:+ct.dg||0,nd:+ct.nd||0,
     by:ORDER.map(y=>[y,r.filter(x=>x.y===y)]).filter(([,l])=>l.length)}}
 const myStats=()=>statsOf(uid);
 const TROPHIES=[['🌟','First win',s=>s.w>=1],['🎩','Hat trick',s=>s.w>=3],['🔥','On a roll',s=>s.best>=3],['⚡','Unstoppable',s=>s.best>=5],['👑','Champ',s=>s.w>=10],['🏆','Legend',s=>s.w>=25],
   ['🤝','10 games',s=>s.n>=10],['🎯','50 games',s=>s.n>=50],['💯','100 games',s=>s.n>=100],['🎲','Tried 5 games',s=>s.kinds>=5],['🌈','Tried 10 games',s=>s.kinds>=10],['👯','Played 5 friends',s=>s.opp>=5],
   ['❌','Tic-tac-pro',s=>(s.wy.xo||0)>=10],['🎰','Dice roller',s=>(s.ty.pig||0)+(s.ty.yz||0)+(s.ty.fk||0)>=10],['🦉','Night owl',s=>s.night],['🐦','Early bird',s=>s.early],
-  ['🔤','Word nerd',s=>s.dw>=5],['📅','Daily streak 7',s=>s.dst>=7],['💡','Quiz whiz',s=>s.tv>=10],['🎨','Sharp eye',s=>s.dg>=5],['👋','Nudger',s=>s.nd>=5],['🌱','First little person',s=>s.mwp>=1],['🏘️','Little town',s=>s.mwp>=6],['🎓','All grown up',s=>s.mwa>=1]];
+  ['🔤','Word nerd',s=>s.dw>=5],['📅','Daily streak 7',s=>s.dst>=7],['💡','Quiz whiz',s=>s.tv>=10],['🎨','Sharp eye',s=>s.dg>=5],['👋','Nudger',s=>s.nd>=5],['🌱','First little person',s=>s.mwp>=1],['🏘️','Little town',s=>s.mwp>=6],['🎓','All grown up',s=>s.mwa>=1],['🐾','Pet lover',s=>s.mwpet>=1]];
 const badgesOf=id=>{const s=statsOf(id);return TROPHIES.filter(t=>t[2](s))};
 function checkBadges(){if(!gnp[uid]||view==='local')return;const got=badgesOf(uid).map(t=>t[1]),k='gn-badges-'+uid;let had=null;try{had=JSON.parse(ls.get(k)||'null')}catch(e){}
   if(had&&got.length===had.length)return;ls.set(k,JSON.stringify(got));if(!Array.isArray(had))return;const nw=got.filter(n=>!had.includes(n));
@@ -1317,87 +1331,184 @@ function moreClick(t,d){
   if(d.vib){ls.set('gn-vib',d.vib);if(d.vib==='on')buzz(40);draw();return true}
   return false}
 /* ---------- My World: make little people, look after them and watch them grow up ----------
-   Saved on this phone (localStorage gn-world) and, when signed in, in gnp.mw so friends can visit. Looks are palette indexes. */
+   Saved on this phone (localStorage gn-world) and, when signed in, in gnp.mw so friends can visit. Looks are palette indexes.
+   Everything is drawn as SVG with a wobbly "pencil" filter (#mwr) and crayon hatching (#mwhatch), so it looks hand drawn. */
 const MWSK=['#fde0c8','#f6c9a4','#e0a77a','#c68652','#8d5a3b','#5e3a26'];
 const MWHC=['#2b2330','#6b4226','#c98b3a','#f2d16b','#e45b7a','#7b6cf0','#4fb39a','#e8e3da'];
 const MWOC=['#8ccdf2','#ff9fb8','#ffe27a','#b6ecc8','#d7c2ff','#ffb38a','#ffffff','#5b4a63'];
 const MWHS=['Short','Long','Buns','Curly','Spiky'],MWAC=['Nothing','Glasses','Bow','Hat','Flower'];
 const MWST=[['Baby','👶',0],['Kid','🧒',40],['Teen','🧑',110],['Grown-up','🧑‍🦰',220]];
-const MWIT={tree:['🌳','Tree',5],flowers:['🌷','Flowers',3],lamp:['🏮','Lantern',8],cake:['🎂','Cake stand',12],pond:['🦆','Duck pond',15],swing:['🛝','Playground',25],
-  cottage:['🏡','Cottage',20,1],hut:['🛖','Hut',35,1],house:['🏠','Big house',60,1],castle:['🏰','Castle',120,1]};
+const INK='#3b2a3f';
+// pencil helpers: H = a crayon-filled shape (colour + hatching), cp/ep = circle/ellipse paths
+const cp=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,ep=(x,y,a,b)=>`M${x-a} ${y}a${a} ${b} 0 1 0 ${2*a} 0a${a} ${b} 0 1 0 ${-2*a} 0Z`;
+const H=(d,c,cl)=>`<path d="${d}" fill="${c}"${cl?` class="${cl}"`:''}/><path d="${d}" fill="url(#mwhatch)" stroke="none"/>`,L=(d,w,c)=>`<path d="${d}" fill="none"${w?` stroke-width="${w}"`:''}${c?` stroke="${c}"`:''}/>`;
+const tul=(x,y,c)=>H(`M${x-8} ${y}q0-14 8-14q8 0 8 14q-4 4-8 4q-4 0-8-4Z`,c)+L(`M${x-4} ${y-11}l4 6 4-6`,2);
+const win=(x,y,w=12,h=12)=>H(`M${x} ${y}h${w}v${h}h${-w}Z`,'#d7f0ff','mwwin')+L(`M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}`,2);
+const glow=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" class="mwglow" fill="url(#mwgl)" stroke="none"/>`;
+// shop: name, cost, group, width in the world (px), home (+3 people)
+const MWIT={
+  tent:{n:'Tent',c:0,g:'home',w:74,a:H('M10 94L50 22L90 94Z','#ffb38a')+L('M30 58l40 0M22 76h56',2,'#e07b4f')+H('M50 46L38 94H62Z','#5b4a63')+L('M50 22V8')+H('M50 8L62 12L50 16Z','#ff6b6b')},
+  flowers:{n:'Tulips',c:3,g:'nature',w:40,a:L('M30 96Q32 80 30 66M50 96V58M70 96Q68 80 70 68',3,'#4f9a5f')+H('M50 86q-12-8-14-2q6 8 14 2Z','#8fd18f')+H('M50 78q12-8 14-2q-6 8-14 2Z','#8fd18f')+tul(30,66,'#ff9fb8')+tul(50,58,'#ffe27a')+tul(70,68,'#d7c2ff')},
+  sunflower:{n:'Sunflower',c:6,g:'nature',w:48,a:L('M50 96V40',4,'#4f9a5f')+H('M50 76q-16-10-20-2q8 10 20 2Z','#8fd18f')+H('M50 64q16-10 20-2q-8 10-20 2Z','#8fd18f')+[0,36,72,108,144,180,216,252,288,324].map(a=>`<ellipse cx="50" cy="15" rx="6" ry="10" fill="#ffd54a" transform="rotate(${a} 50 30)"/>`).join('')+H(cp(50,30,9),'#8a5a3b')+'<g fill="#3b2a3f" stroke="none"><circle cx="47" cy="28" r="1.5"/><circle cx="53" cy="31" r="1.5"/><circle cx="49" cy="34" r="1.5"/></g>'},
+  mushroom:{n:'Mushroom',c:4,g:'nature',w:36,a:H('M42 96Q40 76 44 64H56Q60 76 58 96Z','#fff3dc')+H('M18 66Q20 30 50 28Q80 30 82 66Q50 74 18 66Z','#ff6b6b')+'<g fill="#fff" stroke="none"><circle cx="36" cy="48" r="5"/><circle cx="58" cy="41" r="6"/><circle cx="70" cy="56" r="4"/></g>'},
+  rock:{n:'Rock',c:2,g:'nature',w:40,a:H('M14 94Q10 72 30 66Q40 50 60 56Q84 58 88 80Q90 94 76 96Z','#c9c2cf')+L('M34 70q8-6 16-4',2)},
+  bush:{n:'Rose bush',c:8,g:'nature',w:56,a:H('M14 92C4 80 12 60 28 64C30 46 54 44 60 58C72 48 92 58 86 74C96 82 90 96 76 94Z','#7cc48a')+[[30,72],[56,62],[72,80],[44,86]].map(([x,y])=>H(cp(x,y,6),'#ff7fa8')+L(`M${x-3} ${y}q3-4 6 0q-2 3-4 1`,1.6)).join('')},
+  tree:{n:'Apple tree',c:5,g:'nature',w:88,a:H('M45 96C47 84 46 72 44 60H56C54 72 53 84 56 96Z','#b07a52')+H('M26 62C12 60 12 40 28 38C26 18 50 8 62 22C78 16 92 36 80 50C92 62 76 74 62 68C56 78 38 78 34 68C26 72 18 66 26 62Z','#8fd18f')+[[38,44],[64,36],[58,58],[30,56]].map(([x,y])=>H(cp(x,y,4),'#ff6b6b')).join('')+L('M42 28q5-5 10 0',2)},
+  pine:{n:'Pine tree',c:6,g:'nature',w:70,a:H('M46 96L47 80H53L54 96Z','#b07a52')+H('M50 6L30 36H40L24 58H36L18 82H82L64 58H76L60 36H70Z','#6cbf8a')+L('M42 50l6-4M54 70l8-4M36 72l6-3',2)},
+  pond:{n:'Duck pond',c:15,g:'nature',w:116,a:H(ep(50,80,46,15),'#8cc9f2')+L('M14 82q8-4 16 0M62 88q8-4 16 0',2,'#5aa9e6')+H(ep(76,76,9,4),'#7cc48a')+H(ep(36,74,12,7),'#ffe27a')+H(cp(46,62,6),'#ffe27a')+H('M51 61l8 2-8 3Z','#ffa94d')+'<circle cx="46" cy="60" r="1.6" fill="#3b2a3f" stroke="none"/>'},
+  swing:{n:'Swing set',c:20,g:'fun',w:84,a:L('M14 96L30 20L46 96M54 96L70 20L86 96',4)+H('M22 18H78V24H22Z','#c98b5a')+L('M40 24V70M60 24V70',2)+H('M35 70h30v6h-30Z','#ff9fb8')},
+  slide:{n:'Slide',c:25,g:'fun',w:84,a:L('M18 96V30M32 96V30M18 44H32M18 58H32M18 72H32M18 86H32',3)+H('M14 30h22v6h-22Z','#ffe27a')+H('M36 30Q60 34 70 70Q76 88 92 90V97Q70 98 64 78Q56 48 36 38Z','#8ccdf2')},
+  sandbox:{n:'Sandbox',c:12,g:'fun',w:66,a:H('M14 70Q30 58 50 64Q70 56 86 70Z','#ffe3a3')+H('M8 70H92V92H8Z','#d9a066')+L('M8 80H92',2)+H('M60 50H74L72 66H62Z','#ff6b6b')+L('M60 50q7-10 14 0',2)+L('M30 66l-8-16',3)+H('M18 44l6-2 2 8-6 2Z','#8ccdf2')},
+  trampoline:{n:'Trampoline',c:22,g:'fun',w:70,a:L('M20 74L14 96M80 74L86 96M50 80V96',3)+H(ep(50,72,40,10),'#8ccdf2')+H(ep(50,72,32,6),'#5b4a63')+H(cp(50,30,9),'#ffe27a','mwball')+L('M44 26q6-4 12 0',2)},
+  balloons:{n:'Balloons',c:7,g:'fun',w:48,a:L('M50 96Q46 70 34 44M50 96Q52 70 52 34M50 96Q56 70 68 46',1.5)+H(ep(34,32,11,14),'#ff9fb8')+H(ep(52,20,11,14),'#ffe27a')+H(ep(68,34,11,14),'#8ccdf2')+L('M28 26q2-5 6-6M46 14q2-5 6-6M62 28q2-5 6-6',2,'#fff')},
+  kite:{n:'Kite',c:9,g:'fun',w:56,a:L('M50 96Q30 80 46 62Q60 50 52 40',1.5)+H('M52 6L74 24L52 42L30 24Z','#ff9fb8')+L('M52 6V42M30 24H74',2)+H('M44 54l6-4 2 6Z','#ffe27a')+H('M40 70l6-4 2 6Z','#8ccdf2')},
+  cake:{n:'Cake stand',c:12,g:'food',w:48,a:L('M38 96H62M50 96V82',3)+H(ep(50,81,24,4),'#fff')+H('M32 80V58H68V80Z','#ffd1dc')+H('M32 60Q32 52 50 52Q68 52 68 60Q64 66 60 60Q56 68 50 60Q44 68 40 60Q36 66 32 60Z','#fff6ea')+H(cp(50,46,5),'#ff4f6d')+L('M50 41q2-6 6-7',2)},
+  lemon:{n:'Lemonade stand',c:18,g:'food',w:84,a:L('M18 30V96M82 30V96',4)+H('M14 66H86V96H14Z','#ffe27a')+H('M10 40L16 22H84L90 40Z','#fff')+H('M16 22H30L28 40H10Z','#ff9fb8')+H('M44 22H58V40H44Z','#ff9fb8')+H('M72 22H84L90 40H72Z','#ff9fb8')+H('M58 52H68L67 66H59Z','#fff6a8')+H(cp(36,60,6),'#ffe27a')+'<text x="50" y="86" font-size="13" text-anchor="middle" font-family="Gaegu,cursive" font-weight="700" stroke="none" fill="#3b2a3f">lemonade</text>'},
+  icecream:{n:'Ice cream cart',c:20,g:'food',w:80,a:L('M50 56V18',3)+H('M16 22Q50-4 84 22Z','#ff9fb8')+L('M33 20l-6 4M67 20l6 4',2)+H('M14 56H86V84H14Z','#d7f0ff')+H(cp(30,88,8),'#5b4a63')+H(cp(70,88,8),'#5b4a63')+H('M60 44L66 56L72 44Z','#e8b071')+H(cp(66,40,6),'#b6ecc8')+L('M22 68h20M22 76h14',2)},
+  picnic:{n:'Picnic',c:14,g:'food',w:84,a:H('M8 86L28 66H92L72 90Z','#ff9fb8')+L('M22 72H86M15 79H80M30 66L14 86M50 66L36 88M70 66L56 90',2.5,'#fff6ea')+H('M40 64H64L60 78H44Z','#d9a066')+L('M42 64Q52 48 62 64',2.5)+H(cp(78,72,4),'#ff6b6b')},
+  bakery:{n:'Bakery',c:45,g:'food',w:100,a:H('M14 96V44H86V96Z','#fff3dc')+H('M8 46L18 26H82L92 46Z','#ffb38a')+L('M28 26L24 46M42 26V46M58 26V46M72 26L76 46',2)+win(20,56,18,16)+win(62,56,18,16)+H('M42 96V66H58V96Z','#c98b5a')+H(ep(50,40,10,5),'#e8b071')},
+  lamp:{n:'Lantern',c:8,g:'decor',w:40,a:glow(50,32,34)+L('M50 96V40',5)+H('M40 96H60V91H40Z','#5b4a63')+H('M40 22H60L58 42H42Z','#ffe27a','mwlit')+H('M38 22L50 12L62 22Z','#5b4a63')},
+  bench:{n:'Bench',c:8,g:'decor',w:62,a:L('M22 74V94M78 74V94M24 50V68M76 50V68',3)+H('M16 44H84V52H16Z','#c98b5a')+H('M16 56H84V62H16Z','#c98b5a')+H('M14 68H86V76H14Z','#c98b5a')},
+  fence:{n:'Fence',c:6,g:'decor',w:72,a:H('M4 56H96V62H4Z','#fff6ea')+H('M4 78H96V84H4Z','#fff6ea')+[12,31,50,69,88].map(x=>H(`M${x-7} 96V46L${x} 38L${x+7} 46V96Z`,'#fff6ea')).join('')},
+  mailbox:{n:'Mailbox',c:6,g:'decor',w:36,a:L('M50 96V54',5,'#8a5a3b')+H('M28 54V36Q28 24 44 24H58Q72 24 72 36V54Z','#8ccdf2')+H('M72 32V16H84V24H76V32Z','#ff6b6b')+H('M44 38q-4-4 0-6q2 0 2 2q0-2 2-2q4 2 0 6l-2 2Z','#ff9fb8')},
+  fountain:{n:'Fountain',c:30,g:'decor',w:78,a:L('M50 40Q40 18 28 44M50 40Q60 18 72 44M50 40V24',2.5,'#5aa9e6')+H('M10 78Q10 96 50 96Q90 96 90 78Z','#c9c2cf')+H(ep(50,78,40,7),'#8cc9f2')+H('M44 76V46H56V76Z','#c9c2cf')+H('M30 44Q50 58 70 44Z','#c9c2cf')},
+  rainbow:{n:'Rainbow',c:40,g:'decor',w:110,a:['#ff6b6b','#ffa94d','#ffe27a','#8fd18f','#8ccdf2','#b9a7ff'].map((c,i)=>{const r=44-i*6;return L(`M${50-r} 92A${r} ${r} 0 0 1 ${50+r} 92`,6,c)}).join('')+H('M2 96Q0 84 10 84Q14 76 22 82Q30 82 28 96Z','#fff')+H('M72 96Q70 84 80 84Q84 76 92 82Q100 82 98 96Z','#fff')},
+  snowman:{n:'Snowman',c:10,g:'decor',w:48,a:H(cp(50,76,20),'#fff')+H(cp(50,42,14),'#fff')+H('M50 42l14 3-14 3Z','#ffa94d')+'<g fill="#3b2a3f" stroke="none"><circle cx="45" cy="38" r="2"/><circle cx="55" cy="38" r="2"/><circle cx="50" cy="70" r="2"/><circle cx="50" cy="80" r="2"/></g>'+H('M38 30H62V26H56V12H44V26H38Z','#5b4a63')+L('M32 64L16 52M68 64L84 52',2.5,'#8a5a3b')},
+  cottage:{n:'Cottage',c:20,g:'home',h:1,w:100,a:L('M70 18q-4-4 0-8q4-4 0-8',2,'#9aa0a6')+H('M66 44V22H76V44Z','#c98b5a')+H('M18 96V54H82V96Z','#ffd1dc')+H('M8 58L50 22L92 58Z','#ff6b6b')+H('M42 96V72Q50 64 58 72V96Z','#c98b5a')+win(24,64)+win(64,64)},
+  hut:{n:'Hut',c:35,g:'home',h:1,w:90,a:H('M18 96V62Q50 56 82 62V96Z','#e8c48a')+H('M8 66Q50 8 92 66Q50 58 8 66Z','#d9a066')+L('M30 50l-4 10M44 40l-2 12M58 40l2 12M72 50l4 10',2)+H('M42 96V74Q50 66 58 74V96Z','#7a5236')+H(cp(28,78,5),'#d7f0ff','mwwin')},
+  house:{n:'Big house',c:60,g:'home',h:1,w:120,a:H('M14 96V46H86V96Z','#b8dcff')+H('M6 50L50 12L94 50Z','#7b6cf0')+H(cp(50,34,6),'#d7f0ff','mwwin')+win(22,54,14,14)+win(64,54,14,14)+win(22,76,14,12)+win(64,76,14,12)+H('M42 96V74H58V96Z','#ff9fb8')},
+  treehouse:{n:'Treehouse',c:80,g:'home',h:1,w:120,a:H('M14 52C2 42 12 20 30 24C36 6 66 6 72 22C90 16 100 40 86 52Z','#8fd18f')+H('M46 96C48 80 48 68 46 56H58C56 68 56 80 60 96Z','#b07a52')+H('M22 52H82V58H22Z','#c98b5a')+H('M30 52V32H72V52Z','#ffe27a')+H('M24 34L51 14L78 34Z','#ff6b6b')+win(56,38,10,10)+L('M34 58V96M42 58V96M34 68H42M34 78H42M34 88H42',2.5)},
+  castle:{n:'Castle',c:120,g:'home',h:1,w:140,a:H('M28 96V44H72V96Z','#f3eefa')+L('M28 44V38H36V44M44 44V38H52V44M60 44V38H68V44',2.5)+H('M8 96V30H30V96Z','#e7e0f0')+H('M70 96V30H92V96Z','#e7e0f0')+H('M5 32L19 8L33 32Z','#b9a7ff')+H('M67 32L81 8L95 32Z','#b9a7ff')+L('M19 8V2M81 8V2',2)+H('M19 2L28 4L19 6Z','#ff6b6b')+H('M81 2L90 4L81 6Z','#ff6b6b')+H('M40 96V74Q50 62 60 74V96Z','#c98b5a')+win(14,46,10,12)+win(76,46,10,12)}};
+const MWGRP=[['nature','🌷 Nature'],['fun','🪁 Fun'],['food','🍰 Food'],['decor','🏮 Decor'],['home','🏡 Homes'],['pet','🐾 Pets']];
+// pets: name, cost, default colour
+const MWPC=['#f5a25d','#9aa0a6','#5b4a63','#fff6ea','#c98b5a','#f3d6a4','#b9a7ff','#8fd18f','#ffe27a','#ff9fb8','#8ccdf2'];
+const MWPET={cat:['Cat',20,0],dog:['Dog',20,4],bunny:['Bunny',25,3],chick:['Chick',15,8],frog:['Frog',15,7],fox:['Fox',35,0],panda:['Panda',50,3],unicorn:['Unicorn',90,3],dragon:['Dragon',120,6]};
+function mwPetSvg(pt,w=30,cls='mwpsvg'){const k=pt.k,c=MWPC[pt.c]||MWPC[0];let back='',front='',head=H(cp(30,30,13),c),body=H(ep(30,49,12,8),c);
+  const eyes='<g fill="#3b2a3f" stroke="none"><circle cx="25" cy="30" r="2.3"/><circle cx="35" cy="30" r="2.3"/></g><g fill="#fff" stroke="none"><circle cx="25.8" cy="29.2" r=".8"/><circle cx="35.8" cy="29.2" r=".8"/></g>',
+    cheeks='<g fill="#ff9fb8" stroke="none" opacity=".6"><circle cx="21" cy="35" r="2.4"/><circle cx="39" cy="35" r="2.4"/></g>',mouth=L('M27 35q3 3 6 0',1.8);let face=eyes+cheeks+mouth;
+  if(k==='cat'){back=L('M41 50Q54 50 50 36',3.5);head=H('M19 22L20 8L28 18Z',c)+H('M41 22L40 8L32 18Z',c)+head;front=L('M16 32h-7M16 35l-6 2M44 32h7M44 35l6 2',1.4)}
+  else if(k==='dog'){back=L('M41 48q8-2 10-10',3.5);head+=H('M19 20Q8 22 12 38Q20 37 21 26Z',c)+H('M41 20Q52 22 48 38Q40 37 39 26Z',c);face=eyes+cheeks+H(ep(30,34,3,2),'#3b2a3f')+H('M28 37q2 6 4 0Z','#ff7f9f')}
+  else if(k==='bunny'){head=H('M21 20Q17 3 24 3Q29 5 27 19Z',c)+H('M39 20Q43 3 36 3Q31 5 33 19Z',c)+L('M24 8v8M36 8v8',2,'#ff9fb8')+head;back=H(cp(42,52,4),'#fff')}
+  else if(k==='chick'){head='';body=H(ep(30,40,16,17),c)+H(ep(17,42,4,7),c)+H(ep(43,42,4,7),c);face=eyes+cheeks+H('M26 34L34 34L30 39Z','#ffa94d')+L('M30 23q-2-6 2-8M30 23q4-5 7-2',2)}
+  else if(k==='frog'){head=H(cp(21,21,6),c)+H(cp(39,21,6),c)+H(ep(30,32,16,11),c);face='<g fill="#3b2a3f" stroke="none"><circle cx="21" cy="21" r="2.5"/><circle cx="39" cy="21" r="2.5"/></g>'+cheeks+L('M20 34Q30 42 40 34',2)}
+  else if(k==='fox'){back=H('M40 52Q58 52 54 30Q50 42 40 45Z',c)+H('M54 30q-4 6-1 10q3-4 1-10Z','#fff');head=H('M18 24L17 6L28 17Z',c)+H('M42 24L43 6L32 17Z',c)+head+H('M21 33Q30 44 39 33Q30 37 21 33Z','#fff');face=eyes+H(ep(30,35,2.2,1.6),'#3b2a3f')}
+  else if(k==='panda'){head=H(cp(19,19,5),'#3b2a3f')+H(cp(41,19,5),'#3b2a3f')+head;face=`<g fill="#3b2a3f" stroke="none"><ellipse cx="24" cy="30" rx="4" ry="5"/><ellipse cx="36" cy="30" rx="4" ry="5"/></g><g fill="#fff" stroke="none"><circle cx="24.5" cy="29" r="1.4"/><circle cx="36.5" cy="29" r="1.4"/></g>`+H(ep(30,35,2.5,1.6),'#3b2a3f')+cheeks;body=H(ep(30,49,12,8),'#3b2a3f')+H(ep(30,48,7,5),c)}
+  else if(k==='unicorn'){back=L('M42 48q10 0 10 10',4,'#b9a7ff');head=H('M20 22L21 12L27 19Z',c)+H('M40 22L39 12L33 19Z',c)+head+H('M27 18L30 3L33 18Z','#ffe27a')+L('M18 22q-6 8-2 16',3,'#ff9fb8')+L('M21 19q-8 6-6 18',3,'#b9a7ff')+L('M24 17q-8 4-9 14',3,'#8ccdf2')}
+  else if(k==='dragon'){back=H('M16 44L3 30L8 48Z',c)+H('M44 44L57 30L52 48Z',c)+L('M41 52q12 4 14-6',3.5)+H('M53 44l4-4 1 6Z','#ffe27a');head=H('M22 20L20 10L27 17Z','#ffe27a')+H('M38 20L40 10L33 17Z','#ffe27a')+head;face=eyes+cheeks+L('M26 36q4 2 8 0',1.8)+L('M24 40l2-2M34 38l2 2',1.2)}
+  return`<svg class="${cls}" viewBox="0 0 60 60" width="${w}" height="${w}" aria-hidden="true"><g stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#mwr2)">${back}${body}${L('M24 55v2M36 55v2',3)}${head}${face}${front}</g></svg>`}
+const mwArt=(k,w)=>`<svg viewBox="0 0 100 100" width="${w}" height="${w}" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#mwr)">${MWIT[k].a}</g></svg>`;
+// shared drawing kit: wobble filters, crayon hatching, lantern glow
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="mwr" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>
+  <filter id="mwr2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
+  <pattern id="mwhatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 2.5h5" stroke="${INK}" stroke-width=".9" opacity=".16"/></pattern>
+  <radialGradient id="mwgl"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs></svg>`);
 const MWNEED={feed:['f',35,'🍎','hungry'],play:['u',35,'⚽','bored'],sleep:['s',60,'😴','sleepy']};
 const MWSAY=[['I love it here!','Best day ever!','Can we have pancakes later?','You’re my favourite!','Look, a butterfly! 🦋','I feel amazing!','Let’s dance! 💃','This place is so cute!'],
   ['What should we do today?','I’m a little bored…','Hmm…','Is it snack time yet?','I wonder what’s over there.'],['I’m not feeling great…','Can someone play with me? 😢','I need some looking after…']];
-let MW=null,MWV=null,mwSay={},mwPos={},mwT=0,mwSel=null,mwDraft=null;
+let MW=null,MWV=null,mwSay={},mwPos={},mwT=0,mwSel=null,mwDraft=null,mwCat='nature',mwEdit=false,mwDrag=null,mwPd=null;
 const mwNow=()=>Date.now();
-function mwFresh(){return{v:1,coins:15,people:[],items:[],t:mwNow()}}
+const MWTENT={k:'tent',x:12,y:10};
+function mwFresh(){return{v:2,coins:15,people:[],items:[{...MWTENT}],t:mwNow()}}
 function mwClean(w){if(!w||typeof w!=='object')return null;const i=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0,num=(v,a=0,b=100)=>Math.max(a,Math.min(b,+v||0));
-  return{v:1,coins:Math.max(0,Math.min(99999,+w.coins||0)),t:+w.t||0,
+  const items=arr(w.items).filter(x=>x&&MWIT[x.k]).slice(0,60).map(x=>({k:x.k,x:num(x.x,3,97),y:num(x.y,0,100)}));
+  if(!items.some(x=>x.k==='tent'))items.unshift({...MWTENT});
+  return{v:2,coins:Math.max(0,Math.min(99999,+w.coins||0)),t:+w.t||0,items,
     people:arr(w.people).filter(p=>p&&typeof p==='object'&&typeof p.id==='string').slice(0,12).map(p=>({id:p.id.slice(0,16),n:String(p.n||'Someone').slice(0,16),sk:i(p.sk,MWSK.length),hs:i(p.hs,MWHS.length),hc:i(p.hc,MWHC.length),oc:i(p.oc,MWOC.length),ac:i(p.ac,MWAC.length),
-      xp:Math.max(0,Math.min(99999,+p.xp||0)),f:num(p.f),u:num(p.u),s:num(p.s),t:+p.t||mwNow(),b:+p.b||mwNow(),zz:+p.zz||0,fr:p.fr&&typeof p.fr==='object'?Object.fromEntries(Object.entries(p.fr).slice(0,12).map(([k,v])=>[String(k).slice(0,16),num(v,0,100)])):{}})),
-    items:arr(w.items).filter(x=>x&&MWIT[x.k]).slice(0,40).map(x=>({k:x.k,x:num(x.x,2,92),y:num(x.y,0,100)}))}}
+      xp:Math.max(0,Math.min(99999,+p.xp||0)),f:num(p.f),u:num(p.u),s:num(p.s),t:+p.t||mwNow(),b:+p.b||mwNow(),zz:+p.zz||0,fr:p.fr&&typeof p.fr==='object'?Object.fromEntries(Object.entries(p.fr).slice(0,12).map(([k,v])=>[String(k).slice(0,16),num(v,0,100)])):{},
+      pet:p.pet&&MWPET[p.pet.k]?{k:p.pet.k,n:String(p.pet.n||MWPET[p.pet.k][0]).slice(0,14),c:i(p.pet.c,MWPC.length)}:null}))}}
 function mwLoad(){let l=null;try{l=mwClean(JSON.parse(ls.get('gn-world')||'null'))}catch(e){}const r=!GUEST&&mwClean(ME().mw);MW=r&&(!l||r.t>l.t)?r:l||mwFresh();mwTick()}
 let mwSync=0;
 function mwSave(){MW.t=mwNow();ls.set('gn-world',JSON.stringify(MW));if(GUEST)return;clearTimeout(mwSync);mwSync=setTimeout(()=>saveMe({mw:JSON.parse(JSON.stringify(MW))}),2500)}
 const mwStage=p=>MWST.reduce((s,[, ,need],i)=>p.xp>=need?i:s,0);
 const mwMood=p=>Math.round((p.f+p.u+p.s)/3);
-const mwCap=w=>3+w.items.filter(x=>MWIT[x.k][3]).length*3;
+const mwCap=w=>3+w.items.filter(x=>MWIT[x.k].h).length*3;
 function mwTick(){if(!MW)return;const now=mwNow();for(const p of MW.people){const h=Math.max(0,(now-(p.t||now))/36e5);if(h<.01)continue;
   const zz=p.zz>now;p.f=Math.max(0,p.f-5*h);p.u=Math.max(0,p.u-4*h);p.s=zz?100:Math.max(0,p.s-3*h);if(mwMood(p)>=50)p.xp+=Math.min(48,h*2);p.t=now}}
 function mwSvg(p,w=60){const st=mwStage(p),sc=[.62,.76,.88,1][st],m=mwMood(p),zz=p.zz>mwNow(),sk=MWSK[p.sk],hc=MWHC[p.hc],oc=MWOC[p.oc],hr=st===0?28:25;
-  const hair=[`<path d="M25 44c0-20 13-30 25-30s25 10 25 30c-6-10-13-14-25-14s-19 4-25 14z" fill="${hc}"/>`,
-    `<path d="M25 44c0-20 13-30 25-30s25 10 25 30c-6-10-13-14-25-14s-19 4-25 14z" fill="${hc}"/><path d="M25 42c-3 18 0 30 5 38h8V50M75 42c3 18 0 30-5 38h-8V50" fill="${hc}"/>`,
-    `<circle cx="27" cy="20" r="9" fill="${hc}"/><circle cx="73" cy="20" r="9" fill="${hc}"/><path d="M25 44c0-20 13-30 25-30s25 10 25 30c-6-10-13-14-25-14s-19 4-25 14z" fill="${hc}"/>`,
-    [26,34,43,52,61,70,76].map((x,i)=>`<circle cx="${x}" cy="${i%2?22:28}" r="9" fill="${hc}"/>`).join(''),
-    `<path d="M24 42l4-21 8 10 6-18 8 14 8-14 6 18 8-10 4 21c-8-8-16-12-26-12s-18 4-26 12z" fill="${hc}"/>`][p.hs];
-  const acc=['',`<g fill="none"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46h4"/></g>`,`<path d="M64 16l10-7v15zM64 16l-10-7v15z" fill="#e04f7a"/>`,
-    `<path d="M24 26h52M32 26l4-16h28l4 16" fill="#5b4a63"/><path d="M34 21h32" stroke="#ff9fb8" stroke-width="4"/>`,`<g transform="translate(72 22)"><circle r="4" fill="#ffe27a"/>${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*7}" cy="${Math.sin(a*Math.PI/180)*7}" r="4" fill="#ff9fb8"/>`).join('')}</g>`][p.ac];
-  const eyes=zz?'<path d="M37 47q4 3 8 0M55 47q4 3 8 0" fill="none"/>':'<circle cx="41" cy="46" r="3" fill="#3b2a3f" stroke="none"/><circle cx="59" cy="46" r="3" fill="#3b2a3f" stroke="none"/>';
+  const top='M25 44c0-20 13-30 25-30s25 10 25 30c-6-10-13-14-25-14s-19 4-25 14z';
+  const hair=[H(top,hc),H(top,hc)+H('M25 42c-3 18 0 30 5 38h8V50M75 42c3 18 0 30-5 38h-8V50',hc),H(cp(27,20,9),hc)+H(cp(73,20,9),hc)+H(top,hc),
+    [26,34,43,52,61,70,76].map((x,i)=>H(cp(x,i%2?22:28,9),hc)).join(''),H('M24 42l4-21 8 10 6-18 8 14 8-14 6 18 8-10 4 21c-8-8-16-12-26-12s-18 4-26 12z',hc)][p.hs];
+  const acc=['',`<g fill="none"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46h4"/></g>`,H('M64 16l10-7v15zM64 16l-10-7v15z','#e04f7a'),
+    H('M24 26h52l-4-6h-6l2-10H34l2 10h-6z','#5b4a63')+L('M34 21h32',4,'#ff9fb8'),`<g transform="translate(72 22)">${[0,72,144,216,288].map(a=>H(cp(+(Math.cos(a*Math.PI/180)*7).toFixed(1),+(Math.sin(a*Math.PI/180)*7).toFixed(1),4),'#ff9fb8')).join('')}${H(cp(0,0,4),'#ffe27a')}</g>`][p.ac];
+  const eyes=zz?'<path d="M37 47q4 3 8 0M55 47q4 3 8 0" fill="none"/>':'<circle cx="41" cy="46" r="3" fill="#3b2a3f" stroke="none"/><circle cx="59" cy="46" r="3" fill="#3b2a3f" stroke="none"/><circle cx="42" cy="45" r="1" fill="#fff" stroke="none"/><circle cx="60" cy="45" r="1" fill="#fff" stroke="none"/>';
   const mouth=zz?'<circle cx="50" cy="58" r="2.5" fill="none"/>':m>=60?'<path d="M43 56q7 7 14 0" fill="none"/>':m>=30?'<path d="M44 58h12"/>':'<path d="M43 60q7-6 14 0" fill="none"/>';
-  return`<svg class="mwsvg" viewBox="0 0 100 130" width="${Math.round(w*sc)}" height="${Math.round(w*sc*1.3)}" aria-hidden="true"><g stroke="#3b2a3f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M42 104v18M58 104v18" stroke-width="6"/><path d="M35 78c-8 6-10 14-8 20M65 78c8 6 10 14 8 20" stroke-width="5"/><rect x="32" y="66" width="36" height="42" rx="14" fill="${oc}"/>
-    <circle cx="50" cy="44" r="${hr}" fill="${sk}"/>${hair}<circle cx="34" cy="54" r="4" fill="#ff9fb8" stroke="none" opacity=".55"/><circle cx="66" cy="54" r="4" fill="#ff9fb8" stroke="none" opacity=".55"/>${eyes}${mouth}${acc}</g>${zz?'<text x="72" y="16" font-size="20">💤</text>':''}</svg>`}
+  return`<svg class="mwsvg" viewBox="0 0 100 130" width="${Math.round(w*sc)}" height="${Math.round(w*sc*1.3)}" aria-hidden="true"><g stroke="${INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#mwr2)">
+    <path d="M42 104v18M58 104v18" stroke-width="6"/><path d="M35 78c-8 6-10 14-8 20M65 78c8 6 10 14 8 20" stroke-width="5"/>${H('M34 70q16-8 32 0l2 34q-18 6-36 0z',oc)}
+    ${H(cp(50,44,hr),sk)}${hair}<circle cx="34" cy="54" r="4" fill="#ff9fb8" stroke="none" opacity=".55"/><circle cx="66" cy="54" r="4" fill="#ff9fb8" stroke="none" opacity=".55"/>${eyes}${mouth}${acc}</g>${zz?'<text x="70" y="16" font-size="20" font-family="Gaegu,cursive" font-weight="700" fill="#7b6cf0">z z</text>':''}</svg>`}
 const mwBar=(v,c)=>`<span class="mwbar"><i style="width:${Math.round(v)}%;background:${c}"></i></span>`;
 function mwWorld(){return MWV?mwClean((gnp[MWV]||{}).mw)||mwFresh():MW}
-function worldView(){const own=!MWV;if(own&&!MW)mwLoad();const W=mwWorld();if(!own){const now=mwNow();for(const p of W.people){const h=Math.max(0,(now-(p.t||now))/36e5);p.f=Math.max(0,p.f-5*h);p.u=Math.max(0,p.u-4*h);p.s=p.zz>now?100:Math.max(0,p.s-3*h)}}
+// the hand-drawn landscape (one SVG behind everything): sun or moon, clouds, hills, a path, grass
+let mwBgCache={};
+function mwBg(night){if(mwBgCache[night])return mwBgCache[night];let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const tufts=Array.from({length:26},()=>{const x=Math.round(rnd()*390+5),y=Math.round(150+rnd()*200);return`M${x} ${y}l3-7 3 7 3-6 2 6`}).join('');
+  const dots=Array.from({length:14},()=>{const x=Math.round(rnd()*390+5),y=Math.round(170+rnd()*180);return`<circle cx="${x}" cy="${y}" r="3.2" fill="${['#ff9fb8','#ffe27a','#fff','#d7c2ff'][Math.floor(rnd()*4)]}"/>`}).join('');
+  const sky=night?`${H('M330 30a26 26 0 1 0 26 34a20 20 0 1 1-26-34Z','#fff6c8')}${[[40,30],[110,60],[180,22],[250,54],[300,90],[70,90],[220,100]].map(([x,y])=>H(`M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z`,'#ffe27a')).join('')}`
+    :`<g class="mwsun">${L([0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return`M${(340+Math.cos(r)*30).toFixed(1)} ${(52+Math.sin(r)*30).toFixed(1)}L${(340+Math.cos(r)*40).toFixed(1)} ${(52+Math.sin(r)*40).toFixed(1)}`}).join(''),3)}${H(cp(340,52,22),'#ffe27a')}<g fill="${INK}" stroke="none"><circle cx="333" cy="49" r="2.4"/><circle cx="347" cy="49" r="2.4"/></g>${L('M334 58q6 5 12 0',2.2)}</g>`;
+  const cloud=(x,y,c)=>`<g class="mwcloud" style="--d:${30+x%17}s">${H(`M${x} ${y}q-14 0-12-12q2-12 16-8q6-14 22-8q14-4 16 10q12 2 8 14Z`,c)}</g>`;
+  return mwBgCache[night]=`<svg class="mwbg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="${INK}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#mwr)">
+    ${sky}${cloud(60,56,night?'#5a5890':'#fff')}${cloud(200,40,night?'#4d4b80':'#fff')}
+    ${H('M-10 150Q60 96 130 132Q200 90 270 128Q340 98 410 138V370H-10Z',night?'#3d6b58':'#bfe6a8')}
+    ${H('M-10 176Q100 148 200 166Q300 184 410 158V370H-10Z',night?'#4c7d5e':'#a6dc8f')}
+    <path d="M150 370Q170 300 232 262Q292 222 252 178" fill="none" stroke-width="30"/><path d="M150 370Q170 300 232 262Q292 222 252 178" fill="none" stroke="${night?'#9c8a6a':'#f3dfb4'}" stroke-width="24"/>
+    ${L(tufts,2,night?'#2e5a45':'#5fae6e')}<g stroke="none">${dots}</g></g></svg>`}
+const mwTop=y=>38+y*.58; // item y (0 back … 100 front) → % from the top of the scene
+const mwScale=top=>.72+(top-38)/58*.42;
+function mwItemHTML(x,i,own){const t=mwTop(x.y),it=MWIT[x.k],w=Math.round(it.w*mwScale(t));
+  return`<span class="mwit" data-mwi="${i}" style="left:${x.x}%;top:${t}%;width:${w}px;z-index:${Math.round(t)}">${mwArt(x.k,w)}${own&&mwEdit&&x.k!=='tent'?`<button class="mwx" data-mwsell="${i}" aria-label="Sell ${esc(it.n)}">✕</button>`:''}</span>`}
+function worldView(){const own=!MWV;if(own&&!MW)mwLoad();if(!own)mwEdit=false;const W=mwWorld();if(!own){const now=mwNow();for(const p of W.people){const h=Math.max(0,(now-(p.t||now))/36e5);p.f=Math.max(0,p.f-5*h);p.u=Math.max(0,p.u-4*h);p.s=p.zz>now?100:Math.max(0,p.s-3*h)}}
   const hr=new Date().getHours(),night=hr<7||hr>=20,cap=mwCap(W);
-  const pos=id=>mwPos[id]||(mwPos[id]=[8+Math.random()*78,58+Math.random()*24]);
-  const scene=`<div class="mwscene${night?' night':''}" aria-label="${own?'Your':esc(first(MWV))+'’s'} world">${night?'<span class="mwsky">🌙 ✨ ⭐</span>':'<span class="mwsky">☀️ ☁️</span>'}
-    <span class="mwit" style="left:4%;top:34%;z-index:34">⛺</span>${W.items.map(x=>`<span class="mwit" style="left:${x.x}%;top:${30+x.y*0.55}%;z-index:${Math.round(30+x.y*.55)}">${MWIT[x.k][0]}</span>`).join('')}
-    ${W.people.map(p=>{const [x,y]=pos(p.id),s=mwSay[p.id];return`<button class="mwp" data-mwp="${esc(p.id)}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}" aria-label="${esc(p.n)}">${s&&s.u>mwNow()?`<span class="mwsay">${esc(s.x)}</span>`:''}${mwSvg(p)}<small>${esc(p.n)}</small></button>`}).join('')}
-    ${W.people.length?'':`<p class="mwempty">${own?'Nobody lives here yet. Make your first little person! 👇':'Nobody lives here yet.'}</p>`}</div>`;
-  const list=W.people.map(p=>{const st=MWST[mwStage(p)];return`<button class="item" data-mwp="${esc(p.id)}">${mwSvg(p,34)}<span class="mid"><b>${esc(p.n)}</b><small>${st[1]} ${st[0]} · ${mwMood(p)>=60?'😊 happy':mwMood(p)>=30?'😐 okay':'😢 needs you'}</small>
+  const pos=id=>mwPos[id]||(mwPos[id]=[8+Math.random()*80,66+Math.random()*28]);
+  const scene=`<div class="mwscene${night?' night':''}${mwEdit?' edit':''}" id="mwscene" aria-label="${own?'Your':esc(first(MWV))+'’s'} world">${mwBg(night)}
+    ${W.items.map((x,i)=>mwItemHTML(x,i,own)).join('')}
+    ${W.people.map(p=>{const [x,y]=pos(p.id),s=mwSay[p.id];return`<button class="mwp" data-mwp="${esc(p.id)}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}" aria-label="${esc(p.n)}">${s&&s.u>mwNow()?`<span class="mwsay${x<24?' l':x>76?' r':''}">${esc(s.x)}</span>`:''}${mwSvg(p,Math.round(60*mwScale(y)))}${p.pet?`<span class="mwpet">${mwPetSvg(p.pet,Math.round(30*mwScale(y)))}</span>`:''}<small>${esc(p.n)}</small></button>`}).join('')}
+    ${W.people.length||mwEdit?'':`<p class="mwempty">${own?'Nobody lives here yet. Make your first little person! 👇':'Nobody lives here yet.'}</p>`}
+    ${mwEdit?'<p class="mwhint">Drag things to move them · tap one to sell it</p>':''}</div>`;
+  const list=W.people.map(p=>{const st=MWST[mwStage(p)];return`<button class="item" data-mwp="${esc(p.id)}">${mwSvg(p,34)}<span class="mid"><b>${esc(p.n)}${p.pet?` <small>& ${esc(p.pet.n)}</small>`:''}</b><small>${st[1]} ${st[0]} · ${mwMood(p)>=60?'😊 happy':mwMood(p)>=30?'😐 okay':'😢 needs you'}</small>
     <span class="mwbars">${mwBar(p.f,'#ffb38a')}${mwBar(p.u,'#8ccdf2')}${mwBar(p.s,'#d7c2ff')}</span></span><span class="end">${own?'➜':''}</span></button>`}).join('');
   return`<div class="wrap" id="world"><div class="top"><button class="pill" data-mwback>‹ Back</button><h1 style="font-size:clamp(28px,8vw,40px)">🌍 ${own?'My World':esc(first(MWV))+'’s World'}</h1></div>
   ${own?`<p class="sub">Make little people, look after them and watch them grow up! 🪙 <b>${Math.floor(W.coins)}</b> coins · 🏠 ${W.people.length}/${cap} homes used</p>`:`<p class="sub">You’re visiting. Say hi to everyone! 👋</p>`}
   ${scene}
-  ${own?`<div class="row" style="justify-content:center;margin-top:14px;gap:10px"><button class="btn" data-mwnew ${W.people.length>=Math.min(cap,12)?'disabled':''}>＋ New person</button><button class="btn alt" data-mwshop>🛍️ Shop</button></div>
-   ${W.people.length>=cap&&cap<12?'<p class="note center">Every home is full. Buy a house in the shop to make room for more people!</p>':''}`:''}
+  ${own?`<div class="row" style="justify-content:center;margin-top:14px;gap:8px;flex-wrap:wrap">${mwEdit?'<button class="btn" data-mwmove>✓ Done moving</button>':`<button class="btn" data-mwnew ${W.people.length>=Math.min(cap,12)?'disabled':''}>＋ New person</button><button class="btn alt" data-mwshop>🛍️ Shop</button><button class="btn alt" data-mwmove>✋ Move things</button>`}</div>
+   ${!mwEdit&&W.people.length>=cap&&cap<12?'<p class="note center">Every home is full. Buy a house in the shop to make room for more people!</p>':''}`:''}
   ${W.people.length?`<h2>${own?'Your people':'Who lives here'}</h2><p class="note" style="margin-top:0">🍎 food · ⚽ fun · 😴 sleep</p><div class="list">${list}</div>`:''}
-  ${own?'<p class="note">Tip: feed, play with and tuck in your people to earn coins. Happy people grow up: baby → kid → teen → grown-up. Get two of them to hang out and they become friends!</p>':''}</div>`}
+  ${own?'<p class="note">Tip: feed, play with and tuck in your people to earn coins. Happy people grow up: baby → kid → teen → grown-up. Get two of them to hang out and they become friends! Every person can have a pet too.</p>':''}</div>`}
 function mwPersonSheet(){const W=mwWorld(),own=!MWV,p=W.people.find(x=>x.id===mwSel);if(!p)return'<button class="x" data-close aria-label="Close">✕</button><p class="empty">They moved away.</p>';
   const st=mwStage(p),nx=MWST[st+1],prev=MWST[st][2],zz=p.zz>mwNow();
   const frs=Object.entries(p.fr).map(([id,v])=>[W.people.find(x=>x.id===id),v]).filter(([q])=>q).sort((a,b)=>b[1]-a[1]);
-  return`<button class="x" data-close aria-label="Close">✕</button><div class="center">${mwSvg(p,110)}<h2 style="margin:4px 0 0">${esc(p.n)}</h2><p class="sub" style="margin:0">${MWST[st][1]} ${MWST[st][0]}${nx?` · ${Math.floor(p.xp-prev)}/${nx[2]-prev} to ${nx[0].toLowerCase()}`:' · all grown up!'}</p>
+  return`<button class="x" data-close aria-label="Close">✕</button><div class="center"><div class="mwhero">${mwSvg(p,110)}${p.pet?mwPetSvg(p.pet,56):''}</div><h2 style="margin:4px 0 0">${esc(p.n)}</h2><p class="sub" style="margin:0">${MWST[st][1]} ${MWST[st][0]}${nx?` · ${Math.floor(p.xp-prev)}/${nx[2]-prev} to ${nx[0].toLowerCase()}`:' · all grown up!'}</p>
    ${nx?`<p style="margin:6px auto;max-width:260px">${mwBar((p.xp-prev)/(nx[2]-prev)*100,'#8fdca5')}</p>`:''}</div>
   <div class="mwneeds"><span>🍎 Food</span>${mwBar(p.f,'#ffb38a')}<span>⚽ Fun</span>${mwBar(p.u,'#8ccdf2')}<span>😴 Sleep</span>${mwBar(p.s,'#d7c2ff')}</div>
-  ${own?`<div class="mwacts">${Object.entries(MWNEED).map(([k,[, ,e]])=>`<button data-mwa="${k}" ${zz?'disabled':''}>${e} ${k==='feed'?'Feed':k==='play'?'Play':'Sleep'}</button>`).join('')}<button data-mwa="talk" ${zz?'disabled':''}>💬 Talk</button></div>
+  ${own?`<div class="mwacts">${Object.entries(MWNEED).map(([k,[, ,e]])=>`<button data-mwa="${k}" ${zz?'disabled':''}>${e} ${k==='feed'?'Feed':k==='play'?'Play':'Sleep'}</button>`).join('')}<button data-mwa="talk" ${zz?'disabled':''}>💬 Talk</button>
+    ${p.pet?`<button data-mwpat ${zz?'disabled':''} style="grid-column:1/-1">🐾 Pet ${esc(p.pet.n)} the ${MWPET[p.pet.k][0].toLowerCase()}</button>`:`<button data-mwadopt="${esc(p.id)}" style="grid-column:1/-1">🐾 Get ${esc(p.n)} a pet</button>`}</div>
    ${zz?`<p class="note center">Shh, ${esc(p.n)} is sleeping…</p>`:''}
-   ${W.people.length>1?`<h3>Hang out with…</h3><div class="pickg">${W.people.filter(q=>q.id!==p.id).map(q=>`<button data-mwh="${esc(q.id)}" ${zz||q.zz>mwNow()?'disabled':''}>${mwSvg(q,26)} ${esc(q.n)}</button>`).join('')}</div>`:''}`:''}
+   ${W.people.length>1?`<h3>Hang out with…</h3><div class="pickg">${W.people.filter(q=>q.id!==p.id).map(q=>`<button data-mwh="${esc(q.id)}" ${zz||q.zz>mwNow()?'disabled':''}>${mwSvg(q,26)} ${esc(q.n)}</button>`).join('')}</div>`:''}`:p.pet?`<p class="center">${esc(p.n)}’s pet: <b>${esc(p.pet.n)}</b> the ${MWPET[p.pet.k][0].toLowerCase()}</p>`:''}
   ${frs.length?`<h3>Friends</h3><div class="list">${frs.map(([q,v])=>`<div class="item">${mwSvg(q,26)}<span class="mid"><b>${esc(q.n)}</b><small>${v>=100?'💖 Best friends!':'❤️'.repeat(Math.max(1,Math.ceil(v/25)))}</small></span></div>`).join('')}</div>`:''}
-  ${own?`<div class="center" style="margin-top:16px"><button class="lite" data-mwbye>Say goodbye 👋</button></div>`:''}`}
+  ${own?`<div class="center" style="margin-top:16px">${p.pet?`<button class="lite" data-mwunpet>Find ${esc(p.pet.n)} a new home</button> `:''}<button class="lite" data-mwbye>Say goodbye 👋</button></div>`:''}`}
 function mwNewSheet(){const d=mwDraft;const opt=(k,list,lab)=>`<p style="margin:10px 0 4px">${lab}</p><div class="mwopts">${list.map((v,i)=>`<button type="button" data-mwo="${k}" data-v="${i}" aria-pressed="${d[k]===i}" ${k==='sk'||k==='hc'||k==='oc'?`style="--c:${v}" class="sw" aria-label="${lab} ${i+1}"`:''}>${k==='sk'||k==='hc'||k==='oc'?'':esc(v)}</button>`).join('')}</div>`;
   return`<button class="x" data-close aria-label="Close">✕</button><h2>New person</h2><div class="center" id="mwprev">${mwSvg({...d,xp:0,f:100,u:100,s:100,zz:0},110)}</div>
   <form id="mwf"><label class="f">Name<input type="text" name="n" maxlength="16" required autocomplete="off" value="${esc(d.n||'')}"></label>
   ${opt('sk',MWSK,'Skin')}${opt('hs',MWHS,'Hair')}${opt('hc',MWHC,'Hair colour')}${opt('oc',MWOC,'Clothes')}${opt('ac',MWAC,'Extra')}
   <button class="btn" style="width:100%;margin-top:14px">Welcome them to the world! 🌱</button></form>`}
-function mwShopSheet(){return`<button class="x" data-close aria-label="Close">✕</button><h2>🛍️ Shop</h2><p class="sub" style="margin:0">🪙 ${Math.floor(MW.coins)} coins. Houses make room for 3 more people.</p>
-  <div class="mwshop">${Object.entries(MWIT).map(([k,[e,n,c,h]])=>`<button data-mwbuy="${k}" ${MW.coins>=c?'':'disabled'}><span>${e}</span><b>${n}</b><small>🪙 ${c}${h?' · 🏠 +3':''}</small><small>${MW.items.filter(x=>x.k===k).length?'You have '+MW.items.filter(x=>x.k===k).length:''}</small></button>`).join('')}</div>`}
+function mwShopSheet(){const tabs=`<div class="mwcats">${MWGRP.map(([g,n])=>`<button data-mwcat="${g}" aria-pressed="${mwCat===g}">${n}</button>`).join('')}</div>`;
+  const body=mwCat==='pet'?`<div class="mwshop">${Object.entries(MWPET).map(([k,[n,c,col]])=>`<button data-mwadopt="" data-k="${k}" ${MW.coins>=c?'':'disabled'}>${mwPetSvg({k,c:col},64)}<b>${n}</b><small>🪙 ${c}</small></button>`).join('')}</div><p class="note">Every person can have one pet. Pets follow them around!</p>`
+    :`<div class="mwshop">${Object.entries(MWIT).filter(([k,it])=>it.g===mwCat&&k!=='tent').map(([k,it])=>{const n=MW.items.filter(x=>x.k===k).length;return`<button data-mwbuy="${k}" ${MW.coins>=it.c?'':'disabled'}>${mwArt(k,64)}<b>${it.n}</b><small>🪙 ${it.c}${it.h?' · 🏠 +3':''}</small>${n?`<small>You have ${n}</small>`:''}</button>`}).join('')}</div>`;
+  return`<button class="x" data-close aria-label="Close">✕</button><h2>🛍️ Shop</h2><p class="sub" style="margin:0">🪙 ${Math.floor(MW.coins)} coins. Houses make room for 3 more people.</p>${tabs}${body}`}
+function mwAdoptSheet(){const d=mwPd,W=MW,free=W.people.filter(p=>!p.pet),[n,c]=MWPET[d.k];
+  return`<button class="x" data-close aria-label="Close">✕</button><h2>🐾 Adopt a pet</h2><div class="center" id="mwpprev">${mwPetSvg(d,110)}</div>
+  <div class="mwopts" style="justify-content:center">${Object.entries(MWPET).map(([k,[nm]])=>`<button type="button" data-mwpk="${k}" aria-pressed="${d.k===k}">${nm}</button>`).join('')}</div>
+  <p style="margin:10px 0 4px">Colour</p><div class="mwopts">${MWPC.map((v,i)=>`<button type="button" class="sw" style="--c:${v}" data-mwpc="${i}" aria-pressed="${d.c===i}" aria-label="Colour ${i+1}"></button>`).join('')}</div>
+  <p style="margin:10px 0 4px">Who gets it?</p><div class="pickg">${free.map(p=>`<button type="button" data-mwpo="${esc(p.id)}" aria-pressed="${d.o===p.id}">${mwSvg(p,26)} ${esc(p.n)}</button>`).join('')}</div>
+  <form id="mwpf"><label class="f">Pet’s name<input type="text" name="n" maxlength="14" autocomplete="off" value="${esc(d.n||'')}" placeholder="${pickR(['Biscuit','Mochi','Pickle','Noodle','Sprinkles','Bean','Pebble','Waffles'])}"></label>
+  <button class="btn" style="width:100%;margin-top:12px" ${W.coins>=c?'':'disabled'}>Adopt the ${n.toLowerCase()} for 🪙 ${c}</button>${W.coins>=c?'':'<p class="note center">Not enough coins yet. Look after your people to earn more!</p>'}</form>`}
 function mwAct(k){const p=MW.people.find(x=>x.id===mwSel);if(!p)return;mwTick();if(p.zz>mwNow())return toast(`${p.n} is sleeping`);const before=mwStage(p);
   if(k==='talk'){const m=mwMood(p),line=p.f<30?'I’m hungry! 🍎':p.s<30?'I’m so sleepy…':p.u<30?'Play with me? ⚽':pickR(MWSAY[m>=60?0:m>=30?1:2]);mwSay[p.id]={x:line,u:mwNow()+4000};p.xp+=2;sfx('pop')}
   else{const [f,amt,e,word]=MWNEED[k];if(p[f]>=90){toast(`${p.n} isn’t ${word} right now`);return}p[f]=Math.min(100,p[f]+amt);p.xp+=6;MW.coins+=2;if(k==='sleep')p.zz=mwNow()+90e3;
     mwSay[p.id]={x:k==='feed'?'Yum! Thank you! 😋':k==='play'?'Wheee! That was fun!':'Goodnight… 💤',u:mwNow()+3500};sfx(k==='sleep'?'tick':'ok')}
   mwGrow(p,before);mwSave();renderSheet();draw()}
+function mwPat(){const p=MW.people.find(x=>x.id===mwSel);if(!p||!p.pet)return;mwTick();if(Date.now()-(mwPat.last[p.id]||0)<15000)return toast(`${p.pet.n} is happy already! 💕`);mwPat.last[p.id]=Date.now();
+  const before=mwStage(p);p.u=Math.min(100,p.u+20);p.xp+=4;MW.coins+=1;mwSay[p.id]={x:pickR([`I love you ${p.pet.n}! 💕`,`Good ${MWPET[p.pet.k][0].toLowerCase()}!`,'Aww, so soft!','Who’s a cutie? 🥰']),u:mwNow()+3500};sfx('pop');buzz(20);mwGrow(p,before);mwSave();renderSheet();draw()}
+mwPat.last={};
 function mwGrow(p,before){const st=mwStage(p);if(st>before){setTimeout(()=>{toast(`🎉 ${p.n} grew up into a ${MWST[st][0].toLowerCase()}!`);sfx('win');buzz([60,40,120]);confetti()},250)}}
 function mwHang(qid){const p=MW.people.find(x=>x.id===mwSel),q=MW.people.find(x=>x.id===qid);if(!p||!q)return;mwTick();const k=[p.id,q.id].sort().join('~');
   if(Date.now()-(mwHang.last[k]||0)<20000)return toast(`${p.n} and ${q.n} just hung out. Give them a minute!`);mwHang.last[k]=Date.now();
@@ -1405,24 +1516,42 @@ function mwHang(qid){const p=MW.people.find(x=>x.id===mwSel),q=MW.people.find(x=
   mwSay[p.id]={x:pickR(['Hi '+q.n+'! 👋','Let’s play tag!','You’re funny! 😂','Want to share my snack?']),u:mwNow()+3500};mwSay[q.id]={x:pickR(['Yay! 🥳','Hehe!','Best friends?','Let’s go!']),u:mwNow()+3500};
   if(!was&&p.fr[q.id]>=100){toast(`💖 ${p.n} and ${q.n} are best friends now!`);confetti()}else sfx('pop');mwGrow(p,b1);mwGrow(q,b2);mwSave();renderSheet();draw()}
 mwHang.last={};
-function openWorld(owner){MWV=owner&&owner!==uid?owner:null;if(view!=='world')history.pushState({gnWorld:1},'');view='world';if(!MWV)mwLoad();closeSheet();draw();scrollTo(0,0)}
-function leaveWorld(){MWV=null;view=lastTab||'play';app.dataset.k='';draw();scrollTo(0,0)}
-setInterval(()=>{if(view!=='world'||document.hidden)return;if(!MWV&&MW){mwTick();if(++mwT%10===0)mwSave()}
+function openWorld(owner){MWV=owner&&owner!==uid?owner:null;mwEdit=false;if(view!=='world')history.pushState({gnWorld:1},'');view='world';if(!MWV)mwLoad();closeSheet();draw();scrollTo(0,0)}
+function leaveWorld(){MWV=null;mwEdit=false;view=lastTab||'play';app.dataset.k='';draw();scrollTo(0,0)}
+setInterval(()=>{if(view!=='world'||document.hidden)return;if(!MWV&&MW){mwTick();if(++mwT%10===0)mwSave()}if(mwDrag)return;
   document.querySelectorAll('#world .mwp').forEach(el=>{const id=el.dataset.mwp,W=mwWorld(),p=W.people.find(x=>x.id===id);if(!p||p.zz>mwNow()||Math.random()<.35)return;
-    const [ox]=mwPos[id]||[50],nx=Math.max(4,Math.min(86,ox+(Math.random()*36-18))),ny=58+Math.random()*24;mwPos[id]=[nx,ny];el.style.left=nx+'%';el.style.top=ny+'%';el.style.zIndex=Math.round(ny);el.classList.toggle('flip',nx<ox)})},2600);
+    const [ox]=mwPos[id]||[50],nx=Math.max(5,Math.min(92,ox+(Math.random()*36-18))),ny=66+Math.random()*28;mwPos[id]=[nx,ny];el.style.left=nx+'%';el.style.top=ny+'%';el.style.zIndex=Math.round(ny);el.classList.toggle('flip',nx<ox)})},2600);
+// moving things: drag an item around the scene while "Move things" is on
+document.addEventListener('pointerdown',e=>{if(view!=='world'||!mwEdit||MWV)return;const el=e.target.closest('#mwscene .mwit');if(!el||e.target.closest('.mwx'))return;
+  const sc=$('#mwscene').getBoundingClientRect(),i=+el.dataset.mwi,x=MW.items[i];if(!x)return;e.preventDefault();
+  mwDrag={el,i,sc,dx:e.clientX-(sc.left+x.x/100*sc.width),dy:e.clientY-(sc.top+mwTop(x.y)/100*sc.height)};document.querySelectorAll('#mwscene .mwit.sel').forEach(o=>o!==el&&o.classList.remove('sel'));el.classList.add('drag','sel');try{el.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{const g=mwDrag;if(!g)return;e.preventDefault();const x=MW.items[g.i],sc=g.sc;
+  x.x=Math.round(Math.max(3,Math.min(97,(e.clientX-g.dx-sc.left)/sc.width*100))*10)/10;const top=Math.max(38,Math.min(96,(e.clientY-g.dy-sc.top)/sc.height*100));x.y=Math.round((top-38)/.58*10)/10;
+  const t=mwTop(x.y),w=Math.round(MWIT[x.k].w*mwScale(t));Object.assign(g.el.style,{left:x.x+'%',top:t+'%',width:w+'px',zIndex:Math.round(t)});const s=g.el.querySelector('svg');s.setAttribute('width',w);s.setAttribute('height',w)},{passive:false});
+const mwDrop=()=>{if(!mwDrag)return;mwDrag.el.classList.remove('drag');mwDrag=null;mwSave()};
+document.addEventListener('pointerup',mwDrop);document.addEventListener('pointercancel',mwDrop);
 function mwClick(t,d){
   if('mwback' in d){history.state&&history.state.gnWorld?history.back():leaveWorld();return true}
   if('mwworld' in d){openWorld(d.mwworld||null);return true}
-  if(d.mwp){mwSel=d.mwp;openSheet({k:'mwp'});return true}
+  if(d.mwp){if(mwEdit)return true;mwSel=d.mwp;openSheet({k:'mwp'});return true}
+  if('mwmove' in d){mwEdit=!mwEdit;if(!mwEdit)mwSave();sfx('tick');draw();return true}
   if('mwnew' in d){if(MW.people.length>=Math.min(mwCap(MW),12))return toast('Every home is full. Buy a house first! 🏡'),true;mwDraft={n:'',sk:Math.floor(Math.random()*MWSK.length),hs:Math.floor(Math.random()*MWHS.length),hc:Math.floor(Math.random()*MWHC.length),oc:Math.floor(Math.random()*MWOC.length),ac:0};openSheet({k:'mwnew'});return true}
   if(d.mwo){const f=$('#mwf');if(f)mwDraft.n=f.n.value;mwDraft[d.mwo]=+d.v;document.querySelectorAll(`[data-mwo="${d.mwo}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v));$('#mwprev').innerHTML=mwSvg({...mwDraft,xp:0,f:100,u:100,s:100,zz:0},110);sfx('tick');return true}
   if('mwshop' in d){openSheet({k:'mwshop'});return true}
-  if(d.mwbuy){const it=MWIT[d.mwbuy];if(!it||MW.coins<it[2])return true;MW.coins-=it[2];MW.items.push({k:d.mwbuy,x:Math.round(6+Math.random()*84),y:Math.round(Math.random()*40)});mwSave();sfx('ok');toast(`${it[0]} ${it[1]} added to your world!`);renderSheet();draw();return true}
+  if(d.mwcat){mwCat=d.mwcat;sfx('tick');renderSheet();return true}
+  if(d.mwbuy){const it=MWIT[d.mwbuy];if(!it||MW.coins<it.c)return true;if(MW.items.length>=60)return toast('Your world is full of things!'),true;MW.coins-=it.c;MW.items.push({k:d.mwbuy,x:Math.round(10+Math.random()*80),y:Math.round(10+Math.random()*60)});mwSave();sfx('ok');toast(`${it.n} added! Tap ✋ Move things to put it where you like.`);renderSheet();draw();return true}
+  if('mwsell' in d){const i=+d.mwsell,x=MW.items[i];if(!x||x.k==='tent')return true;const it=MWIT[x.k],back=Math.floor(it.c/2);
+    if(it.h&&MW.people.length>mwCap(MW)-3)return toast('Someone lives there! Say goodbye to someone first.'),true;
+    if(!confirm2(t,back?'Sell? 🪙'+back:'Remove?','mwsell:'+i))return true;MW.items.splice(i,1);MW.coins+=back;mwSave();sfx('tick');draw();return true}
+  if('mwadopt' in d){if(!MW.people.length)return toast('Make a little person first!'),true;const free=MW.people.filter(p=>!p.pet);if(!free.length)return toast('Everyone has a pet already! 🐾'),true;
+    const k=d.k||'cat',o=d.mwadopt&&free.some(p=>p.id===d.mwadopt)?d.mwadopt:free[0].id;mwPd={k,c:MWPET[k][2],n:'',o};openSheet({k:'mwadopt'});return true}
+  if(d.mwpk||d.mwpc!==undefined||d.mwpo){const f=$('#mwpf');if(f)mwPd.n=f.n.value;if(d.mwpk){mwPd.k=d.mwpk;mwPd.c=MWPET[d.mwpk][2]}else if(d.mwpc!==undefined)mwPd.c=+d.mwpc;else mwPd.o=d.mwpo;sfx('tick');renderSheet();return true}
+  if('mwpat' in d){mwPat();return true}
+  if('mwunpet' in d){const p=MW.people.find(x=>x.id===mwSel);if(!p||!p.pet)return true;if(!confirm2(t,'Tap again to say bye to '+p.pet.n,'mwunpet:'+p.id))return true;toast(`${p.pet.n} went to live on a lovely farm 🌾`);p.pet=null;mwSave();renderSheet();draw();return true}
   if(d.mwa){mwAct(d.mwa);return true}
   if(d.mwh){mwHang(d.mwh);return true}
   if('mwbye' in d){const p=MW.people.find(x=>x.id===mwSel);if(!p)return true;if(!confirm2(t,'Tap again to say goodbye','mwbye:'+p.id))return true;MW.people=MW.people.filter(x=>x.id!==p.id);for(const q of MW.people)delete q.fr[p.id];mwSave();closeSheet();toast(`Bye ${p.n}! 👋`);draw();return true}
   return false}
-
 /* ---------- actions ---------- */
 function openChat(kind,id,push=true){if(!id)return;if(view!=='chat'&&push)history.pushState({gnChat:1},'');view='chat';chatKind=kind;chatId=id;stkOpen=false;closeSheet();draw()}
 function leaveChat(){view=chatKind==='group'||!lastTab?'chats':lastTab;chatKind=chatId=null;app.dataset.k='';draw();scrollTo(0,0)}
@@ -1531,6 +1660,8 @@ document.addEventListener('input',e=>{if(e.target.id==='hue'){applyTheme({...get
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='lf'){const n=[...f.querySelectorAll('[name=pn]')].map((x,i)=>x.value.trim().slice(0,24)||'Player '+(i+1));const seen={};
     beginLocal(n.map(x=>{seen[x]=(seen[x]||0)+1;return seen[x]>1?x+' '+seen[x]:x}));return}
+  if(f.id==='mwpf'){const n=f.n.value.trim().slice(0,14)||f.n.placeholder,d=mwPd,o=MW.people.find(p=>p.id===d.o&&!p.pet),c=MWPET[d.k][1];if(!o)return toast('Pick who gets the pet');if(MW.coins<c)return;
+    MW.coins-=c;o.pet={k:d.k,n,c:d.c};mwSay[o.id]={x:`Yay! I love you ${n}! 💕`,u:mwNow()+4500};mwSave();closeSheet();sfx('win');confetti();toast(`🐾 ${o.n} adopted ${n}!`);draw();return}
   if(f.id==='mwf'){const n=f.n.value.trim().slice(0,16);if(!n)return;if(!MW)mwLoad();if(MW.people.length>=Math.min(mwCap(MW),12))return toast('Every home is full!');
     const p={id:rid(8),...mwDraft,n,xp:0,f:80,u:80,s:80,t:mwNow(),b:mwNow(),zz:0,fr:{}};MW.people.push(p);mwSay[p.id]={x:'Hi! I’m '+n+'! 👋',u:mwNow()+4500};mwSave();closeSheet();sfx('win');toast(`🌱 Welcome to the world, ${n}!`);draw();return}
   if(f.id==='ttf'){const S=gById(sheet&&sheet.gid);if(!S)return;const st=[0,1,2].map(i=>f['s'+i].value.trim().slice(0,90));if(st.some(x=>!x))return;closeSheet();doMove(S,{s:st,l:+(f.querySelector('[name=l]:checked')||{value:2}).value});toast('Sent! Let them guess 🤥');return}

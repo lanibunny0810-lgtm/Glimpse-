@@ -272,7 +272,14 @@ const mw1=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));o
 await A.p.evaluate(()=>{const w=JSON.parse(localStorage.getItem('gn-world'));w.coins=500;w.t=Date.now()+1000;localStorage.setItem('gn-world',JSON.stringify(w))});
 await A.p.keyboard.press('Escape');await A.p.click('[data-mwback]');await A.p.click('[data-mwworld=""]');await A.p.waitForSelector('#world');
 await A.p.click('[data-mwshop]');await A.p.waitForSelector('[data-mwbuy]');await A.p.click('[data-mwbuy]');await A.p.waitForTimeout(300);
-const mw2=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(mw2.items.length===1&&mw2.coins<500,'bought something from the shop');
+const mw2=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(mw2.items.length===2&&mw2.items[0].k==='tent'&&mw2.coins<500,'bought something from the shop');
+await A.p.click('[data-mwcat=pet]');await A.p.click('[data-mwadopt][data-k=dog]');await A.p.waitForSelector('#mwpf');await A.p.click('[data-mwpc="2"]');await A.p.fill('#mwpf [name=n]','Rex');await A.p.click('#mwpf > button.btn');await A.p.waitForTimeout(300);
+const mwP=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(mwP.people[0].pet&&mwP.people[0].pet.k==='dog'&&mwP.people[0].pet.n==='Rex'&&mwP.people[0].pet.c===2,'adopted a pet');
+await A.p.waitForSelector('#world .mwpet');ok(true,'the pet follows them around');
+await A.p.click('[data-mwmove]');await A.p.waitForSelector('.mwscene.edit');{const el=await A.p.$('.mwit[data-mwi="1"]'),bx=await el.boundingBox();await A.p.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await A.p.mouse.down();await A.p.mouse.move(bx.x+bx.width/2-80,bx.y+bx.height/2+40,{steps:6});await A.p.mouse.up();}
+const mwM=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(mwM.items[1].x!==mw2.items[1].x,'moved a thing by dragging it');
+await A.p.click('.mwit[data-mwi="1"] [data-mwsell]');await A.p.click('.mwit[data-mwi="1"] [data-mwsell]');await A.p.waitForTimeout(300);
+ok((await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')))).items.length===1,'sold it back');await A.p.click('[data-mwmove]');
 await A.p.keyboard.press('Escape');await A.p.waitForTimeout(500);await A.p.screenshot({path:SP+'gn-world.png'});
 await A.p.evaluate(()=>{const w=JSON.parse(localStorage.getItem('gn-world'));w.people[0].xp=230;w.t=Date.now()+2000;localStorage.setItem('gn-world',JSON.stringify(w))});
 await A.p.click('[data-mwback]');await A.p.click('[data-mwworld=""]');await A.p.waitForSelector('#world');await A.p.click('[data-mwnew]');await A.p.fill('#mwf [name=n]','Bo');await A.p.click('#mwf > button.btn');
@@ -285,7 +292,7 @@ ok(saved&&saved.people.length===2,'world saved to your account');
 await A.p.click('[data-mwback]');
 await go(B,'friends');await B.p.waitForTimeout(800);await B.p.click(`[data-friend="${A.uid}"]`).catch(async()=>{await B.p.click('.list .item >> nth=0')});
 await B.p.waitForSelector('[data-mwworld]',{timeout:10000}).then(()=>ok(true,'friend sees Visit their world'),()=>ok(false,'friend sees Visit their world'));
-await B.p.click('#sh [data-mwworld]');await B.p.waitForSelector('#world');ok(/Pip/.test(await B.p.textContent('#world'))&&!(await B.p.$('#world [data-mwnew]')),'visiting a friend\'s world (look only)');
+await B.p.click('#sh [data-mwworld]');await B.p.waitForSelector('#world');ok(/Pip/.test(await B.p.textContent('#world'))&&!(await B.p.$('#world [data-mwnew]'))&&!!(await B.p.$('#world .mwpet')),'visiting a friend\'s world (look only)');
 await B.p.screenshot({path:SP+'gn-world-visit.png'});await B.p.click('[data-mwback]');
 // ---- profile picture
 await go(A,'me');await A.p.waitForSelector('[data-pickpic]');

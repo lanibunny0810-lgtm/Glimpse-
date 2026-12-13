@@ -1,6 +1,6 @@
 // Glimpse service worker: offline app shell + serving /_blob/<id> media (photos, videos, voice notes).
 // Bump VERSION every time you upload a new Glimpse: that's how phones notice the update.
-const VERSION = '46';
+const VERSION = '47';
 const SHELL='glimpse-shell-v'+VERSION,BLOBS='glimpse-blobs';
 const FILES=['./','./index.html','./fb.js','./config.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./games/','./games/index.html',
   // Game Night works offline (games on one phone, party games, daily word)
