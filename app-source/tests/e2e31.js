@@ -187,6 +187,9 @@ ok(cq&&cq.wy[0].a==='eat only cake','your own questions are saved');
 ok(!!(await A.p.$('[data-vib="off"]')),'vibration setting');
 await go(B,'friends');await B.p.waitForSelector(`.avf.fr-hearts`,{timeout:15000});ok(true,'friends see your frame');
 await A.p.screenshot({path:SP+'gn-me2.png',fullPage:true});
+await go(A,'two');await A.p.waitForSelector('.gcard[data-pick=yz]');await A.p.screenshot({path:SP+'gn-tab-two.png'});
+await go(A,'party');await A.p.waitForSelector('.gcard[data-pick=dr]');await A.p.screenshot({path:SP+'gn-tab-party.png'});
+await go(A,'play');await A.p.waitForSelector('.item.kind');ok(!(await A.p.$('.gcard[data-pick]')),'home tab is not crowded: games moved to their own tabs');await A.p.screenshot({path:SP+'gn-tab-home.png',fullPage:true});
 // ---- me
 await go(C,'me');await C.p.click('[data-av="🦄"]');
 await A.p.waitForFunction(c=>/🦄/.test(document.body.innerHTML),C.uid,{timeout:15000}).catch(()=>{});
@@ -197,7 +200,7 @@ await A.p.screenshot({path:SP+'gn-me.png',fullPage:true});
 // ---- on one phone
 const lcard=()=>A.p.evaluate(()=>(document.querySelector('#local .gc')||{}).textContent||'');
 const waitL=re=>A.p.waitForFunction(re=>new RegExp(re).test((document.querySelector('#local .gc')||{}).textContent||''),re,{timeout:10000});
-const local=async(y,names)=>{if(await A.p.$('#local [data-lback]')){await A.p.click('#local [data-lback]');await A.p.waitForSelector('.tabs')}await go(A,'play');await A.p.click(`.gcard[data-pick=${y}]`);await A.p.click('#sh [data-local]');await A.p.waitForSelector('#lf');
+const local=async(y,names)=>{if(await A.p.$('#local [data-lback]')){await A.p.click('#local [data-lback]');await A.p.waitForSelector('.tabs')}await go(A,['xo','c4','db','mm','sb','rv','wd','pig','yz','fk','rps'].includes(y)?'two':'party');await A.p.click(`.gcard[data-pick=${y}]`);await A.p.click('#sh [data-local]');await A.p.waitForSelector('#lf');
   if(names){while((await A.p.$$('#lf [name=pn]')).length<names.length)await A.p.click('#lf [data-ladd]');const ins=await A.p.$$('#lf [name=pn]');for(let i=0;i<names.length;i++)await ins[i].fill(names[i])}
   await A.p.click('#lf .btn')};
 await local('xo',['Maya','Sam']);await waitL('Maya’s turn');ok(true,'one phone: tic-tac-toe starts with the first player');
@@ -249,10 +252,10 @@ await A.p.click('[data-nopic]');await A.p.waitForTimeout(800);ok(!(await A.p.$('
 {const ctx=await b.newContext({viewport:{width:420,height:860}}),p=await ctx.newPage();p.on('pageerror',e=>errs.push('offline: '+e.message));
   await p.goto(U);await p.waitForSelector('#af',{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker&&navigator.serviceWorker.controller,null,{timeout:20000});
   await p.waitForTimeout(1500);await ctx.setOffline(true);await p.reload();await p.waitForSelector('[data-guest]',{timeout:20000});ok(true,'offline: the app still opens');
-  await p.click('[data-guest]');await p.waitForFunction(()=>/Offline mode/.test(document.body.textContent),null,{timeout:10000});ok(!(await p.$('.tabs')),'offline mode: games only');
-  await p.click('.gcard[data-pick=xo]');await p.click('#sh [data-local]');await p.waitForSelector('#lf');await p.click('#lf .btn');
+  await p.click('[data-guest]');await p.waitForFunction(()=>/Offline mode/.test(document.body.textContent),null,{timeout:10000});ok(!(await p.$('.tabs [data-tab=chats]')),'offline mode: games only');
+  await p.click('.tabs [data-tab=two]');await p.click('.gcard[data-pick=xo]');await p.click('#sh [data-local]');await p.waitForSelector('#lf');await p.click('#lf .btn');
   for(const i of [0,4,1,8,2])await p.click(`#local .gc button[data-v="${i}"]`);await p.waitForFunction(()=>/wins/.test(document.querySelector('#local .gc').textContent),null,{timeout:10000});ok(true,'offline: tic-tac-toe on one phone');
-  await p.click('#local [data-lback]');await p.waitForSelector('[data-daily]');await p.click('[data-daily]');await p.waitForSelector('#daily');await p.keyboard.type('apple');await p.keyboard.press('Enter');
+  await p.click('#local [data-lback]');await p.click('.tabs [data-tab=play]');await p.waitForSelector('[data-daily]');await p.click('[data-daily]');await p.waitForSelector('#daily');await p.keyboard.type('apple');await p.keyboard.press('Enter');
   await p.waitForFunction(()=>/5 tries left|You got it/.test(document.body.textContent)||document.querySelectorAll('#daily .wrow span.g,#daily .wrow span.y,#daily .wrow span.n').length>=5,null,{timeout:10000});ok(true,'offline: daily word');
   await p.screenshot({path:SP+'gn-offline.png'});
   await p.goto(U+'party.html');await p.waitForSelector('.gcard',{timeout:15000});ok(true,'offline: party games open');

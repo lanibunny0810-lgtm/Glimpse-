@@ -122,6 +122,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - Badges (`TROPHIES`) and the friends leaderboard are worked out on the phone from friends' `gnp` docs (`statsOf()`).
 - Reactions: `rx:{messageOrGameId: emoji}` on your own side of the chat (`gnc/{me}/to/{them}`, `gngm/{key}/from/{me}`), '' = removed.
 - Nudge: a "👋 Nudge!" text message (so it notifies), allowed 10 min after their last move, once per 30 min per game.
+- Tabs: Home (daily word, your turn, waiting on friends), 2 Player (`TWO` + party.html two-player games), Group (`GRP` + party games), Chats, Friends, Me; guest mode shows the first three.
 - Offline: sw.js precaches the games pages and fonts. Signed in and offline, the app opens from Firestore's cache with a
   "You're offline" note. With no account (or stuck loading offline) "📴 Play offline" starts guest mode (`GUEST`, uid 'guest'):
   one-phone games, party games and the daily word only, saved in localStorage `gn-guest`, no tabs.
