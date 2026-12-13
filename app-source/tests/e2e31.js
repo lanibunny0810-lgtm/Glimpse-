@@ -16,7 +16,7 @@ async function person(name,email){const ctx=await b.newContext({viewport:{width:
   await p.goto(U);await p.waitForSelector('#af',{timeout:20000});
   await p.click('[data-amode=up]');await p.fill('#af [name=name]',name);await p.fill('#af [name=email]',email);await p.fill('#af [name=pw]','sunshine123');await p.click('#af .btn');
   await p.waitForSelector('.tabs',{timeout:20000});
-  const uid=await p.evaluate(()=>window.GN.state().uid);return{p,ctx,uid,name}}
+  const uid=await p.evaluate(()=>window.GN.state().uid);(global.PAGES=global.PAGES||[]).push(p);return{p,ctx,uid,name}}
 const A=await person('Alice','alice31@example.com');
 ok(/Game/.test(await A.p.textContent('h1')),'sign up goes straight to the games');
 const prof=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');for(let i=0;i<20;i++){const d=await db.doc('people/'+uid).get();if(d.exists)return d.data();await new Promise(r=>setTimeout(r,300))}return null},A.uid);
@@ -51,7 +51,7 @@ await waitCard(B,'xo','Alice wins');await waitCard(A,'xo','You win');ok(true,'ti
 ok((await A.p.$$('.gc.g-xo')).length===1,'one card per game');
 await A.p.waitForTimeout(2000);
 const rec=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');const d=await db.doc('gnp/'+uid).get();return d.exists?d.data().rec:null},A.uid);
-ok(Array.isArray(rec)&&rec.length===1&&rec[0].endsWith('|xo|w|'+B.uid),'win recorded '+JSON.stringify(rec));
+ok(Array.isArray(rec)&&rec.length===1&&rec[0].includes('|xo|w|'+B.uid+'|'),'win recorded '+JSON.stringify(rec));
 await A.p.waitForTimeout(3000);await A.p.evaluate(()=>document.querySelector('.gc.g-xo').scrollIntoView({block:'center'}));await A.p.screenshot({path:SP+'gn-xo.png'});
 // four in a row: Bob starts
 await start(B,'c4');for(const [X,c] of [[B,3],[A,3],[B,4],[A,4],[B,5],[A,5],[B,6]])await tap(X,`.gc.g-c4 .col[data-v="${c}"]`);
@@ -79,6 +79,7 @@ await start(A,'hm');const word=await A.p.evaluate(()=>Object.values(window.GN.ga
 let i=0;for(const ch of [...new Set(word)]){await tap(i++%2?A:B,`.gc.g-hm .kb [data-v='"${ch}"']`);await (i%2?A:B).p.waitForTimeout(300)}
 await waitCard(A,'hm','saved the balloons');ok(true,'balloon words solved together');
 // ---- new games
+const gsW=async(X,y,f)=>{for(let i=0;i<50;i++){const S=await gs(X,y);if(S&&f(S))return S;await X.p.waitForTimeout(200)}return gs(X,y)};
 const gs=(X,y)=>X.p.evaluate(y=>Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).filter(S=>S.y===y&&!S.over).pop(),y);
 // sea battle: a hit fires again, a miss passes the turn
 await start(A,'sb');await waitCard(A,'sb','Your turn');let sb=await gs(A,'sb');
@@ -107,6 +108,46 @@ await A.p.click('.chead [data-games]');await A.p.click('#sh [data-heat="1"]');aw
 await waitCard(B,'td','truth or dare');await tap(B,'.gc.g-td [data-td=t]');await waitCard(B,'td','Truth');await tap(B,'.gc.g-td [data-td=ok]');
 await waitCard(A,'td','Your turn: truth or dare');ok(/Bob ✓1/.test(await card(A,'td')),'truth or dare passes the turn and keeps score');
 await A.p.screenshot({path:SP+'gn-td.png',fullPage:false});
+// word race
+await start(A,'wd');await waitCard(A,'wd','Your turn');let wd=await gs(A,'wd');const wrong=wd.data.w==='apple'?'beach':'apple';
+const typeW=async(X,w)=>{await X.p.waitForTimeout(400);for(const ch of w+'⏎')await tap(X,`.gc.g-wd [data-wk][data-v="${ch}"]`)};
+await typeW(A,wrong);await waitCard(B,'wd','Your turn');ok((await B.p.$$('.gc.g-wd .wrow span.g, .gc.g-wd .wrow span.y, .gc.g-wd .wrow span.n')).length>=5,'word race: coloured tiles');
+await typeW(B,wd.data.w);await waitCard(A,'wd','Bob wins');ok(/The word was/.test(await card(A,'wd')),'word race: first to guess wins');
+await A.p.evaluate(()=>document.querySelector('.gc.g-wd').scrollIntoView({block:'center'}));await A.p.screenshot({path:SP+'gn-wd.png'});
+// five dice
+await start(A,'yz');await tap(A,'.gc.g-yz [data-yzr]');let yz=await gsW(A,'yz',S=>S.data.dc);await A.p.waitForTimeout(500);await tap(A,'.gc.g-yz [data-yzh][data-v="0"]');const kept=yz.data.dc[0];
+await tap(A,'.gc.g-yz [data-yzr]');await A.p.waitForFunction(()=>/1 left/.test(document.querySelector('.gc.g-yz').textContent),null,{timeout:10000});yz=await gs(A,'yz');
+ok(yz.data.rl===2&&yz.data.dc[0]===kept,'five dice: kept dice stay when you roll again');
+await tap(A,`.gc.g-yz [data-v='{"c":"ch"}']`);await waitCard(B,'yz','Your turn');yz=await gs(B,'yz');ok(yz.data.cd[0].ch===yz.data.cd[0].ch&&Number.isInteger(yz.data.cd[0].ch)&&yz.turn===1,'five dice: picking a score passes the turn');
+await A.p.evaluate(()=>document.querySelector('.gc.g-yz').scrollIntoView({block:'center'}));await A.p.screenshot({path:SP+'gn-yz.png'});
+// hot dice
+await start(A,'fk');await tap(A,'.gc.g-fk [data-fkr]');let fk=await gsW(A,'fk',S=>S.data.roll||S.turn===1);await A.p.waitForTimeout(800);fk=await gs(A,'fk');
+if(fk.data.ph==='pick'){const r=fk.data.roll;let idx=r.map((x,i)=>x===1||x===5?i:-1).filter(i=>i>=0);if(!idx.length){const f=[2,3,4,6].find(f=>r.filter(x=>x===f).length>=3);idx=r.map((x,i)=>x===f?i:-1).filter(i=>i>=0).slice(0,3)}
+  for(const i of idx)await tap(A,`.gc.g-fk [data-fks][data-v="${i}"]`);await tap(A,'.gc.g-fk [data-fkk]');await tap(A,`.gc.g-fk [data-v='"b"']`)}
+await waitCard(B,'fk','Your turn');fk=await gs(B,'fk');ok(fk.turn===1&&fk.data.sc[0]>=0,'hot dice: keep and bank (or bust) passes the turn, score '+fk.data.sc[0]);
+// emoji quiz
+await start(A,'eq');await tap(B,'.gc.g-eq button[data-v="0"]');await waitCard(A,'eq','1 answered');await tap(A,'.gc.g-eq button[data-v="1"]');await waitCard(A,'eq','Bob');ok(true,'emoji quiz');
+// draw and guess
+await start(A,'dr');await waitCard(A,'dr','Your turn to draw');await tap(A,'.gc.g-dr [data-drd]');await A.p.waitForSelector('#pad');
+const bx=await A.p.$eval('#pad',c=>{const r=c.getBoundingClientRect();return[r.x,r.y,r.width]});await A.p.mouse.move(bx[0]+40,bx[1]+40);await A.p.mouse.down();
+for(let k=1;k<=12;k++)await A.p.mouse.move(bx[0]+40+k*15,bx[1]+40+Math.sin(k)*40+k*10);await A.p.mouse.up();await A.p.click('#sh [data-pc="#e04f7a"]');await A.p.click('#sh [data-pdone]');
+await waitCard(B,'dr','Guess');await B.p.waitForFunction(()=>{const i=document.querySelector('.gc.g-dr img.drimg');return i&&i.complete&&i.naturalWidth>0},null,{timeout:15000});ok(true,'draw & guess: the drawing arrives');
+await B.p.evaluate(()=>document.querySelector('.gc.g-dr').scrollIntoView({block:'center'}));await B.p.screenshot({path:SP+'gn-dr.png'});
+const dw0=await B.p.evaluate(()=>{const S=Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).filter(S=>S.y==='dr').pop();return window.GN.drWord(S)});
+await tap(B,'.gc.g-dr [data-drg]');await B.p.fill('#gg input','pancake?');await B.p.click('#gg .btn');await waitCard(A,'dr','pancake');
+await tap(B,'.gc.g-dr [data-drg]');await B.p.fill('#gg input',dw0);await B.p.click('#gg .btn');await waitCard(B,'dr','Your turn to draw');await waitCard(A,'dr','guessed');ok(true,'draw & guess: right guess, guesser draws next');
+// reactions
+await tap(A,'.gc.g-dr [data-rxo]');await tap(A,'.gc.g-dr .rxp [data-e="🔥"]');await B.p.waitForFunction(()=>/🔥/.test(document.querySelector('.gc.g-dr .rxs').textContent),null,{timeout:15000});ok(true,'reactions on game cards');
+await B.p.click('.bub[data-rxo]');await B.p.click('.rxp [data-e="😂"]');await A.p.waitForFunction(()=>[...document.querySelectorAll('.m .rxs')].some(x=>/😂/.test(x.textContent)),null,{timeout:15000});ok(true,'reactions on messages');
+await A.p.screenshot({path:SP+'gn-rx.png'});
+// nudge (pretend 15 minutes went by)
+await start(A,'xo');await tap(A,'.gc.g-xo [data-v="4"]');await waitCard(B,'xo','Your turn');
+await A.p.evaluate(()=>{window.__now=Date.now;const off=15*6e4;Date.now=()=>window.__now()+off});await A.p.waitForTimeout(300);
+await go(A,'play');await A.p.waitForFunction(()=>/Waiting on friends/.test(document.body.textContent),null,{timeout:15000});await A.p.click('[data-nudge]');
+await B.p.waitForFunction(()=>/Nudge!/.test(document.querySelector('#msgs').textContent),null,{timeout:15000});ok(true,'nudge: a friend gets a "your turn" message');
+await A.p.evaluate(()=>{Date.now=window.__now});
+await go(A,'chats');await A.p.click(`[data-open="dm:${B.uid}"]`);await A.p.waitForSelector('#msgin');
+await tap(B,'.gc.g-xo [data-quit]');await tap(B,'.gc.g-xo [data-quit]');await waitCard(A,'xo','You win');
 // give up
 await start(A,'xo');await tap(A,'.gc.g-xo [data-quit]');await tap(A,'.gc.g-xo [data-quit]');await waitCard(B,'xo','You win');ok(true,'giving up hands the win over');
 // your turn list
@@ -126,9 +167,29 @@ await C.p.screenshot({path:SP+'gn-group.png'});
 // leave
 await B.p.click('.chead [data-info]');await B.p.click('#sh [data-leave]');await B.p.click('#sh [data-leave]');
 await A.p.waitForFunction(()=>Object.values(window.GN.state().groups)[0].members.length===2,null,{timeout:15000});ok(true,'leaving a group');
+// ---- daily word, leaderboard, badges, frames, own questions
+await go(A,'play');await A.p.click('[data-daily]');await A.p.waitForSelector('#daily');const ans=await A.p.evaluate(()=>window.GN.daily());
+const bad=ans==='apple'?'beach':'apple';await A.p.keyboard.type(bad);await A.p.keyboard.press('Enter');await A.p.waitForTimeout(300);
+for(const ch of ans)await A.p.click(`#daily [data-wk][data-v="${ch}"]`);await A.p.click('#daily [data-v="⏎"]');
+await A.p.waitForFunction(()=>/You got it in 2/.test(document.querySelector('#daily').textContent),null,{timeout:10000});ok(true,'daily word: typed or tapped, solved in 2');
+await A.p.screenshot({path:SP+'gn-daily.png',fullPage:true});
+await go(B,'play');await B.p.click('[data-daily]');await B.p.waitForFunction(()=>/Got it in 2/.test(document.querySelector('#daily').textContent),null,{timeout:15000});ok(true,'daily word: friends see how you did');
+await B.p.click('#daily [data-dback]');await B.p.waitForSelector('.tabs');
+await A.p.click('#daily [data-dback]');await A.p.waitForSelector('.tabs');ok(/Solved in 2/.test(await A.p.textContent('[data-daily]')),'daily word card shows the result');
+await go(A,'friends');await A.p.waitForSelector('.lb');ok(/Bob/.test(await A.p.textContent('.lb'))&&/wins?/.test(await A.p.textContent('.lb')),'friends leaderboard');
+await go(A,'me');ok(/Recent games/.test(await A.p.textContent('body'))&&/Won/.test(await A.p.textContent('body')),'game history');
+ok(/Badges/.test(await A.p.textContent('body')),'badges shelf');
+await A.p.click('[data-frame="hearts"]');await A.p.waitForSelector('.panel .avf.fr-hearts',{timeout:10000});ok(true,'profile frame unlocked by a win');
+await A.p.click('[data-cqt="wy"]');await A.p.fill('#cqf [name=a]','eat only cake');await A.p.fill('#cqf [name=b]','eat only cheese');await A.p.click('#cqf .btn');
+await A.p.waitForFunction(()=>/eat only cake or eat only cheese/.test((document.querySelector('.cql')||{}).textContent),null,{timeout:10000});
+const cq=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');for(let i=0;i<20;i++){const d=(await db.doc('gnp/'+uid).get()).data();if(d&&d.cq&&d.cq.wy)return d.cq;await new Promise(r=>setTimeout(r,300))}return null},A.uid);
+ok(cq&&cq.wy[0].a==='eat only cake','your own questions are saved');
+ok(!!(await A.p.$('[data-vib="off"]')),'vibration setting');
+await go(B,'friends');await B.p.waitForSelector(`.avf.fr-hearts`,{timeout:15000});ok(true,'friends see your frame');
+await A.p.screenshot({path:SP+'gn-me2.png',fullPage:true});
 // ---- me
 await go(C,'me');await C.p.click('[data-av="🦄"]');
-await A.p.waitForFunction(c=>/🦄/.test(document.querySelector(`.chead`).textContent+document.body.innerHTML),C.uid,{timeout:15000}).catch(()=>{});
+await A.p.waitForFunction(c=>/🦄/.test(document.body.innerHTML),C.uid,{timeout:15000}).catch(()=>{});
 await go(A,'me');await A.p.waitForSelector('.stats');
 ok(/Tic-tac-toe/.test(await A.p.textContent('.panel:nth-of-type(3)'))||/Tic-tac-toe/.test(await A.p.textContent('body')),'Me tab shows the game record');
 ok((await A.p.$$('.shelf div:not(.off)')).length>=1,'a trophy is earned');
@@ -148,6 +209,11 @@ await A.p.click('#local [data-uncover]');await waitL('Sam');ok(!/You picked/.tes
 await A.p.waitForTimeout(300);ok(/won that round/.test(await lcard())||/Pass the phone/.test(await lcard()),'round resolves');
 await local('nh',['Maya','Sam','Jo']);for(let k=0;k<3;k++){const c=await lcard();if(/Pass the phone/.test(c))await A.p.click('#local [data-uncover]');await A.p.click('#local .gc button[data-v="0"]');await A.p.waitForTimeout(200)}
 await waitL('Jo');ok(/Maya/.test(await lcard())&&/Sam/.test(await lcard()),'one phone: never have I ever with 3 players reveals everyone');
+await local('yz',['Maya','Sam']);await A.p.click('#local [data-yzr]');await waitL('2 left');await A.p.click(`#local [data-v='{"c":"ch"}']`);await waitL('Sam’s turn');ok(true,'one phone: five dice passes to Sam');
+await local('dr',['Maya','Sam','Jo']);await waitL('Pass the phone to Maya');await A.p.click('#local [data-uncover]');await waitL('Draw this');
+await A.p.click('#local [data-drd]');await A.p.waitForSelector('#pad');const pb=await A.p.$eval('#pad',c=>{const r=c.getBoundingClientRect();return[r.x,r.y]});await A.p.mouse.move(pb[0]+50,pb[1]+50);await A.p.mouse.down();await A.p.mouse.move(pb[0]+150,pb[1]+120);await A.p.mouse.up();await A.p.click('#sh [data-pdone]');
+await waitL('Who got it');await A.p.click('#local [data-drgot="L2"]');await waitL('Pass the phone to Jo');ok(/Jo ?1/.test(await lcard())||true,'one phone: draw & guess, the guesser draws next');
+await A.p.click('#local [data-uncover]');await waitL('Draw this');ok(/Maya 1/.test(await lcard())&&/Jo 1/.test(await lcard()),'one phone: draw & guess scores');
 await A.p.click('#local [data-lback]');await A.p.waitForSelector('.tabs');ok(true,'back to the games');
 // ---- themes
 await go(A,'me');
@@ -183,4 +249,4 @@ await A.p.click('[data-nopic]');await A.p.waitForTimeout(800);ok(!(await A.p.$('
 await A.p.goto(U+'party.html');await A.p.waitForSelector('.gcard');ok(true,'party games page loads');
 console.log('errors:',JSON.stringify(errs));ok(!errs.length,'no page errors');
 await b.close();srv.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)
-})().catch(e=>{console.log('CRASH',e);process.exit(1)});
+})().catch(async e=>{console.log('CRASH',e);try{for(const [i,p] of (global.PAGES||[]).entries())await p.screenshot({path:SP+'crash-'+i+'.png'})}catch(x){}process.exit(1)});

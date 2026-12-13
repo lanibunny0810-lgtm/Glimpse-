@@ -113,6 +113,15 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - On one phone: every chat game also runs locally (`LOC`, code under "on one phone"): the same moves and `gameState()`, players
   `L0`, `L1`…, the card drawn as whoever's turn it is (`localMe()`), and a "pass the phone" screen between players in games with
   secrets (`HIDDEN`). Nothing is saved to Firestore; player names are kept in localStorage `gn-local-names`.
+- More games: `wd` word race, `yz` five dice, `fk` hot dice, `eq` emoji quiz, `dr` draw & guess (the drawing is a JPEG uploaded to
+  `blobs/`, sent as `v.p`; the word comes from `drWord()` = game id + round, so it never travels in a message).
+- `gnp/{uid}` extras: `dw` daily word {d day number, g guesses, s solved, st streak, lw last solved day} (same word for everyone:
+  `dailyAns(dayNo())`; friends' squares show once you finish), `ct` counters {tv quiz answers right, dg drawings guessed, nd nudges},
+  `cq` your own questions {t, d, nh: [text], wy: [{a,b}]} (Firestore has no nested arrays), mixed into games by `pickCustom()`,
+  `fr` profile frame (shown only if their wins reach `FRAMES`' need). `rec` entries are now "gameId|type|w/l/d|opponent|time36".
+- Badges (`TROPHIES`) and the friends leaderboard are worked out on the phone from friends' `gnp` docs (`statsOf()`).
+- Reactions: `rx:{messageOrGameId: emoji}` on your own side of the chat (`gnc/{me}/to/{them}`, `gngm/{key}/from/{me}`), '' = removed.
+- Nudge: a "👋 Nudge!" text message (so it notifies), allowed 10 min after their last move, once per 30 min per game.
 - Test: `tests/e2e31.js`.
 
 ## Account safety and privacy
