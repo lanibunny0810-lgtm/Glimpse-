@@ -20,6 +20,7 @@ GitHub Pages, with a small Cloudflare Worker that sends notifications.
 | `app-source/push-worker.js` | Cloudflare Worker. Root copy + `wrangler.toml` deploy automatically on push to `main` (Workers Builds). |
 | `app-source/tests/` | Playwright end-to-end tests against the Firebase emulators (`e2e*.js`), worker unit test (`wk/unit.mjs`). |
 | `config.js` | Public Firebase web config + worker URL. Not secret. |
+| `app-source/games/` | **Game Night**, the games app (live at `/Glimpse-/games/`). Own one-file app, copied as-is to root `games/` by `npm run flat`. |
 
 ## Everyday workflow
 
@@ -97,6 +98,19 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   one shows on your profile for everyone, the full shelf only in your own leaderboard card.
 - `rtc/{callee}/from/{caller}`: call ringing/setup (offer/answer SDP, extra ICE candidates as JSON strings, `st` =
   ring | ok | no | busy | end). Each side writes its own doc; both listen to `rtc/{me}/from`.
+
+## Game Night (the games app)
+
+- `games/index.html`: games + chats only, no posts. Same Firebase project, sign-in and people docs as Glimpse; friends are
+  the same (both follow each other). New users get a minimal `people/{uid}` doc. `games/party.html` is the pass-and-play
+  "Game night" page (13 games on one phone, localStorage only).
+- Uses Glimpse's `fb.js` and service worker (`window.GLIMPSE_SW='../sw.js'`), so notification tokens are shared; push links
+  starting `games:` open the games app (sw.js `notificationclick`). Worker types `gn` (1:1) and `gng` (group).
+- Collections: `gnp/{uid}` {av, hue, rec:["gameId|type|w/l/d|opponent"], groups:{gid:{name,members,t}}, left:[keys]};
+  `gnc/{me}/to/{them}` {m, r} (1:1 chat, each side writes its own); `gngm/{owner~gid}/from/{uid}` {m, r} (group chat).
+- Messages `{id,t,x|k|g,n}`; `g` = game move {i: game id, y: type, s:1 on the first move, v}. `gameState()` folds a game's
+  moves in time order; types in `GAMES` (xo, c4, db, mm, rps, hm, wy, td). Only the newest message of a game draws its card.
+- Test: `tests/e2e31.js`.
 
 ## Account safety and privacy
 

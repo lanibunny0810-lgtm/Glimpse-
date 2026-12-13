@@ -24,7 +24,7 @@ if(configured){
   /* ---- service worker: serves /_blob/<id> media and makes the app installable/offline ---- */
   const swReady=(async()=>{
     if(!('serviceWorker' in navigator))return;
-    try{await navigator.serviceWorker.register(new URL('sw.js',location.href).href)}catch(e){return}
+    try{await navigator.serviceWorker.register(new URL(window.GLIMPSE_SW||'sw.js',location.href).href)}catch(e){return}
     if(navigator.serviceWorker.controller)return;
     await new Promise(r=>{navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,5000)});
     if(!navigator.serviceWorker.controller&&!sessionStorage.getItem('glimpse-sw-reload')){sessionStorage.setItem('glimpse-sw-reload','1');location.reload();await new Promise(()=>{})}

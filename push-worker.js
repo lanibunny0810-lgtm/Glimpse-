@@ -141,6 +141,21 @@ async function compose(b, me, sender, db) {
     for (const u of members.slice(0, 15)) { if (u === sender || !ID.test(u)) continue; const p = await db.get('people/' + u); if (p && !arr(p.left).includes(key)) rcpt.push(u); }
     return { to: rcpt, title: cut(G.name || 'Group', 40), body: nm + ': ' + snip(m), link: 'group:' + key, tag: 'g-' + key };
   }
+  if (type === 'gn' || type === 'gng') { // Game Night (the games app): a chat message or a game move
+    const gsnip = m => m.k ? cut(m.k, 16) : m.x ? cut(m.x) : cut(m.n || '🎲 made a move', 80);
+    if (type === 'gn') {
+      need(ID.test(to) && to !== sender);
+      const d = await db.get(`gnc/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
+      return { to: [to], title: nm + ' · Game Night', body: gsnip(m), link: 'games:chat:' + sender, tag: 'gn-' + sender };
+    }
+    const key = s(b.key, 300), [o, g] = key.split('~'); need(ID.test(o || '') && /^[A-Za-z0-9]{1,40}$/.test(g || ''));
+    const gp = await db.get('gnp/' + o); const G = gp && gp.groups && gp.groups[g]; need(G);
+    const members = [o, ...arr(G.members)].filter((v, i, a) => a.indexOf(v) === i); need(members.includes(sender));
+    const d = await db.get(`gngm/${key}/from/${sender}`); const m = latest(d && d.m); need(fresh(m));
+    const rcpt = [];
+    for (const u of members.slice(0, 15)) { if (u === sender || !ID.test(u)) continue; const p = await db.get('gnp/' + u); if (!arr(p && p.left).includes(key)) rcpt.push(u); }
+    return { to: rcpt, title: cut(G.name || 'Group', 40) + ' · Game Night', body: nm + ': ' + gsnip(m), link: 'games:group:' + key, tag: 'gng-' + key };
+  }
   if (type === 'follow') {
     need(arr(me.following).includes(to)); const them = await db.get('people/' + to); need(them);
     const pending = !!them.priv && !arr(them.approved).includes(sender);

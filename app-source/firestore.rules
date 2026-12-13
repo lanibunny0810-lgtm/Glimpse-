@@ -51,6 +51,31 @@ service cloud.firestore {
       allow create, update, delete: if isMe(u);
     }
 
+    // ---- Game Night (the games app at /games/): same accounts and friends, its own chats ----
+    function inGnGroup(key) {
+      let parts = key.split('~');
+      let owner = parts[0];
+      let gp = /databases/$(database)/documents/gnp/$(owner);
+      return parts.size() == 2 && exists(gp) && (request.auth.uid == owner ||
+        (parts[1] in get(gp).data.get('groups', {}) && request.auth.uid in get(gp).data.groups[parts[1]].get('members', [])));
+    }
+    // Game Night profile (avatar, game record, the groups you made): everyone can see it; only you can change it.
+    match /gnp/{u} {
+      allow read: if friend();
+      allow create, update, delete: if isMe(u);
+    }
+    // Game Night 1:1 chats: each person writes their own side; only the two people in the chat can read it.
+    match /gnc/{u}/to/{o} {
+      allow read: if friend() && (request.auth.uid == u || request.auth.uid == o);
+      allow create, update, delete: if isMe(u);
+    }
+    // Game Night group chats: each member writes their own messages; only members can read them.
+    match /gngm/{key}/from/{u} {
+      allow read: if friend() && inGnGroup(key);
+      allow create, update: if isMe(u) && inGnGroup(key);
+      allow delete: if isMe(u);
+    }
+
     // Notification settings: each person's phone codes. Only they can see or change them
     // (the Glimpse sender worker reads them with its own key).
     match /push/{u} {

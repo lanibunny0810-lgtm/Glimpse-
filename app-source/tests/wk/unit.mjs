@@ -68,6 +68,15 @@ globalThis.fetch=f0;
 docs['admin/owner']={fields:{uid:{stringValue:'bob'}}};docs['reports/rabc123']={fields:{by:{stringValue:'alice'},t:{integerValue:String(Date.now()-2000)}}};
 r=await call(await idToken('alice'),{type:'report',rid:'rabc123'});jj=await r.json();ok(r.status===200&&sent[sent.length-1].data.body.includes('New report')&&sent[sent.length-1].data.link==='reports','owner is notified about a new report '+JSON.stringify(jj));
 r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===403,'can’t send a report notification for someone else’s report');
+// Game Night chats and groups
+{const M=(o)=>({mapValue:{fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,typeof v==='number'?{integerValue:String(v)}:{stringValue:v}]))}});
+ docs['gnc/alice/to/bob']={fields:{m:{arrayValue:{values:[M({id:'g1',t:Date.now()-3000,n:'🎲 wants to play Tic-tac-toe'})]}}}};
+ r=await call(await idToken('alice'),{type:'gn',to:'bob'});ok(r.status===200&&sent[sent.length-1].data.title==='Alice · Game Night'&&sent[sent.length-1].data.body==='🎲 wants to play Tic-tac-toe'&&sent[sent.length-1].data.link==='games:chat:alice','Game Night chat notification '+JSON.stringify(sent[sent.length-1].data));
+ r=await call(await idToken('alice'),{type:'gn',to:'cara'});ok(r.status===403,'no Game Night message → nothing sent');
+ docs['gnp/alice']={fields:{groups:{mapValue:{fields:{G1:{mapValue:{fields:{name:{stringValue:'Crew'},members:{arrayValue:{values:[{stringValue:'bob'}]}}}}}}}}}};
+ docs['gngm/alice~G1/from/alice']={fields:{m:{arrayValue:{values:[M({id:'g2',t:Date.now()-2000,x:'gg!'})]}}}};
+ r=await call(await idToken('alice'),{type:'gng',key:'alice~G1'});ok(r.status===200&&sent[sent.length-1].data.body==='Alice: gg!'&&sent[sent.length-1].data.link==='games:group:alice~G1','Game Night group notification');
+ r=await call(await idToken('cara'),{type:'gng',key:'alice~G1'}).catch(()=>({status:0}));ok(r.status===403,'not in the group → refused')}
 // streak reminders: the hourly cron finds people for whom it's 8 pm and whose streak is about to end
 {const at20=Math.floor(Date.now()/864e5)*864e5+20*3600e3+5*60e3,today=Math.floor(at20/864e5);
  const V=v=>Array.isArray(v)?{arrayValue:{values:v.map(V)}}:typeof v==='number'?{integerValue:String(v)}:typeof v==='boolean'?{booleanValue:v}:v&&typeof v==='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,V(x)]))}}:{stringValue:String(v)};

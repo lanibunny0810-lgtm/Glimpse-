@@ -1,0 +1,115 @@
+// Game Night (games/): sign up, friends, chats, groups and every online game.
+const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
+const ROOT=process.env.ROOT||path.join(__dirname,'..'),SP=(__dirname+'/shots/');
+const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';
+  if(u==='/config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end(`window.GLIMPSE_FIREBASE={apiKey:"demo-key",authDomain:"demo-glimpse.firebaseapp.com",projectId:"demo-glimpse",appId:"1:1:web:1"};window.GLIMPSE_EMULATOR=true;`)}
+  const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404);return r.end('nf')}
+  r.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(5078);
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+const U='http://localhost:5078/games/';
+(async()=>{
+const b=await chromium.launch();const errs=[];fs.mkdirSync(SP,{recursive:true});
+async function person(name,email){const ctx=await b.newContext({viewport:{width:420,height:860}});const p=await ctx.newPage();
+  p.on('pageerror',e=>errs.push(name+': '+e.message));p.on('dialog',d=>{errs.push(name+' dialog: '+d.message());d.dismiss()});
+  await p.goto(U);await p.waitForSelector('#af',{timeout:20000});
+  await p.click('[data-amode=up]');await p.fill('#af [name=name]',name);await p.fill('#af [name=email]',email);await p.fill('#af [name=pw]','sunshine123');await p.click('#af .btn');
+  await p.waitForSelector('.tabs',{timeout:20000});
+  const uid=await p.evaluate(()=>window.GN.state().uid);return{p,ctx,uid,name}}
+const A=await person('Alice','alice31@example.com');
+ok(/Game/.test(await A.p.textContent('h1')),'sign up goes straight to the games');
+const prof=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');for(let i=0;i<20;i++){const d=await db.doc('people/'+uid).get();if(d.exists)return d.data();await new Promise(r=>setTimeout(r,300))}return null},A.uid);
+ok(prof&&prof.name==='Alice'&&Array.isArray(prof.following)&&prof.handle,'a Glimpse profile is made with the name '+JSON.stringify(prof&&{n:prof.name,h:prof.handle}));
+await A.p.screenshot({path:SP+'gn-play.png'});
+const B=await person('Bob','bob31@example.com'),C=await person('Cara','cara31@example.com');
+// ---- friends
+const add=async(X,Y)=>{await X.p.click('.tabs [data-tab=friends]');await X.p.waitForSelector(`[data-add="${Y.uid}"]`,{timeout:15000});await X.p.click(`[data-add="${Y.uid}"]`);await X.p.waitForTimeout(400)};
+await add(A,B);
+await B.p.click('.tabs [data-tab=friends]');await B.p.waitForFunction(()=>/Want to be friends/.test(document.body.textContent),null,{timeout:15000});ok(true,'friend request shows for Bob');
+ok(/\d/.test(await B.p.textContent('.tabs [data-tab=friends]')),'Friends tab has a badge');
+await B.p.click(`[data-add="${A.uid}"]`);
+await A.p.waitForFunction(b=>window.GN.state().friends.includes(b),B.uid,{timeout:15000});ok(true,'adding back makes them friends');
+await add(A,C);await add(C,A);await add(B,C);await add(C,B);
+await A.p.fill('#q','zzz');await A.p.waitForTimeout(200);ok(/Nobody by that name/.test(await A.p.textContent('#res')),'search filters people');
+await A.p.screenshot({path:SP+'gn-friends.png'});
+// ---- 1:1 chat
+await A.p.click('.tabs [data-tab=chats]');await A.p.waitForSelector(`[data-open="dm:${B.uid}"]`,{timeout:15000});await A.p.click(`[data-open="dm:${B.uid}"]`);await A.p.waitForSelector('#msgin');
+await A.p.fill('#msgin','hi bob! 👋');await A.p.press('#msgin','Enter');
+await B.p.click('.tabs [data-tab=chats]');await B.p.waitForSelector(`.item.unread[data-open="dm:${A.uid}"]`,{timeout:15000});ok(true,'Bob sees an unread chat');
+await B.p.click(`[data-open="dm:${A.uid}"]`);await B.p.waitForFunction(()=>/hi bob!/.test(document.querySelector('#msgs').textContent),null,{timeout:15000});ok(true,'message arrives');
+await B.p.click('[data-stkt]');await B.p.click('[data-stk="🥳"]');await A.p.waitForFunction(()=>/🥳/.test(document.querySelector('#msgs').textContent),null,{timeout:15000});ok(true,'stickers');
+const card=(X,y)=>X.p.evaluate(y=>{const c=[...document.querySelectorAll('#msgs .gc.g-'+y)].pop();return c?c.textContent.replace(/\s+/g,' '):''},y);
+const waitCard=(X,y,re)=>X.p.waitForFunction(([y,re])=>new RegExp(re).test(([...document.querySelectorAll('#msgs .gc.g-'+y)].pop()||{}).textContent||''),[y,re],{timeout:15000});
+const tap=async(X,sel)=>{await X.p.waitForSelector(sel,{timeout:15000});await X.p.click(sel)};
+const start=async(X,y)=>{await X.p.click('.chead [data-games]');await X.p.click(`#sh [data-startin=${y}]`)};
+// tic-tac-toe
+await start(A,'xo');await waitCard(B,'xo','Waiting for Alice');ok(true,'Bob sees the new tic-tac-toe');
+await waitCard(A,'xo','Your turn');
+for(const [X,i] of [[A,0],[B,4],[A,1],[B,8],[A,2]])await tap(X,`.gc.g-xo [data-v="${i}"]`);
+await waitCard(B,'xo','Alice wins');await waitCard(A,'xo','You win');ok(true,'tic-tac-toe win for both');
+ok((await A.p.$$('.gc.g-xo')).length===1,'one card per game');
+await A.p.waitForTimeout(2000);
+const rec=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');const d=await db.doc('gnp/'+uid).get();return d.exists?d.data().rec:null},A.uid);
+ok(Array.isArray(rec)&&rec.length===1&&rec[0].endsWith('|xo|w|'+B.uid),'win recorded '+JSON.stringify(rec));
+await A.p.screenshot({path:SP+'gn-xo.png'});
+// four in a row: Bob starts
+await start(B,'c4');for(const [X,c] of [[B,3],[A,3],[B,4],[A,4],[B,5],[A,5],[B,6]])await tap(X,`.gc.g-c4 .col[data-v="${c}"]`);
+await waitCard(A,'c4','Bob wins');ok(true,'four in a row');
+// rock paper scissors
+await start(A,'rps');
+for(const [a,bb] of [[0,2],[1,1],[1,0]]){await tap(A,`.gc.g-rps [data-v="${a}"]`);await tap(B,`.gc.g-rps [data-v="${bb}"]`);await A.p.waitForTimeout(600)}
+await waitCard(B,'rps','Alice wins');ok(true,'rock paper scissors: first to 2');
+// memory: Alice picks two cards that don't match (or do), turn passes properly
+await start(A,'mm');await waitCard(B,'mm','Waiting for Alice');
+const deck=await A.p.evaluate(()=>{const g=Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).find(S=>S.y==='mm'&&!S.over);return g.data.c});
+const pairOf=i=>deck.findIndex((e,j)=>j!==i&&e===deck[i]);const miss=deck.findIndex((e,j)=>j>0&&e!==deck[0]);
+await tap(A,'.gc.g-mm [data-mm][data-v="0"]');await tap(A,`.gc.g-mm [data-mm][data-v="${miss}"]`);
+await waitCard(B,'mm','Your turn');ok(true,'memory: a miss passes the turn');
+await tap(B,'.gc.g-mm [data-mm][data-v="0"]');await tap(B,`.gc.g-mm [data-mm][data-v="${pairOf(0)}"]`);
+await waitCard(A,'mm','Bob 1');ok(/Waiting for Bob/.test(await card(A,'mm')),'memory: a match scores and goes again');
+await B.p.screenshot({path:SP+'gn-mm.png'});
+// dots and boxes: draw two lines
+await start(B,'db');await tap(B,'.gc.g-db line.hit[data-v="0"]');await tap(A,'.gc.g-db line.hit[data-v="3"]');await waitCard(B,'db','Your turn');ok(true,'dots and boxes lines');
+// would you rather
+await start(A,'wy');await tap(B,'.gc.g-wy button[data-v="0"]');await waitCard(A,'wy','1 answered');ok(!/Bob/.test(await card(A,'wy')),'can’t see answers before picking');
+await tap(A,'.gc.g-wy button[data-v="0"]');await waitCard(A,'wy','Same brain');ok(/Bob/.test(await card(A,'wy')),'see picks after answering');
+// balloon words: both guess
+await start(A,'hm');const word=await A.p.evaluate(()=>Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).find(S=>S.y==='hm').data.w);
+let i=0;for(const ch of [...new Set(word)]){await tap(i++%2?A:B,`.gc.g-hm .kb [data-v='"${ch}"']`);await (i%2?A:B).p.waitForTimeout(300)}
+await waitCard(A,'hm','saved the balloons');ok(true,'balloon words solved together');
+// truth or dare
+await A.p.click('.chead [data-games]');await A.p.click('#sh [data-heat="1"]');await A.p.click('#sh [data-startin=td]');
+await waitCard(B,'td','truth or dare');await tap(B,'.gc.g-td [data-td=t]');await waitCard(B,'td','Truth');await tap(B,'.gc.g-td [data-td=ok]');
+await waitCard(A,'td','Your turn: truth or dare');ok(/Bob ✓1/.test(await card(A,'td')),'truth or dare passes the turn and keeps score');
+await A.p.screenshot({path:SP+'gn-td.png',fullPage:false});
+// give up
+await start(A,'xo');await tap(A,'.gc.g-xo [data-quit]');await tap(A,'.gc.g-xo [data-quit]');await waitCard(B,'xo','You win');ok(true,'giving up hands the win over');
+// your turn list
+await B.p.click('.chead [data-back]');await B.p.click('.tabs [data-tab=play]');
+await B.p.waitForFunction(()=>/Your turn/.test(document.body.textContent)&&/Dots & boxes/.test(document.body.textContent),null,{timeout:15000});ok(true,'Play tab lists games where it’s your turn');
+await B.p.screenshot({path:SP+'gn-turns.png'});
+// ---- group
+await A.p.click('.chead [data-back]');await A.p.click('.tabs [data-tab=chats]');await A.p.click('[data-newgroup]');await A.p.waitForSelector('#gf');
+await A.p.fill('#gf [name=name]','Crew');await A.p.check(`#gf [name=mem][value="${B.uid}"]`);await A.p.check(`#gf [name=mem][value="${C.uid}"]`);await A.p.click('#gf .btn');
+await A.p.waitForSelector('#msgin');await A.p.fill('#msgin','welcome to the crew');await A.p.press('#msgin','Enter');
+for(const X of [C,B]){await X.p.click('.tabs [data-tab=chats]');await X.p.waitForSelector('[data-open^="group:"]',{timeout:15000});await X.p.click('[data-open^="group:"]');
+  await X.p.waitForFunction(()=>/welcome to the crew/.test(document.querySelector('#msgs').textContent),null,{timeout:15000})}
+ok(true,'group chat reaches everyone');
+await start(A,'xo');await waitCard(C,'xo','Waiting for Alice');await tap(A,'.gc.g-xo [data-v="0"]');await waitCard(C,'xo','Your turn! Tap to join');ok(true,'group: anyone can join as ◯');await tap(C,'.gc.g-xo [data-v="4"]');
+await waitCard(B,'xo','Waiting for Alice');ok(!(await B.p.$('.gc.g-xo button[data-v]')),'group: once Cara joins, Bob just watches');
+await C.p.screenshot({path:SP+'gn-group.png'});
+// leave
+await B.p.click('.chead [data-info]');await B.p.click('#sh [data-leave]');await B.p.click('#sh [data-leave]');
+await A.p.waitForFunction(()=>Object.values(window.GN.state().groups)[0].members.length===2,null,{timeout:15000});ok(true,'leaving a group');
+// ---- me
+await C.p.click('.chead [data-back]');await C.p.click('.tabs [data-tab=me]');await C.p.click('[data-av="🦄"]');
+await A.p.waitForFunction(c=>/🦄/.test(document.querySelector(`.chead`).textContent+document.body.innerHTML),C.uid,{timeout:15000}).catch(()=>{});
+await A.p.click('.chead [data-back]');await A.p.click('.tabs [data-tab=me]');await A.p.waitForSelector('.stats');
+ok(/Tic-tac-toe/.test(await A.p.textContent('.panel:nth-of-type(3)'))||/Tic-tac-toe/.test(await A.p.textContent('body')),'Me tab shows the game record');
+ok((await A.p.$$('.shelf div:not(.off)')).length>=1,'a trophy is earned');
+await A.p.screenshot({path:SP+'gn-me.png',fullPage:true});
+// ---- party games page
+await A.p.goto(U+'party.html');await A.p.waitForSelector('.gcard');ok(true,'party games page loads');
+console.log('errors:',JSON.stringify(errs));ok(!errs.length,'no page errors');
+await b.close();srv.close();console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)
+})().catch(e=>{console.log('CRASH',e);process.exit(1)});
