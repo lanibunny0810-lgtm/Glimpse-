@@ -1619,7 +1619,7 @@ const MWSAY=[['I love it here!','Best day ever!','Can we have pancakes later?','
 let MW=null,MWV=null,mwSay={},mwPos={},mwT=0,mwSel=null,mwDraft=null,mwCat='nature',mwEdit=false,mwDrag=null,mwPd=null;
 const mwNow=()=>Date.now();
 const MWTENT={k:'tent',x:12,y:10};
-function mwFresh(){return{v:2,coins:15,people:[],items:[{...MWTENT}],t:mwNow()}}
+function mwFresh(){const w={v:2,coins:15,people:[],items:[{...MWTENT}],t:mwNow()};return mwClean(w)||w}
 function mwClean(w){if(!w||typeof w!=='object')return null;const i=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0,num=(v,a=0,b=100)=>Math.max(a,Math.min(b,+v||0));
   const items=arr(w.items).filter(x=>x&&MWIT[x.k]).slice(0,60).map(x=>({k:x.k,x:num(x.x,3,97),y:num(x.y,0,100),...(x.r&&typeof x.r==='object'&&MWIT[x.k].g==='home'?{r:{w:i(x.r.w,MWWALL.length),p:i(x.r.p,MWPATN.length),f:i(x.r.f,MWFLOOR.length),fu:arr(x.r.fu).filter(k=>typeof k==='string'&&MWFU[k]).slice(0,8)}}:{})}));
   if(!items.some(x=>x.k==='tent'))items.unshift({...MWTENT});
@@ -1813,7 +1813,7 @@ function mwDaily(){if(!MW||MWV)return;const d=dayNo(),msgs=[];
       if(pay){MW.coins+=pay;msgs.push(`💼 Your people earned 🪙${pay} at work`)}if(learn)msgs.push(`🎒 ${learn===1?'1 person':learn+' people'} learned lots at school`)}MW.pd=d}
   for(const p of MW.people)if(mwBday(p)&&p.bdd!==d){p.bdd=d;MW.coins+=20;msgs.push(`🎂 It’s ${p.n}’s birthday! +🪙20`);mwSay[p.id]={x:'It’s my birthday! 🎂',u:mwNow()+6000}}
   mwClaim(msgs);if(msgs.length){mwSave();setTimeout(()=>{toast(msgs.join(' · '));if(msgs.some(m=>/birthday|left you/.test(m)))confetti();if(view==='world')draw()},400)}}
-function mwClaim(msgs){if(GUEST||!MW)return;for(const f of friends())for(const m of chatMsgs('dm',f)){if(!m.gf||m.who!==f||MW.gc.includes(m.id))continue;MW.gc.push(m.id);
+function mwClaim(msgs){if(GUEST||!MW)return;if(!Array.isArray(MW.gc))MW.gc=[];for(const f of friends())for(const m of chatMsgs('dm',f)){if(!m.gf||m.who!==f||MW.gc.includes(m.id))continue;MW.gc.push(m.id);
     if(m.gf.c)MW.coins+=m.gf.c;if(m.gf.it&&MW.items.length<60)MW.items.push({k:m.gf.it,x:Math.round(10+Math.random()*80),y:Math.round(30+Math.random()*50)});
     msgs.push(`🎁 ${first(f)} left you ${m.gf.it?'a present: '+MWIT[m.gf.it].n.toLowerCase():'🪙'+m.gf.c}!`)}MW.gc=MW.gc.slice(-200)}
 function mwGiftSheet(){const d=dayNo(),me=MW||(mwLoad(),MW);return`<button class="x" data-close aria-label="Close">✕</button><h2>🎁 Leave a gift for ${esc(first(MWV))}</h2><p class="sub" style="margin:0">Gifts come out of your own world’s coins (🪙 ${Math.floor(me.coins)}). ${esc(first(MWV))} gets it next time they open their world.</p>
