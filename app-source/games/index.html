@@ -64,6 +64,8 @@ label.f{display:grid;font:700 17px Gaegu,cursive;color:var(--soft);margin:10px 0
 .banner{background:var(--sun);color:#3b2a3f;border:2.5px solid #3b2a3f;border-radius:var(--hand2);padding:10px 14px;margin:14px 0;font-size:17px;box-shadow:3px 4px 0 #3b2a3f}
 /* avatar */
 .av{--h:330;flex:none;display:inline-grid;place-items:center;width:46px;height:46px;border:2.5px solid var(--ink);border-radius:50% 46% 52% 48%/48% 54% 46% 52%;background:hsl(var(--h) 85% 82%);font-size:26px;line-height:1;box-shadow:2px 2px 0 var(--ink);color:#3b2a3f;font-family:Gaegu,cursive;font-weight:700}
+.av>img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}.av.ph{overflow:hidden;background:var(--paper)}
+.picbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
 .av.s{width:34px;height:34px;font-size:19px;box-shadow:1px 1px 0 var(--ink);border-width:2px}
 .av.l{width:84px;height:84px;font-size:48px;box-shadow:3px 4px 0 var(--ink)}
 /* tabs */
@@ -356,8 +358,9 @@ const friends=()=>Object.keys(people).filter(isFriend).sort((a,b)=>nameOf(a).loc
 const requests=()=>Object.keys(people).filter(o=>o!==uid&&!blocked(o)&&follows(o,uid)&&!follows(uid,o)&&!arr(P(uid)&&P(uid).declined).includes(o));
 const AVS=['🐱','🐶','🐰','🦊','🐻','🐼','🐸','🐵','🦄','🐙','🐝','🦋','🐢','🐧','🦖','👾','🌸','🍓','🍩','⭐','🌈','🍀','🎈','🧁','🐳','🦔','🍄','🪐'];
 const HUES=[330,350,20,45,95,150,185,205,250,280];
-const avOf=id=>{const g=gnp[id]||{};const h=Number.isFinite(g.hue)?g.hue:Number.isFinite(P(id)&&P(id).hue)?P(id).hue:hashS(id)%360;return{e:AVS.includes(g.av)?g.av:AVS[hashS(id)%AVS.length],h:Math.max(0,Math.min(360,h))}};
-const av=(id,c='')=>{const a=avOf(id);return`<span class="av ${c}" style="--h:${a.h}" aria-hidden="true">${a.e}</span>`};
+const avOf=id=>{const g=gnp[id]||{};const h=Number.isFinite(g.hue)?g.hue:Number.isFinite(P(id)&&P(id).hue)?P(id).hue:hashS(id)%360;return{p:okPic(g.pic),e:AVS.includes(g.av)?g.av:AVS[hashS(id)%AVS.length],h:Math.max(0,Math.min(360,h))}};
+const okPic=u=>typeof u==='string'&&/^\/_blob\/[A-Za-z0-9_\-.~:@+]+$/.test(u)?u:'';
+const av=(id,c='')=>{const a=avOf(id);return a.p?`<span class="av ph ${c}" style="--h:${a.h}" aria-hidden="true"><img src="${a.p}" alt="" onerror="this.parentNode.classList.remove('ph');this.replaceWith('${a.e}')"></span>`:`<span class="av ${c}" style="--h:${a.h}" aria-hidden="true">${a.e}</span>`};
 
 /* ---------- groups ---------- */
 function groups(){const out={};
@@ -683,7 +686,11 @@ function meView(){const a=avOf(uid),s=myStats(),L=getLook(),t=L.m;
   <section class="panel center"><span class="tape"></span>${av(uid,'l')}<h2 style="margin:10px 0 0">${esc(nameOf(uid))}</h2><p class="sub">${handleOf(uid)?'@'+esc(handleOf(uid)):''}</p>
    <form id="nf" class="row" style="margin-top:10px;justify-content:center"><input type="text" name="name" maxlength="40" value="${esc(P(uid)&&P(uid).name||'')}" aria-label="Your name" style="flex:1 1 180px;text-align:center"><button class="btn">Save name</button></form>
    <p class="note">Your name is the same on Glimpse.</p></section>
-  <section class="panel"><span class="tape" style="--tp:var(--d)"></span><h3 style="margin-top:0">Your sticker</h3><div class="emos">${AVS.map(e=>`<button data-av="${e}" aria-pressed="${a.e===e}" aria-label="${e}">${e}</button>`).join('')}</div>
+  <section class="panel center"><span class="tape" style="--tp:var(--sun)"></span><h3 style="margin-top:0">Profile picture</h3>
+   <div class="picbtns"><button class="btn" data-pickpic="1">📷 ${a.p?'Change photo':'Choose a photo'}</button>${okPic(P(uid)&&P(uid).pic)&&okPic(P(uid).pic)!==a.p?'<button class="lite" data-gpic="1">Use my Glimpse photo</button>':''}${a.p?'<button class="lite" data-nopic="1">Use my sticker instead</button>':''}</div>
+   <input type="file" id="picf" accept="image/*" hidden>
+   <p class="note">${a.p?'Friends see your photo in Game Night.':'Pick a photo, or keep a sticker below.'}</p></section>
+  <section class="panel"><span class="tape" style="--tp:var(--d)"></span><h3 style="margin-top:0">Your sticker</h3>${a.p?'<p class="note" style="margin-top:0">Tap a sticker to use it instead of your photo.</p>':''}<div class="emos">${AVS.map(e=>`<button data-av="${e}" aria-pressed="${a.e===e}" aria-label="${e}">${e}</button>`).join('')}</div>
    <div class="hues">${HUES.map(h=>`<button data-hue="${h}" style="--h:${h}" aria-pressed="${a.h===h}" aria-label="Colour ${h}"></button>`).join('')}</div></section>
   <section class="panel"><span class="tape" style="--tp:var(--sun)"></span><h3 style="margin-top:0">Game record</h3>
    <div class="stats"><div><b>${s.w}</b><small>wins</small></div><div><b>${s.l}</b><small>losses</small></div><div><b>${s.d}</b><small>draws</small></div></div>
@@ -887,7 +894,10 @@ document.addEventListener('click',async e=>{if(e.target.classList&&e.target.clas
     if(G.owner===uid){const gs={...(ME().groups||{})};delete gs[G.key.split('~')[1]];gnp[uid]={...ME(),groups:gs};DB.doc('gnp/'+uid).set(JSON.parse(JSON.stringify(gnp[uid]))).catch(()=>{})}
     else saveMe({left:[...new Set([...arr(ME().left),G.key])].slice(-200)});
     closeSheet();if(view==='chat')history.state&&history.state.gnChat?history.back():leaveChat();toast('Done');return}
-  if(d.av)return saveMe({av:d.av});
+  if(d.av){dropPic();return saveMe({av:d.av,pic:''})}
+  if(d.pickpic){const i=$('#picf');if(i)i.click();return}
+  if(d.gpic){dropPic();saveMe({pic:okPic(P(uid)&&P(uid).pic)});return toast('Using your Glimpse photo')}
+  if(d.nopic){dropPic();saveMe({pic:''});return toast('Sticker it is!')}
   if(d.hue)return saveMe({hue:+d.hue});
   if(d.snd){ls.set('gn-snd',d.snd);if(d.snd==='on')sfx('ok');return draw()}
   if(d.theme){setLook({m:d.theme});return draw()}
@@ -908,7 +918,20 @@ const confirmQuit=t=>confirm2(t,'Sure? Tap again','quit:'+t.dataset.gm);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet();
   const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('line.hit')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
   if(t.id==='msgin'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cf').requestSubmit()}});
-document.addEventListener('change',e=>{if(e.target.id==='hue'){setLook({h:+e.target.value});draw()}});
+document.addEventListener('change',e=>{if(e.target.id==='hue'){setLook({h:+e.target.value});draw()}if(e.target.id==='picf'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)setPic(f)}});
+/* profile picture: a square photo uploaded to blobs/, saved as gnp.pic. Only deleted when it isn't also the Glimpse photo. */
+let ASSETS=null;
+function dropPic(){const old=okPic(ME().pic);if(old&&old!==okPic(P(uid)&&P(uid).pic)&&ASSETS)ASSETS.delete(old.slice(7)).catch(()=>{})}
+async function setPic(file){
+  if(!/^image\//.test(file.type||'image/'))return toast('That isn’t a picture.');
+  toast('Uploading your photo…');
+  try{if(!ASSETS)ASSETS=await window.claude.use('assets');
+    const url=URL.createObjectURL(file),img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+    const S=200,c=document.createElement('canvas');c.width=c.height=S;const m=Math.min(img.naturalWidth,img.naturalHeight);
+    c.getContext('2d').drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const a=await ASSETS.upload(blob);if(!a||!a.id)throw 0;
+    dropPic();await saveMe({pic:'/_blob/'+a.id});toast('Looking cute!')}
+  catch(e){toast('That photo couldn’t be uploaded. Try again.')}}
 document.addEventListener('input',e=>{if(e.target.id==='hue'){applyTheme({...getLook(),h:+e.target.value});const sw=$('[data-skin=custom] i');if(sw){const k=skinOf({...getLook(),s:'custom',h:+e.target.value});sw.style.background=`radial-gradient(${k[3]} 2px,transparent 2.4px) 0 0/10px 10px,${k[1]}`;sw.style.setProperty('--a',k[7])}}if(e.target.id==='q'){q=e.target.value;$('#res').innerHTML=results()}
   if(e.target.id==='msgin'){const a=e.target;a.style.height='auto';a.style.height=Math.min(120,a.scrollHeight)+'px'}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;

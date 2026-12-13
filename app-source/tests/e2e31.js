@@ -167,6 +167,18 @@ await p2.fill('#af [name=email]','alice31@example.com');await p2.fill('#af [name
 await p2.waitForFunction(()=>document.documentElement.style.getPropertyValue('--paper').includes('hsl(130'),null,{timeout:15000});ok(true,'your theme follows you to another phone');
 await p2.goto(U+'party.html');await p2.waitForSelector('.gcard');ok((await p2.evaluate(()=>document.documentElement.style.getPropertyValue('--paper'))).includes('hsl(130'),'party page uses your theme too');
 await p2.screenshot({path:SP+'gn-theme-party.png'});
+// ---- profile picture
+await go(A,'me');await A.p.waitForSelector('[data-pickpic]');
+const png=await A.p.evaluate(()=>{const c=document.createElement('canvas');c.width=300;c.height=200;const x=c.getContext('2d');x.fillStyle='#e85';x.fillRect(0,0,300,200);x.fillStyle='#38c';x.fillRect(100,50,100,100);return c.toDataURL('image/png').split(',')[1]});
+await A.p.setInputFiles('#picf',{name:'me.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+await A.p.waitForSelector('.panel .av.l.ph img',{timeout:20000});
+const pic=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');for(let i=0;i<20;i++){const d=(await db.doc('gnp/'+uid).get()).data();if(d&&d.pic)return d.pic;await new Promise(r=>setTimeout(r,300))}return''},A.uid);
+ok(/^\/_blob\//.test(pic),'profile photo saved '+pic);
+await A.p.waitForFunction(()=>{const i=document.querySelector('.panel .av.l.ph img');return i&&i.complete&&i.naturalWidth>0},null,{timeout:15000}).then(()=>ok(true,'your photo shows'),()=>ok(false,'your photo shows'));
+await A.p.evaluate(()=>scrollTo(0,0));await A.p.screenshot({path:SP+'gn-pic.png'});
+await go(B,'friends');await B.p.waitForSelector('.av.ph img',{timeout:15000});ok(true,'friends see your photo');
+await B.p.screenshot({path:SP+'gn-pic-friend.png'});
+await A.p.click('[data-nopic]');await A.p.waitForTimeout(800);ok(!(await A.p.$('.panel .av.l.ph')),'back to your sticker');
 // ---- party games page
 await A.p.goto(U+'party.html');await A.p.waitForSelector('.gcard');ok(true,'party games page loads');
 console.log('errors:',JSON.stringify(errs));ok(!errs.length,'no page errors');

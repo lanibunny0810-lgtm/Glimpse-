@@ -106,7 +106,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   "Game night" page (13 games on one phone, localStorage only).
 - Uses Glimpse's `fb.js` and service worker (`window.GLIMPSE_SW='../sw.js'`), so notification tokens are shared; push links
   starting `games:` open the games app (sw.js `notificationclick`). Worker types `gn` (1:1) and `gng` (group).
-- Collections: `gnp/{uid}` {av, hue, th: theme {s skin or "custom", h hue, p paper pattern, m auto/light/dark, t}, rec:["gameId|type|w/l/d|opponent"], groups:{gid:{name,members,t}}, left:[keys]};
+- Collections: `gnp/{uid}` {av, hue, pic (photo "/_blob/…", else the av sticker), th: theme {s skin or "custom", h hue, p paper pattern, m auto/light/dark, t}, rec:["gameId|type|w/l/d|opponent"], groups:{gid:{name,members,t}}, left:[keys]};
   `gnc/{me}/to/{them}` {m, r} (1:1 chat, each side writes its own); `gngm/{owner~gid}/from/{uid}` {m, r} (group chat).
 - Messages `{id,t,x|k|g,n}`; `g` = game move {i: game id, y: type, s:1 on the first move, v}. `gameState()` folds a game's
   moves in time order; types in `GAMES` (xo, c4, db, mm, sb sea battle, rv flip, pig, rps, hm, tv trivia, wy, nh never have I ever, ml most likely to, td). Only the newest message of a game draws its card.
