@@ -115,6 +115,9 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   secrets (`HIDDEN`). Nothing is saved to Firestore; player names are kept in localStorage `gn-local-names`.
 - More games: `wd` word race, `yz` five dice, `fk` hot dice, `eq` emoji quiz, `dr` draw & guess (the drawing is a JPEG uploaded to
   `blobs/`, sent as `v.p`; the word comes from `drWord()` = game id + round, so it never travels in a message).
+- Even more: `gm` five in a row (9×9), `nm` cookie jar (take 1–3, last cookie loses), `pb` pebbles (sowing game, `pbSow()`),
+  `sc` word scramble (word from `scWord()` = game id + round), `tt` two truths & a lie (writer's `{s:[3], l}`, votes `{v}`),
+  `rd` riddles (`RDQ`, like trivia), `rt` rate it (`RTQ`, 1–5 stars). Answer counts per ask game in `NOPT`.
 - `gnp/{uid}` extras: `dw` daily word {d day number, g guesses, s solved, st streak, lw last solved day} (same word for everyone:
   `dailyAns(dayNo())`; friends' squares show once you finish), `ct` counters {tv quiz answers right, dg drawings guessed, nd nudges},
   `cq` your own questions {t, d, nh: [text], wy: [{a,b}]} (Firestore has no nested arrays), mixed into games by `pickCustom()`,

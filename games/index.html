@@ -328,6 +328,22 @@ button.dh.on{border-color:var(--ink);background:var(--mint)}button.dh:active{tra
 .cql .item{justify-content:space-between}.cql .item span{flex:1;font:400 17px/1.25 'Patrick Hand',cursive}
 #cqf input{width:100%;margin-bottom:6px}
 .item.daily{background:var(--sun);color:#3b2a3f}.item.daily .av{background:#fff}
+.gmb{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,330px);margin:0 auto;background:#ffe9b0;border:2.5px solid #3b2a3f;border-radius:10px;padding:4px;box-shadow:4px 5px 0 var(--ink)}
+.gmb button,.gmb span{aspect-ratio:1;min-height:0;padding:0;border:0;border-right:1px solid rgba(59,42,63,.28);border-bottom:1px solid rgba(59,42,63,.28);box-shadow:none;border-radius:0;background:transparent;display:grid;place-items:center;transform:none!important;transition:none}
+.gmb span.w{background:rgba(255,200,60,.75)}.gmb span.l .disc{box-shadow:0 0 0 2px #e04f7a}.gmb button:active{background:rgba(255,255,255,.6)}
+.jar{font-size:26px;line-height:1.2;text-align:center;margin:8px auto 2px;max-width:300px}
+.nmb{display:flex;gap:8px;justify-content:center;margin-top:8px}.nmb button{font:700 20px Gaegu,cursive;background:var(--sun);color:#3b2a3f}
+.pbb{display:flex;gap:6px;align-items:stretch;background:#e9cfa5;border:2.5px solid #3b2a3f;border-radius:22px;padding:8px 6px;box-shadow:4px 5px 0 var(--ink)}
+.pbb .st{flex:0 0 44px;display:grid;place-content:center;text-align:center;background:#d8b47e;border:2px solid #3b2a3f;border-radius:20px;font:700 24px/1 Gaegu,cursive;color:#3b2a3f}
+.pbb .st small{font-size:12px;max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pbb .st.mine{background:#b6ecc8}
+.pbb .rows{flex:1;display:grid;gap:6px}.pbb .row{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.pbb .row>*{aspect-ratio:1;min-height:0;padding:0;border:2px solid #3b2a3f;border-radius:50%;background:#d8b47e;color:#3b2a3f;box-shadow:none;display:grid;place-items:center;align-content:center;font:700 16px/1 Gaegu,cursive;transform:none!important}
+.pbb .row button{background:#fff3c4;box-shadow:1px 2px 0 #3b2a3f}
+.pbs{font-size:9px;line-height:.8;max-width:85%;overflow:hidden;word-break:break-all;color:#6b5a6e}
+.scw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.scw span{width:38px;height:44px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:8px;background:var(--sun);color:#3b2a3f;font:700 26px/1 Gaegu,cursive;text-transform:uppercase;box-shadow:2px 2px 0 var(--ink)}
+.scw span:nth-child(odd){transform:rotate(-4deg)}.scw span:nth-child(even){transform:rotate(3deg)}
+.tvo.one{grid-template-columns:1fr}
+.rtb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.rtb button{font:700 18px Gaegu,cursive;padding:4px 10px;min-height:48px}
 </style>
 </head>
 <body>
@@ -613,10 +629,10 @@ function fleet(r){const occ=new Set,out=[];for(const L of [3,2,2,1]){for(let t=0
 const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieSvg=n=>`<svg class="die" viewBox="0 0 60 60" aria-label="Rolled ${n}"><rect x="4" y="4" width="52" height="52" rx="12"/>${(PIP[n]||[]).map(k=>`<circle cx="${16+14*(k%3)}" cy="${16+14*(k/3|0)}" r="5"/>`).join('')}</svg>`;
 /* ask-and-reveal games: everyone answers, you see the answers once you've answered */
-const RIGHT={tv:q=>TVQ[q][2],eq:q=>EQQ[q][2]};
+const RIGHT={tv:q=>TVQ[q][2],eq:q=>EQQ[q][2],rd:q=>RDQ[q][2]},NOPT={tv:4,eq:4,rd:4,rt:5};
 const askApply=(n)=>function(S,who,v){const d=S.data;if(v&&typeof v==='object'&&Number.isInteger(v.q)){if(RIGHT[S.y])for(const [u,a] of Object.entries(d.a))if(a===RIGHT[S.y](d.q))d.sc[u]=(d.sc[u]||0)+1;
     d.q=((v.q%n)+n)%n;d.a={};d.k++;d.seen=[...d.seen,d.q].slice(-60);d.cq=typeof v.c==='string'&&v.c.trim()?v.c.slice(0,140):null;return}
-  if(d.a[who]!=null)return;if(S.y==='ml'){if(typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))d.a[who]=v}else if(Number.isInteger(v)&&v>=0&&v<(RIGHT[S.y]?4:2))d.a[who]=v};
+  if(d.a[who]!=null)return;if(S.y==='ml'){if(typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))d.a[who]=v}else if(Number.isInteger(v)&&v>=0&&v<(NOPT[S.y]||2))d.a[who]=v};
 const askInit=n=>(r,v)=>({q:v&&Number.isInteger(v.q)?((v.q%n)+n)%n:Math.floor(r()*n),a:{},sc:{},k:1,seen:[],cq:v&&typeof v.c==='string'&&v.c.trim()?v.c.slice(0,140):null});
 const nextQ=(S,n)=>{const free=[...Array(n).keys()].filter(i=>!S.data.seen.includes(i)&&i!==S.data.q);return free.length?pickR(free):Math.floor(Math.random()*n)};
 const nextV=(S,n)=>{const v={q:nextQ(S,n)};if(S.y==='wy'||S.y==='nh'){const c=pickCustom(S.y);if(c)v.c=c}return v};
@@ -767,6 +783,86 @@ Object.assign(GAMES,{
      else if(!me)h+=`<div class="td2" style="margin-top:10px"><button class="ok" data-drg="${S.id}">💬 Guess</button><button class="out" data-gm="${S.id}" data-v='{"x":1}'>Give up 🙈</button></div>`}}
    const sc=Object.entries(d.sc).sort((a,b)=>b[1]-a[1]);if(sc.length)h+=`<div class="sc">${sc.map(([u,n])=>`<span>${esc(first(u))} ${n}</span>`).join('')}</div>`;return h}}});
 ORDER.splice(0,ORDER.length,'xo','c4','db','mm','sb','rv','wd','pig','yz','fk','rps','hm','tv','eq','dr','wy','nh','ml','td');
+/* ---------- even more games: five in a row, cookie jar, pebbles, word scramble, two truths & a lie, riddles, rate it ---------- */
+const gmWin=(b,i,p)=>{const r=i/9|0,c=i%9;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const l=[i];
+  for(const s of [1,-1]){let rr=r+dr*s,cc=c+dc*s;while(rr>=0&&rr<9&&cc>=0&&cc<9&&b[rr*9+cc]===p){l.push(rr*9+cc);rr+=dr*s;cc+=dc*s}}if(l.length>=5)return l}return null};
+function pbSow(b,p,pit){let i=p*7+pit,n=b[i];if(!n)return null;b[i]=0;while(n){i=(i+1)%14;if(i===(1-p)*7+6)continue;b[i]++;n--}
+  if(i===p*7+6)return true;if(i>=p*7&&i<p*7+6&&b[i]===1&&b[12-i]){b[p*7+6]+=b[12-i]+1;b[12-i]=0;b[i]=0}return false}
+const scWord=S=>WORDS[hashS(S.id+'#'+S.data.r)%WORDS.length];
+const scMix=S=>{const w=scWord(S),r=rngOf(S.id+'mix'+S.data.r);let m=w;for(let t=0;t<10&&m===w;t++)m=shuffle([...w],r).join('');return m};
+const RDQ=[['What has keys but can’t open locks?',['A map','A piano','A door','A car'],1],['What gets wetter the more it dries?',['A towel','A sponge','Rain','Soap'],0],['What has hands but can’t clap?',['A robot','A glove','A clock','A tree'],2],
+  ['What has a neck but no head?',['A giraffe','A shirt','A bottle','A guitar case'],2],['What can you catch but not throw?',['A ball','A cold','A fish','A bus'],1],['What goes up but never comes down?',['A balloon','Your age','Smoke','A rocket'],1],
+  ['What has lots of teeth but can’t bite?',['A comb','A shark','A zipper','A saw'],0],['What has one eye but can’t see?',['A pirate','A storm','A needle','A potato'],2],['What is full of holes but still holds water?',['A net','A sponge','A bucket','A cloud'],1],
+  ['What can travel around the world while staying in a corner?',['A stamp','A spider','A plane','A globe'],0],['The more you take, the more you leave behind. What are they?',['Photos','Footsteps','Cookies','Breaths'],1],
+  ['What has a head and a tail but no body?',['A snake','A coin','A comet','A kite'],1],['Which building has the most stories?',['A skyscraper','A library','A castle','A school'],1],['What runs but never walks?',['A river','A clock','A fox','A car'],0],
+  ['What has legs but doesn’t walk?',['A table','A snake','A fish','A worm'],0],['What can you break without touching it?',['Glass','A promise','An egg','A record'],1],['What belongs to you, but other people use it more?',['Your phone','Your name','Your bike','Your room'],1],
+  ['What gets bigger the more you take away?',['A hole','A cake','A pile','A debt'],0],['What has words but never speaks?',['A parrot','A book','A radio','A sign language class'],1],['What kind of band never plays music?',['A boy band','A rubber band','A brass band','A jazz band'],1],
+  ['What has cities but no houses, and rivers but no water?',['A dream','A map','A desert','A painting'],1],['I’m tall when I’m young and short when I’m old. What am I?',['A tree','A candle','A pencil','A snowman'],1],
+  ['Which month has 28 days?',['February','All of them','None','June'],1],['What can fill a room but takes up no space?',['Air','Light','Water','Music'],1],['What comes down but never goes up?',['Rain','A slide','A ball','An elevator'],0],
+  ['What has to be broken before you can use it?',['A window','An egg','A rule','A pencil'],1],['What is always coming but never arrives?',['The bus','Tomorrow','Summer','A letter'],1],['What can you hold without touching it?',['A breath','A rock','A cat','A cup'],0]];
+const RTQ=['Pineapple on pizza','Waking up early','Cats','Rainy days','Homework','Horror movies','Snow days','Pickles','Roller coasters','Spicy food','Musicals','Camping','Mondays','Socks with sandals','Cereal for dinner',
+  'Glitter','Theme parks','Group projects','Mint chocolate','Long car rides','Dancing in public','Sushi','Beach holidays','Video calls','Surprise parties','Karaoke','Board games','Thunderstorms','Breakfast in bed','Road trips',
+  'Reality TV','Pumpkin spice','Online shopping','Sleepovers','Tiny dogs','Big dogs','Cold pizza','Matching outfits','Baby animals videos','Ketchup on everything'];
+const STAR=n=>'⭐'.repeat(n+1);
+Object.assign(GAMES,{
+ gm:{name:'Five in a row',em:'⚪',who:'2 players',scored:1,init:()=>({b:Array(81).fill(-1),wl:null,last:-1}),
+  move(d,p,v){if(!Number.isInteger(v)||v<0||v>80||d.b[v]!==-1)return null;d.b[v]=p;d.last=v;const l=gmWin(d.b,v,p);if(l){d.wl=l;return{w:p}}return d.b.every(x=>x>=0)?{w:-1}:{}},
+  view(S,c){const d=S.data;return`<p class="note center" style="margin:0 0 6px">Get 5 in a row: across, down or diagonal.</p><div class="gmb" role="group" aria-label="Five in a row board">${d.b.map((x,i)=>x>=0?`<span class="${d.wl&&d.wl.includes(i)?'w':''}${d.last===i?' l':''}"><i class="disc p${x}"></i></span>`:
+   c.can?`<button data-gm="${S.id}" data-v="${i}" aria-label="Place at row ${(i/9|0)+1}, column ${i%9+1}"></button>`:'<span></span>').join('')}</div>`}},
+ nm:{name:'Cookie jar',em:'🍪',who:'2 players',scored:1,init:r=>({n:15+Math.floor(r()*6),log:[]}),
+  move(d,p,v){if(![1,2,3].includes(v)||v>d.n)return null;d.n-=v;d.log=[...d.log,[p,v]].slice(-4);return d.n===0?{w:1-p}:{}},
+  view(S,c){const d=S.data,lt=d.log[d.log.length-1];return`<p class="note center" style="margin:0">Take 1, 2 or 3 cookies. Whoever takes the <b>last</b> cookie loses!</p>
+   ${lt?`<p class="center gs" style="margin:6px 0 0">${esc(first(S.pl[lt[0]]||''))} took ${lt[1]}</p>`:''}<div class="jar" aria-label="${d.n} cookies left">${d.n?'🍪'.repeat(d.n):'🫙'}</div><p class="center" style="font:700 20px Gaegu,cursive;margin:0">${d.n} left</p>
+   ${c.can?`<div class="nmb">${[1,2,3].filter(k=>k<=d.n).map(k=>`<button data-gm="${S.id}" data-v="${k}">Take ${k}</button>`).join('')}</div>`:''}`}},
+ pb:{name:'Pebbles',em:'🪨',who:'2 players',scored:1,init:()=>({b:[4,4,4,4,4,4,0,4,4,4,4,4,4,0],last:null}),
+  move(d,p,v){if(!Number.isInteger(v)||v<0||v>5)return null;const ag=pbSow(d.b,p,v);if(ag===null)return null;d.last=[p,v];
+   if(d.b.slice(0,6).every(x=>!x)||d.b.slice(7,13).every(x=>!x)){for(let k=0;k<6;k++){d.b[6]+=d.b[k];d.b[k]=0;d.b[13]+=d.b[7+k];d.b[7+k]=0}const a=d.b[6],b2=d.b[13];return{w:a>b2?0:a<b2?1:-1}}
+   return ag?{again:1}:{}},
+  score:S=>[S.data.b[6],S.data.b[13]],
+  view(S,c){const d=S.data,me=S.pl.indexOf(uid),P=me>=0?me:(c.can?1:0),O=1-P;
+   const pit=(i,k,can)=>{const n=d.b[i],dots=`<span class="pbs">${'•'.repeat(Math.min(n,12))}${n>12?'+':''}</span><b>${n}</b>`;return can&&n?`<button data-gm="${S.id}" data-v="${k}" aria-label="Pit with ${n}">${dots}</button>`:`<span>${dots}</span>`};
+   return`<p class="note center" style="margin:0 0 6px">Tap a pit to drop its pebbles one by one to the right. Landing in your store 🏠 = go again!</p>
+   <div class="pbb"><div class="st" aria-label="${esc(first(S.pl[O]||'?'))}’s store">${d.b[O*7+6]}<small>${esc(first(S.pl[O]||'')||'?')}</small></div><div class="rows">
+   <div class="row">${[5,4,3,2,1,0].map(k=>pit(O*7+k,k,false)).join('')}</div><div class="row">${[0,1,2,3,4,5].map(k=>pit(P*7+k,k,c.can)).join('')}</div></div>
+   <div class="st mine" aria-label="Your store">${d.b[P*7+6]}<small>${esc(first(S.pl[P]||uid))}</small></div></div>`}},
+ sc:{name:'Word scramble',em:'🔀',who:'Any chat',free:1,init:()=>({r:0,sc:{},gs:[],last:null}),
+  apply(S,who,v){const d=S.data;if(!v||typeof v!=='object')return;const w=scWord(S);
+   if(typeof v.g==='string'){const g=normG(v.g).replace(/ /g,'').slice(0,30);if(!g)return;if(g===w){d.sc[who]=(d.sc[who]||0)+1;d.last={w,by:who};d.r++;d.gs=[]}else d.gs=[...d.gs,[who,g]].slice(-6);return}
+   if(v.x===1){d.last={w,by:null};d.r++;d.gs=[]}},
+  status:S=>`Word ${S.data.r+1}: unscramble it!`,
+  view(S,c){const d=S.data;let h='';
+   if(d.last)h+=`<p class="note center" style="margin:0 0 8px">${d.last.by?`✓ ${esc(first(d.last.by))} got “${esc(d.last.w)}”!`:`Skipped: it was “${esc(d.last.w)}”`}</p>`;
+   h+=`<div class="scw" aria-label="Scrambled letters">${[...scMix(S)].map(ch=>`<span>${esc(ch)}</span>`).join('')}</div>`;
+   if(d.gs.length)h+=`<div class="sc">${d.gs.map(([u,g])=>`<span>${esc(first(u))}: ${esc(g)}</span>`).join('')}</div>`;
+   if(!S.over){if(view==='local'&&LOC)h+=`<p class="note center">Shout it out! Who got it?</p><div class="gotl">${LOC.ids.map(u=>`<button class="lite" data-scgot="${u}">${esc(LOC.names[u])} ✓</button>`).join('')}<button class="lite" data-gm="${S.id}" data-v='{"x":1}'>Skip ↻</button></div>`;
+    else h+=`<div class="td2" style="margin-top:10px"><button class="ok" data-scg="${S.id}">💬 Guess</button><button class="out" data-gm="${S.id}" data-v='{"x":1}'>Skip ↻</button></div>`}
+   const sc=Object.entries(d.sc).sort((a,b)=>b[1]-a[1]);if(sc.length)h+=`<div class="sc">${sc.map(([u,n])=>`<span>${esc(first(u))} ${n}</span>`).join('')}</div>`;return h}},
+ tt:{name:'Two truths & a lie',em:'🤥',who:'Any chat',free:1,init:()=>({cur:null,v:{},sc:{},n:0}),
+  apply(S,who,v){const d=S.data;if(!v||typeof v!=='object')return;
+   if(Array.isArray(v.s)&&v.s.length===3&&v.s.every(x=>typeof x==='string'&&x.trim())&&[0,1,2].includes(v.l)){d.cur={by:who,s:v.s.map(x=>x.slice(0,90)),l:v.l};d.v={};d.n++;return}
+   if(d.cur&&Number.isInteger(v.v)&&v.v>=0&&v.v<3&&who!==d.cur.by&&d.v[who]==null){d.v[who]=v.v;if(v.v===d.cur.l)d.sc[who]=(d.sc[who]||0)+1;else d.sc[d.cur.by]=(d.sc[d.cur.by]||0)+1}},
+  status(S){const d=S.data,cur=d.cur;if(!cur)return'Who goes first? Write two truths and a lie!';const n=Object.keys(d.v).length;
+   if(cur.by===uid)return n?`${n} guessed`:'Waiting for guesses…';if(d.v[uid]!=null)return d.v[uid]===cur.l?'You spotted the lie! 🎉':`${esc(first(cur.by))} fooled you! 😜`;return`Which one is ${esc(first(cur.by))}’s lie?`},
+  view(S,c){const d=S.data,cur=d.cur;let h='';
+   if(cur){const show=cur.by===uid||d.v[uid]!=null||S.over;h+=`<div class="tvo one">${cur.s.map((t,i)=>{const who=Object.keys(d.v).filter(u=>d.v[u]===i);
+     return!show?`<button data-gm="${S.id}" data-v='{"v":${i}}'>${esc(t)}</button>`:`<div class="${i===cur.l?'wrong':'right'}">${esc(t)}${i===cur.l?'<small>🤥 the lie</small>':''}${who.length?`<small>${who.map(u=>esc(first(u))).join(', ')}</small>`:''}</div>`}).join('')}</div>`}
+   else h+=`<p class="center" style="font-size:44px;margin:4px 0">🤥</p>`;
+   if(!S.over&&(!cur||cur.by===uid||d.v[uid]!=null))h+=`<div class="gb"><button class="go" data-ttw="${S.id}">✍️ ${cur?'Write the next one':'Write mine'}</button></div>`;
+   const sc=Object.entries(d.sc).sort((a,b)=>b[1]-a[1]);if(sc.length)h+=`<div class="sc">${sc.map(([u,n])=>`<span>${esc(first(u))} ${n}</span>`).join('')}</div>`;return h}},
+ rd:{name:'Riddles',em:'🧩',who:'Any chat',free:1,init:askInit(RDQ.length),apply:askApply(RDQ.length),
+  status(S){const n=Object.keys(S.data.a).length;return S.data.a[uid]!=null?(S.data.a[uid]===RDQ[S.data.q][2]?'You got it! 🎉':'Not quite!'):n?n+' answered · your go!':'Riddle '+S.data.k},
+  view(S,c){const d=S.data,[q,o,ok]=RDQ[d.q],my=d.a[uid],tot={...d.sc};if(S.over)for(const [u,a] of Object.entries(d.a))if(a===ok)tot[u]=(tot[u]||0)+1;
+   let h=`<p class="wyq">${esc(q)}</p><div class="tvo">`+o.map((t,i)=>{const who=Object.keys(d.a).filter(u=>d.a[u]===i);return my==null&&!S.over?`<button data-gm="${S.id}" data-v="${i}">${esc(t)}</button>`:
+     `<div class="${i===ok?'right':my===i?'wrong':''}">${esc(t)}${who.length?`<small>${who.map(u=>esc(first(u))).join(', ')}</small>`:''}</div>`}).join('')+'</div>';
+   const sc=Object.entries(tot).sort((a,b)=>b[1]-a[1]);if(sc.length)h+=`<div class="sc">${sc.map(([u,n])=>`<span>${esc(first(u))} ${n}</span>`).join('')}</div>`;
+   if(my!=null&&!S.over)h+=nextBtn(S,RDQ.length,'Next riddle ➜');return h}},
+ rt:{name:'Rate it',em:'⭐',who:'Any chat',free:1,init:askInit(RTQ.length),apply:askApply(RTQ.length),
+  status(S){const n=Object.keys(S.data.a).length;return S.data.a[uid]!=null?n+' rated':n?n+' rated · your turn!':'Rate it 1 to 5!'},
+  view(S,c){const d=S.data,my=d.a[uid],vals=Object.values(d.a);let h=`<p class="wyq">How much do you like… <b>${esc(RTQ[d.q])}</b>?</p>`;
+   if(my==null&&!S.over)h+=`<div class="rtb">${[0,1,2,3,4].map(i=>`<button data-gm="${S.id}" data-v="${i}" aria-label="${i+1} star${i?'s':''}">${i+1}⭐</button>`).join('')}</div>`;
+   else{const avg=vals.length?vals.reduce((a,b)=>a+b+1,0)/vals.length:0;h+=`<p class="center" style="font:400 34px/1 Mynerve,cursive;margin:4px 0">${avg.toFixed(1)} ⭐</p><div class="list">${Object.entries(d.a).sort((a,b)=>b[1]-a[1]).map(([u,v])=>`<div class="item">${av(u,'s')}<span class="mid"><b>${esc(first(u))}</b></span><span class="end">${STAR(v)}</span></div>`).join('')}</div>`}
+   if(my!=null&&!S.over)h+=nextBtn(S,RTQ.length,'Next one ➜');return h}}});
+ORDER.push('gm','nm','pb','sc','tt','rd','rt');
 
 /* fold a game's moves (in time order) into its state */
 function gameState(list,kind,chat){const st=list[0];if(!st||!st.g.s)return null;const D=GAMES[st.g.y];
@@ -823,6 +919,15 @@ Object.assign(PICS,{
  fk:`<span class="pic" style="background:var(--d)"><svg viewBox="0 0 120 90"><path d="M60 82c-22 0-32-16-26-32 4-10 12-14 12-26 10 6 14 14 12 22 6-4 8-10 8-16 12 10 22 22 18 36-3 10-12 16-24 16z" fill="#ffe27a"/><g stroke-width="2.5"><rect x="44" y="48" width="18" height="18" rx="4" fill="#fff"/><rect x="62" y="54" width="18" height="18" rx="4" fill="#fff"/></g><g fill="#3b2a3f" stroke="none"><circle cx="53" cy="57" r="2.5"/><circle cx="67" cy="59" r="2.5"/><circle cx="75" cy="67" r="2.5"/></g></svg></span>`,
  eq:`<span class="pic" style="background:var(--lilac)"><svg viewBox="0 0 120 90"><path d="M34 26h52l-6 56H40z" fill="#fff"/><path d="M42 26l4 56M60 26v56M78 26l-4 56" stroke="#e04f7a"/><circle cx="44" cy="20" r="9" fill="#fff8e0"/><circle cx="58" cy="14" r="9" fill="#fff8e0"/><circle cx="73" cy="19" r="9" fill="#fff8e0"/></svg></span>`,
  dr:`<span class="pic" style="background:#fff"><svg viewBox="0 0 120 90"><path d="M14 64c10-30 26-40 36-20s22 18 30-6" stroke="#2f7fbf" stroke-width="5"/><circle cx="92" cy="26" r="12" fill="#ffe27a"/><path d="M70 80l30-30 8 8-30 30-12 4z" fill="#ff9fb8"/><path d="M100 50l8 8"/></svg></span>`});
+Object.assign(PICS,{
+ gm:`<span class="pic" style="background:#ffe9b0"><svg viewBox="0 0 120 90"><path d="M10 20h100M10 40h100M10 60h100M30 6v80M60 6v80M90 6v80" stroke-width="1.5" opacity=".5"/><g stroke-width="2.5"><circle cx="30" cy="20" r="8" fill="#8ccdf2"/><circle cx="60" cy="40" r="8" fill="#8ccdf2"/><circle cx="90" cy="60" r="8" fill="#8ccdf2"/><circle cx="60" cy="20" r="8" fill="#ff9fb8"/><circle cx="90" cy="40" r="8" fill="#ff9fb8"/></g></svg></span>`,
+ nm:`<span class="pic" style="background:var(--t)"><svg viewBox="0 0 120 90"><path d="M36 24h48v54c0 6-4 8-10 8H46c-6 0-10-2-10-8z" fill="#fff" opacity=".9"/><path d="M32 18h56v8H32z" fill="#ff9fb8"/><g fill="#e6b26a"><circle cx="50" cy="62" r="10"/><circle cx="70" cy="66" r="10"/><circle cx="60" cy="46" r="10"/></g><g fill="#3b2a3f" stroke="none"><circle cx="47" cy="60" r="1.8"/><circle cx="53" cy="65" r="1.8"/><circle cx="68" cy="63" r="1.8"/><circle cx="73" cy="69" r="1.8"/><circle cx="58" cy="44" r="1.8"/><circle cx="63" cy="49" r="1.8"/></g></svg></span>`,
+ pb:`<span class="pic" style="background:#e9cfa5"><svg viewBox="0 0 120 90"><rect x="6" y="18" width="108" height="54" rx="26" fill="#d8b47e"/><g fill="#fff3c4">${[30,48,66,84].map(x=>`<circle cx="${x}" cy="34" r="8"/><circle cx="${x}" cy="56" r="8"/>`).join('')}</g><g fill="#8a7a8c" stroke="none"><circle cx="28" cy="33" r="2"/><circle cx="32" cy="36" r="2"/><circle cx="66" cy="56" r="2"/><circle cx="48" cy="34" r="2"/></g></svg></span>`,
+ sc:`<span class="pic" style="background:var(--sun)"><svg viewBox="0 0 120 90"><g stroke-width="2.5" fill="#fff"><rect x="10" y="30" width="24" height="28" rx="4" transform="rotate(-8 22 44)"/><rect x="38" y="26" width="24" height="28" rx="4" transform="rotate(6 50 40)"/><rect x="66" y="32" width="24" height="28" rx="4" transform="rotate(-5 78 46)"/><rect x="92" y="28" width="22" height="28" rx="4" transform="rotate(9 103 42)"/></g><path d="M18 38l4 12 4-12M44 34v14h8M72 40c4-4 10 0 6 4s2 8 6 4M98 34v14"/><path d="M30 76c20 6 40 6 60 0l-6-6" stroke="#e04f7a"/></svg></span>`,
+ tt:`<span class="pic" style="background:var(--mint)"><svg viewBox="0 0 120 90"><g stroke-width="2.5"><rect x="10" y="12" width="100" height="18" rx="6" fill="#fff"/><rect x="10" y="36" width="100" height="18" rx="6" fill="#fff"/><rect x="10" y="60" width="100" height="18" rx="6" fill="#ffc6d3"/></g><path d="M18 21l4 4 8-8M18 45l4 4 8-8" stroke="#3a9d5d"/><path d="M18 64l10 10M28 64L18 74" stroke="#e04f7a"/><path d="M40 21h56M40 45h48M40 69h52" stroke-width="2" opacity=".5"/></svg></span>`,
+ rd:`<span class="pic" style="background:var(--lilac)"><svg viewBox="0 0 120 90"><path d="M30 16h24v10c0 5 8 5 8 0V16h24v24h-8c-5 0-5 8 0 8h8v26H62v-8c0-5-8-5-8 0v8H30V48h8c5 0 5-8 0-8h-8z" fill="#fff"/><path d="M52 38c0-8 14-8 13 0 0 5-6 6-6 11M59 57v1" stroke-width="3.5"/></svg></span>`,
+ rt:`<span class="pic" style="background:var(--t)"><svg viewBox="0 0 120 90"><g fill="#ffe27a">${[16,38,60,82].map((x,i)=>`<path transform="translate(${x} ${i%2?30:38}) scale(.9)" d="M12 0l3.5 8 8.5 1-6.5 6 2 8.5L12 19l-7.5 4.5 2-8.5L0 9l8.5-1z"/>`).join('')}</g><path transform="translate(98 34) scale(.9)" d="M12 0l3.5 8 8.5 1-6.5 6 2 8.5L12 19l-7.5 4.5 2-8.5L0 9l8.5-1z" fill="#fff"/></svg></span>`});
+Object.assign(CHIPS,{gm:`<span class="chip two">2 players</span>`,nm:`<span class="chip two">2 players</span><span class="chip cpu">quick</span>`,pb:`<span class="chip two">2 players</span>`,sc:`<span class="chip g">Any chat</span><span class="chip cpu">words</span>`,tt:`<span class="chip g">Any chat</span>`,rd:`<span class="chip g">Any chat</span><span class="chip cpu">quiz</span>`,rt:`<span class="chip g">Any chat</span>`});
 Object.assign(CHIPS,{wd:`<span class="chip two">2 players</span><span class="chip cpu">words</span>`,yz:`<span class="chip two">2 players</span><span class="chip cpu">dice</span>`,fk:`<span class="chip two">2 players</span><span class="chip cpu">dice</span>`,eq:`<span class="chip g">Any chat</span><span class="chip cpu">quiz</span>`,dr:`<span class="chip g">Any chat</span><span class="chip cpu">draw</span>`});
 Object.assign(CHIPS,{sb:`<span class="chip two">2 players</span>`,rv:`<span class="chip two">2 players</span>`,pig:`<span class="chip two">2 players</span><span class="chip cpu">dice</span>`,tv:`<span class="chip g">Any chat</span><span class="chip cpu">quiz</span>`,nh:`<span class="chip g">Any chat</span>`,ml:`<span class="chip g">Groups</span>`});
 const PARTY1=`<a class="gcard" href="party.html#truth-or-dare"><span class="tape"></span><span class="pic" style="background:var(--lilac)"><svg viewBox="0 0 120 90"><g transform="rotate(-12 40 46)"><rect x="18" y="18" width="40" height="56" rx="6" fill="#8ccdf2"/><path d="M32 38c0-8 14-8 13 0 0 6-6 6-6 12M39 60v1"/></g><g transform="rotate(10 82 44)"><rect x="62" y="16" width="40" height="56" rx="6" fill="#ff9fb8"/><path d="M82 30v22M82 60v1"/></g></svg></span><b>Truth or dare</b><small><span class="chip g">Group</span>3+ players</small></a><a class="gcard" href="party.html#never-have-i-ever"><span class="tape"></span><span class="pic" style="background:var(--mint)"><svg viewBox="0 0 120 90"><path d="M44 84V52c-6-6-12-12-14-16-2-6 4-9 8-5l8 9V20c0-6 8-6 8 0v18-24c0-6 8-6 8 0v24-20c0-6 8-6 8 0v22-14c0-6 8-6 8 0v34c0 10-4 18-10 22v18" fill="#fff"/><path d="M96 20l8-8M100 30h10M92 12l2-8"/></svg></span><b>Never have I ever</b><small><span class="chip g">Group</span>2+ players</small></a><a class="gcard" href="party.html#most-likely-to"><span class="tape"></span><span class="pic" style="background:var(--t)"><svg viewBox="0 0 120 90"><circle cx="30" cy="34" r="9" fill="#fff"/><path d="M30 43v22M20 52h20M30 65l-8 14M30 65l8 14"/><circle cx="90" cy="34" r="9" fill="#ffe27a"/><path d="M90 43v22M80 52h20M90 65l-8 14M90 65l8 14"/><path d="M48 20c10-10 22-10 30 0M74 14l5 7-8 2"/></svg></span><b>Most likely to</b><small><span class="chip g">Group</span>Vote</small></a><a class="gcard" href="party.html#hot-seat"><span class="tape"></span><span class="pic" style="background:#ffd0a8"><svg viewBox="0 0 120 90"><path d="M34 30h52v26H34zM38 56v24M82 56v24M34 30V12c8-4 44-4 52 0v18" fill="#fff"/><path d="M50 22c-4-6 2-10 0-16 6 4 10 8 6 16M64 24c-3-5 2-8 0-13 5 3 8 7 5 13" stroke="#e04f7a"/></svg></span><b>Hot seat</b><small><span class="chip g">Group</span>60 seconds</small></a><a class="gcard" href="party.html#charades"><span class="tape"></span><span class="pic" style="background:#ffe27a"><svg viewBox="0 0 120 90"><circle cx="44" cy="22" r="9" fill="#fff"/><path d="M44 31v26M44 40l-16-12M44 40l18-14M44 57l-10 22M44 57l12 20"/><path d="M84 18c0-8 14-8 13 0 0 6-6 6-6 12M91 38v1M72 52c6 4 12 4 18 0"/></svg></span><b>Charades</b><small><span class="chip g">Group</span>Act it out</small></a><a class="gcard" href="party.html#two-truths"><span class="tape"></span><span class="pic" style="background:var(--lilac)"><svg viewBox="0 0 120 90"><g transform="rotate(-8 30 45)"><rect x="14" y="20" width="30" height="44" rx="4" fill="#fff"/><path d="M22 42l5 6 10-12" stroke="#2f9a5a"/></g><rect x="46" y="16" width="30" height="44" rx="4" fill="#fff"/><path d="M54 38l5 6 10-12" stroke="#2f9a5a"/><g transform="rotate(8 92 45)"><rect x="78" y="20" width="30" height="44" rx="4" fill="#ffc2d1"/><path d="M86 34l14 14M100 34L86 48" stroke="#e04f7a"/></g></svg></span><b>Two truths and a lie</b><small><span class="chip g">Group</span>Spot it</small></a>`;
@@ -830,7 +935,7 @@ const PARTY2=`<a class="gcard" href="party.html#would-you-rather"><span class="t
 function tabs(){const un=chatList().reduce((a,c)=>a+(c.un?1:0),0),rq=requests().length,yt=yourTurns().length;
   const b=(k,e,l,n)=>`<button data-tab="${k}" ${view===k?'aria-current="page"':''}><span aria-hidden="true">${e}</span>${l}${n?`<i class="dot" aria-label="${n} new">${n}</i>`:''}</button>`;
   return`<nav class="tabs" aria-label="Game Night">${b('play','🏠','Home',yt)}${b('two','⚔️','2 Player',0)}${b('party','🎉','Group',0)}${GUEST?'':b('chats','💬','Chats',un)+b('friends','👯','Friends',rq)+b('me','⭐','Me',0)}</nav>`}
-const TWO=['xo','c4','db','mm','sb','rv','wd','pig','yz','fk','rps'],GRP=['td','tv','eq','dr','wy','nh','ml','hm'];
+const TWO=['xo','c4','gm','db','mm','sb','rv','pb','wd','nm','pig','yz','fk','rps'],GRP=['td','tt','tv','rd','eq','dr','sc','wy','nh','ml','rt','hm'];
 const gcards=l=>`<div class="games">${l.map(y=>`<button class="gcard" data-pick="${y}"><span class="tape"></span>${PICS[y]}<b>${GAMES[y].name}</b><small>${CHIPS[y]}</small></button>`).join('')}</div>`;
 function twoView(){return`<div class="wrap"><div class="top"><h1>⚔️ 2 Player</h1></div>${offNote()}
   <h2 class="sect">Play a friend</h2><p class="sub" style="margin-top:14px">${GUEST?'Together on one phone.':'In a chat, or together on one phone.'}</p>${gcards(TWO)}
@@ -942,7 +1047,9 @@ function sheetHTML(){if(!sheet)return'';const x='<button class="x" data-close ar
     ${gs.map(G=>`<button class="item" data-startwith="group:${esc(G.key)}"><span class="av">👯</span><span class="mid"><b>${esc(G.name)}</b><small>${G.members.length} people${D.free?'':' · first to join plays'}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>
     ${fr.length||gs.length?'':GUEST?'<p class="empty">Sign in when you’re online to play with friends in chats.</p>':'<p class="empty">Add some friends first, then you can play with them.</p><div class="center"><button class="btn" data-tab="friends">Find friends</button></div>'}`}
   if(sheet.k==='draw')return padSheet();
-  if(sheet.k==='guess'){const S=gById(sheet.gid);return`${x}<h2>What is it? 🤔</h2>${S&&S.data.p?`<img class="drimg" src="${esc(S.data.p)}" alt="The drawing">`:''}<form id="gg" class="row" style="margin-top:10px"><input type="text" name="g" maxlength="40" autocomplete="off" placeholder="Type your guess" aria-label="Your guess" style="flex:1 1 160px" required><button class="btn">Guess</button></form>`}
+  if(sheet.k==='ttw')return`${x}<h2>✍️ Two truths & a lie</h2><form id="ttf">${[0,1,2].map(i=>`<label class="f">${['First','Second','Third'][i]} thing about you<input type="text" name="s${i}" maxlength="90" required autocomplete="off"></label>`).join('')}
+    <h3>Which one is the lie?</h3><div class="seg" role="radiogroup">${[0,1,2].map(i=>`<label class="chk"><input type="radio" name="l" value="${i}" ${i===2?'checked':''}> ${['First','Second','Third'][i]}</label>`).join('')}</div><button class="btn" style="width:100%;margin-top:12px">Send it</button></form>`;
+  if(sheet.k==='guess'){const S=gById(sheet.gid);return`${x}<h2>${S&&S.y==='sc'?'Unscramble it! 🔀':'What is it? 🤔'}</h2>${S&&S.y==='sc'?`<div class="scw">${[...scMix(S)].map(ch=>`<span>${esc(ch)}</span>`).join('')}</div>`:S&&S.data.p?`<img class="drimg" src="${esc(S.data.p)}" alt="The drawing">`:''}<form id="gg" class="row" style="margin-top:10px"><input type="text" name="g" maxlength="40" autocomplete="off" placeholder="Type your guess" aria-label="Your guess" style="flex:1 1 160px" required><button class="btn">Guess</button></form>`}
   if(sheet.k==='games')return`${x}<h2>Pick a game</h2><div class="pickg">${ORDER.map(y=>`<button data-startin="${y}"><span aria-hidden="true">${GAMES[y].em}</span>${GAMES[y].name}</button>`).join('')}</div>${heatRow()}<p class="note">Truth or dare uses the heat you pick here.</p>`;
   if(sheet.k==='friend'){const o=sheet.o;return`${x}<div class="center">${av(o,'l')}<h2 style="margin:10px 0 0">${esc(nameOf(o))}</h2><p class="sub">${handleOf(o)?'@'+esc(handleOf(o)):''}</p><p style="font:700 20px Gaegu,cursive">${h2h(o)}</p>${(()=>{const b=badgesOf(o);return b.length?`<p class="note" style="margin-top:0">${b.map(t=>`<span title="${t[1]}" aria-label="${t[1]}">${t[0]}</span>`).join(' ')}</p>`:''})()}
     <button class="btn" data-open="dm:${esc(o)}">💬 Chat</button></div><h3>Play</h3><div class="pickg">${ORDER.map(y=>`<button data-startwith="dm:${esc(o)}" data-y="${y}"><span aria-hidden="true">${GAMES[y].em}</span>${GAMES[y].name}</button>`).join('')}</div>`}
@@ -968,13 +1075,14 @@ let rq=0;function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;draw(
    Uses the same game code: the moves live here instead of in a chat, players are L0, L1… and the card is drawn as
    whoever's turn it is. Games with secrets show a "pass the phone" screen between players. */
 let LOC=null;
-const HIDDEN=['sb','rps','wy','nh','ml','tv','eq','dr'],ASK=['wy','nh','ml','tv','eq'];
+const HIDDEN=['sb','rps','wy','nh','ml','tv','eq','dr','rd','rt'],ASK=['wy','nh','ml','tv','eq','rd','rt'];
 const localNames=n=>{let a=[];try{a=JSON.parse(ls.get('gn-local-names')||'[]')}catch(e){}if(!Array.isArray(a))a=[];a=a.filter(x=>typeof x==='string').slice(0,8);
   if(!a.length)a=[nameOf(uid).split(/\s+/)[0]];while(a.length<n)a.push('Player '+(a.length+1));return a};
 const localState=()=>gameState(LOC.ms,'local','');
 function localMe(S){const d=S.data;if(S.over)return S.lastBy||LOC.ids[0];
   if(ASK.includes(S.y))return LOC.ids.find(u=>d.a[u]==null)||S.lastBy||LOC.ids[0];
-  if(S.y==='td')return d.to;if(S.y==='dr')return d.p?LOC.ids[(LOC.ids.indexOf(d.dr)+1)%LOC.ids.length]:d.dr;if(S.y==='hm')return LOC.ids[0];if(GAMES[S.y].simul)return d.cur[0]==null?'L0':'L1';return S.pl[S.turn]||'L0'}
+  if(S.y==='td')return d.to;if(S.y==='tt'){if(!d.cur)return LOC.ids[0];const vs=LOC.ids.filter(u=>u!==d.cur.by&&d.v[u]==null);return vs[0]||LOC.ids[(LOC.ids.indexOf(d.cur.by)+1)%LOC.ids.length]}
+  if(S.y==='dr')return d.p?LOC.ids[(LOC.ids.indexOf(d.dr)+1)%LOC.ids.length]:d.dr;if(S.y==='hm')return LOC.ids[0];if(GAMES[S.y].simul)return d.cur[0]==null?'L0':'L1';return S.pl[S.turn]||'L0'}
 function startLocal(y,l){LOC={y,l:l||0,setup:true,draft:null};LOC.draft=localNames(GAMES[y].free?3:2);if(!GAMES[y].free)LOC.draft=LOC.draft.slice(0,2);
   if(view!=='local')history.pushState({gnLocal:1},'');view='local';closeSheet();draw();scrollTo(0,0)}
 function beginLocal(names){LOC.names={};LOC.ids=names.map((n,i)=>{LOC.names['L'+i]=n;return'L'+i});ls.set('gn-local-names',JSON.stringify(names));
@@ -1165,6 +1273,9 @@ function moreClick(t,d){
   if(d.fkr){const S=gById(d.fkr);if(!S||!canMove(S,whoNow(S)))return true;fkSel[S.id]=[];doMove(S,{r:Array.from({length:S.data.rem},()=>1+Math.floor(Math.random()*6))});return true}
   if(d.drd){const S=gById(d.drd);if(!S||S.data.dr!==whoNow(S)||S.data.p)return true;openSheet({k:'draw',gid:S.id});padInit();return true}
   if(d.drg){const S=gById(d.drg);if(!S||!S.data.p)return true;openSheet({k:'guess',gid:S.id});const i=$('#gg input');if(i)i.focus();return true}
+  if(d.scg){const S=gById(d.scg);if(!S)return true;openSheet({k:'guess',gid:S.id});const i=$('#gg input');if(i)i.focus();return true}
+  if(d.scgot){const S=gById('');if(S&&S.y==='sc')localMove({g:scWord(S)},d.scgot);return true}
+  if(d.ttw){const S=gById(d.ttw);if(!S||S.over)return true;openSheet({k:'ttw',gid:S.id});const i=$('#ttf input');if(i)i.focus();return true}
   if(d.drgot){const S=gById('');if(S&&S.y==='dr'&&S.data.p)localMove({g:drWord(S)},d.drgot);return true}
   if(d.pc){if(PAD)PAD.c=d.pc;document.querySelectorAll('[data-pc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pc===d.pc));return true}
   if('pw' in d){if(PAD){PAD.w=PAD.w>8?7:18;t.textContent=PAD.w>8?'Thin ✏️':'Thick 🖍️'}return true}
@@ -1291,7 +1402,9 @@ document.addEventListener('input',e=>{if(e.target.id==='hue'){applyTheme({...get
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='lf'){const n=[...f.querySelectorAll('[name=pn]')].map((x,i)=>x.value.trim().slice(0,24)||'Player '+(i+1));const seen={};
     beginLocal(n.map(x=>{seen[x]=(seen[x]||0)+1;return seen[x]>1?x+' '+seen[x]:x}));return}
-  if(f.id==='gg'){const S=gById(sheet&&sheet.gid),g=f.g.value.trim();if(!S||!g)return;const w=drWord(S),ok=[w,w.replace(/ /g,''),w+'s'].includes(normG(g))||normG(g).replace(/ /g,'')===w.replace(/ /g,'');
+  if(f.id==='ttf'){const S=gById(sheet&&sheet.gid);if(!S)return;const st=[0,1,2].map(i=>f['s'+i].value.trim().slice(0,90));if(st.some(x=>!x))return;closeSheet();doMove(S,{s:st,l:+(f.querySelector('[name=l]:checked')||{value:2}).value});toast('Sent! Let them guess 🤥');return}
+  if(f.id==='gg'){const S=gById(sheet&&sheet.gid),g=f.g.value.trim();if(!S||!g)return;if(S.y==='sc'){const ok=normG(g).replace(/ /g,'')===scWord(S);closeSheet();doMove(S,{g});if(ok){toast('You got it! 🎉');sfx('win')}else toast('Not quite! Try again');return}
+    const w=drWord(S),ok=[w,w.replace(/ /g,''),w+'s'].includes(normG(g))||normG(g).replace(/ /g,'')===w.replace(/ /g,'');
     closeSheet();doMove(S,{g});if(ok){toast('You got it! 🎉 Your turn to draw');if(!inLocal())bump('dg');sfx('win')}else toast('Not quite! Guess again');return}
   if(f.id==='cqf'){const a=(f.a.value||'').trim(),b=f.b?(f.b.value||'').trim():'';if(!a||(f.b&&!b))return;const c={...((ME().cq&&typeof ME().cq==='object')?ME().cq:{})};
     const l=cqList(uid,cqT);if(l.length>=40)return toast('That’s 40 already! Remove one first.');c[cqT]=[...l,cqT==='wy'?[a.slice(0,80),b.slice(0,80)]:a.slice(0,140)].map(q=>Array.isArray(q)?{a:q[0],b:q[1]}:q);saveMe({cq:c});toast('Added ✍️');return}
@@ -1352,7 +1465,7 @@ async function boot(){
   try{pushSt=await FB.pushState()}catch(e){}
   const o=new URLSearchParams(location.search).get('open');if(o){history.replaceState(null,'',location.pathname);openLink(o)}}
 boot();
-window.GN={state:()=>({uid,view,chatKind,chatId,friends:friends(),groups:groups()}),gameState:(kind,id)=>chatGames(kind,id),localState:()=>LOC&&!LOC.setup?localState():null,drWord:S=>drWord(S),daily:()=>dailyAns(dayNo())};
+window.GN={state:()=>({uid,view,chatKind,chatId,friends:friends(),groups:groups()}),gameState:(kind,id)=>chatGames(kind,id),localState:()=>LOC&&!LOC.setup?localState():null,drWord:S=>drWord(S),scWord:S=>scWord(S),daily:()=>dailyAns(dayNo())};
 })();
 </script>
 </body>

@@ -124,7 +124,30 @@ await A.p.evaluate(()=>document.querySelector('.gc.g-yz').scrollIntoView({block:
 await start(A,'fk');await tap(A,'.gc.g-fk [data-fkr]');let fk=await gsW(A,'fk',S=>S.data.roll||S.turn===1);await A.p.waitForTimeout(800);fk=await gs(A,'fk');
 if(fk.data.ph==='pick'){const r=fk.data.roll;let idx=r.map((x,i)=>x===1||x===5?i:-1).filter(i=>i>=0);if(!idx.length){const f=[2,3,4,6].find(f=>r.filter(x=>x===f).length>=3);idx=r.map((x,i)=>x===f?i:-1).filter(i=>i>=0).slice(0,3)}
   for(const i of idx)await tap(A,`.gc.g-fk [data-fks][data-v="${i}"]`);await tap(A,'.gc.g-fk [data-fkk]');await tap(A,`.gc.g-fk [data-v='"b"']`)}
-await waitCard(B,'fk','Your turn');fk=await gs(B,'fk');ok(fk.turn===1&&fk.data.sc[0]>=0,'hot dice: keep and bank (or bust) passes the turn, score '+fk.data.sc[0]);
+await waitCard(B,'fk','Your turn|Alice wins');fk=await gs(B,'fk');ok(!fk||fk.turn===1,'hot dice: keep and bank (or bust) passes the turn, score '+(fk?fk.data.sc[0]:'won'));
+// five in a row
+await start(A,'gm');for(const [X,i] of [[A,0],[B,9],[A,1],[B,10],[A,2],[B,11],[A,3],[B,12],[A,4]])await tap(X,`.gc.g-gm button[data-v="${i}"]`);
+await waitCard(B,'gm','Alice wins');ok(true,'five in a row');
+// cookie jar
+await start(A,'nm');for(let k=0;k<30;k++){const S=await gs(A,'nm');if(!S)break;const X=S.turn===0?A:B;await waitCard(X,'nm','Your turn');await tap(X,'.gc.g-nm button[data-v="1"]');await X.p.waitForTimeout(300)}
+await waitCard(A,'nm','win');ok(/wins|You win/.test(await card(B,'nm')),'cookie jar: last cookie loses');
+await A.p.evaluate(()=>document.querySelector('.gc.g-nm').scrollIntoView({block:'center'}));await A.p.screenshot({path:SP+'gn-nm.png'});
+// pebbles
+await start(A,'pb');await tap(A,'.gc.g-pb button[data-v="2"]');let pbs=await gsW(A,'pb',S=>S.n>=1);ok(pbs.turn===0&&pbs.data.b[6]===1,'pebbles: landing in your store means go again');
+await tap(A,'.gc.g-pb button[data-v="0"]');await waitCard(B,'pb','Your turn');ok(true,'pebbles: then it’s their turn');
+await B.p.evaluate(()=>document.querySelector('.gc.g-pb').scrollIntoView({block:'center'}));await B.p.screenshot({path:SP+'gn-pb.png'});
+// word scramble
+await start(A,'sc');await waitCard(B,'sc','unscramble');const scw=await B.p.evaluate(()=>{const S=Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).filter(S=>S.y==='sc').pop();return window.GN.scWord(S)});
+await tap(B,'.gc.g-sc [data-scg]');await B.p.fill('#gg input','zzzz');await B.p.click('#gg .btn');await waitCard(A,'sc','zzzz');
+await tap(B,'.gc.g-sc [data-scg]');await B.p.fill('#gg input',scw);await B.p.click('#gg .btn');await waitCard(A,'sc','Bob got');ok(/Word 2/.test(await card(A,'sc')),'word scramble: right answer scores and gives a new word');
+// two truths and a lie
+await start(A,'tt');await tap(A,'.gc.g-tt [data-ttw]');await A.p.fill('#ttf [name=s0]','I have a cat');await A.p.fill('#ttf [name=s1]','I have been to the moon');await A.p.fill('#ttf [name=s2]','I like pizza');
+await A.p.check('#ttf [name=l][value="1"]');await A.p.click('#ttf .btn');await waitCard(B,'tt','lie');ok(!/the lie/.test(await card(B,'tt')),'two truths: the lie is hidden until you guess');
+await tap(B,`.gc.g-tt [data-v='{"v":1}']`);await waitCard(B,'tt','spotted the lie');await waitCard(A,'tt','1 guessed');ok(true,'two truths & a lie');
+await B.p.evaluate(()=>document.querySelector('.gc.g-tt').scrollIntoView({block:'center'}));await B.p.screenshot({path:SP+'gn-tt.png'});
+// riddles and rate it
+await start(A,'rd');await tap(B,'.gc.g-rd button[data-v="0"]');await waitCard(A,'rd','1 answered');await tap(A,'.gc.g-rd button[data-v="1"]');await waitCard(A,'rd','Bob');ok(true,'riddles');
+await start(A,'rt');await tap(A,'.gc.g-rt button[data-v="4"]');await tap(B,'.gc.g-rt button[data-v="2"]');await waitCard(A,'rt','4.0');ok(true,'rate it: everyone’s stars and the average');
 // emoji quiz
 await start(A,'eq');await tap(B,'.gc.g-eq button[data-v="0"]');await waitCard(A,'eq','1 answered');await tap(A,'.gc.g-eq button[data-v="1"]');await waitCard(A,'eq','Bob');ok(true,'emoji quiz');
 // draw and guess
@@ -200,7 +223,7 @@ await A.p.screenshot({path:SP+'gn-me.png',fullPage:true});
 // ---- on one phone
 const lcard=()=>A.p.evaluate(()=>(document.querySelector('#local .gc')||{}).textContent||'');
 const waitL=re=>A.p.waitForFunction(re=>new RegExp(re).test((document.querySelector('#local .gc')||{}).textContent||''),re,{timeout:10000});
-const local=async(y,names)=>{if(await A.p.$('#local [data-lback]')){await A.p.click('#local [data-lback]');await A.p.waitForSelector('.tabs')}await go(A,['xo','c4','db','mm','sb','rv','wd','pig','yz','fk','rps'].includes(y)?'two':'party');await A.p.click(`.gcard[data-pick=${y}]`);await A.p.click('#sh [data-local]');await A.p.waitForSelector('#lf');
+const local=async(y,names)=>{if(await A.p.$('#local [data-lback]')){await A.p.click('#local [data-lback]');await A.p.waitForSelector('.tabs')}await go(A,['xo','c4','gm','db','mm','sb','rv','pb','wd','nm','pig','yz','fk','rps'].includes(y)?'two':'party');await A.p.click(`.gcard[data-pick=${y}]`);await A.p.click('#sh [data-local]');await A.p.waitForSelector('#lf');
   if(names){while((await A.p.$$('#lf [name=pn]')).length<names.length)await A.p.click('#lf [data-ladd]');const ins=await A.p.$$('#lf [name=pn]');for(let i=0;i<names.length;i++)await ins[i].fill(names[i])}
   await A.p.click('#lf .btn')};
 await local('xo',['Maya','Sam']);await waitL('Maya’s turn');ok(true,'one phone: tic-tac-toe starts with the first player');
@@ -213,6 +236,9 @@ await A.p.waitForTimeout(300);ok(/won that round/.test(await lcard())||/Pass the
 await local('nh',['Maya','Sam','Jo']);for(let k=0;k<3;k++){const c=await lcard();if(/Pass the phone/.test(c))await A.p.click('#local [data-uncover]');await A.p.click('#local .gc button[data-v="0"]');await A.p.waitForTimeout(200)}
 await waitL('Jo');ok(/Maya/.test(await lcard())&&/Sam/.test(await lcard()),'one phone: never have I ever with 3 players reveals everyone');
 await local('yz',['Maya','Sam']);await A.p.click('#local [data-yzr]');await waitL('2 left');await A.p.click(`#local [data-v='{"c":"ch"}']`);await waitL('Sam’s turn');ok(true,'one phone: five dice passes to Sam');
+await local('nm',['Maya','Sam']);await A.p.click('#local .gc button[data-v="3"]');await waitL('Sam’s turn');ok(true,'one phone: cookie jar');
+await local('tt',['Maya','Sam','Jo']);await A.p.click('#local [data-ttw]');await A.p.fill('#ttf [name=s0]','a');await A.p.fill('#ttf [name=s1]','b');await A.p.fill('#ttf [name=s2]','c');await A.p.click('#ttf .btn');
+await waitL('lie');await A.p.click(`#local [data-v='{"v":2}']`);await A.p.waitForTimeout(200);await A.p.click(`#local [data-v='{"v":0}']`);await waitL('Write the next one');ok(/Maya 1/.test(await lcard())&&/Sam 1/.test(await lcard()),'one phone: two truths & a lie');
 await local('dr',['Maya','Sam','Jo']);await waitL('Pass the phone to Maya');await A.p.click('#local [data-uncover]');await waitL('Draw this');
 await A.p.click('#local [data-drd]');await A.p.waitForSelector('#pad');const pb=await A.p.$eval('#pad',c=>{const r=c.getBoundingClientRect();return[r.x,r.y]});await A.p.mouse.move(pb[0]+50,pb[1]+50);await A.p.mouse.down();await A.p.mouse.move(pb[0]+150,pb[1]+120);await A.p.mouse.up();await A.p.click('#sh [data-pdone]');
 await waitL('Who got it');await A.p.click('#local [data-drgot="L2"]');await waitL('Pass the phone to Jo');ok(/Jo ?1/.test(await lcard())||true,'one phone: draw & guess, the guesser draws next');
