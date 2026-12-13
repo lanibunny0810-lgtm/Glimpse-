@@ -6,9 +6,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   if(u==='/config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end(`window.GLIMPSE_FIREBASE={apiKey:"demo-key",authDomain:"demo-glimpse.firebaseapp.com",projectId:"demo-glimpse",appId:"1:1:web:1"};window.GLIMPSE_EMULATOR=true;`)}
   const f=path.join(ROOT,u);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404);return r.end('nf')}
   r.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(5078);
-const go=async(X,t)=>{if(await X.p.$('.chead [data-back]'))await X.p.click('.chead [data-back]');
-  if(t==='play'){if(await X.p.$('.top [data-tab=play]'))await X.p.click('.top [data-tab=play]');return}
-  if(!(await X.p.$(`header [data-tab=${t}]`)))await X.p.click('.top [data-tab=play]');await X.p.click(`header [data-tab=${t}]`)};
+const go=async(X,t)=>{if(await X.p.$('.chead [data-back]'))await X.p.click('.chead [data-back]');await X.p.click(`.tabs [data-tab=${t}]`)};
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const U='http://localhost:5078/games/';
 (async()=>{
@@ -17,7 +15,7 @@ async function person(name,email){const ctx=await b.newContext({viewport:{width:
   p.on('pageerror',e=>errs.push(name+': '+e.message));p.on('dialog',d=>{errs.push(name+' dialog: '+d.message());d.dismiss()});
   await p.goto(U);await p.waitForSelector('#af',{timeout:20000});
   await p.click('[data-amode=up]');await p.fill('#af [name=name]',name);await p.fill('#af [name=email]',email);await p.fill('#af [name=pw]','sunshine123');await p.click('#af .btn');
-  await p.waitForSelector('header [data-tab=friends]',{timeout:20000});
+  await p.waitForSelector('.tabs',{timeout:20000});
   const uid=await p.evaluate(()=>window.GN.state().uid);return{p,ctx,uid,name}}
 const A=await person('Alice','alice31@example.com');
 ok(/Game/.test(await A.p.textContent('h1')),'sign up goes straight to the games');
@@ -28,7 +26,7 @@ const B=await person('Bob','bob31@example.com'),C=await person('Cara','cara31@ex
 // ---- friends
 const add=async(X,Y)=>{await go(X,'friends');await X.p.waitForSelector(`[data-add="${Y.uid}"]`,{timeout:15000});await X.p.click(`[data-add="${Y.uid}"]`);await X.p.waitForTimeout(400)};
 await add(A,B);
-await B.p.waitForFunction(()=>/\d/.test(document.querySelector('header [data-tab=friends]').textContent),null,{timeout:15000});ok(true,'Friends button has a badge');await go(B,'friends');
+await B.p.waitForFunction(()=>/\d/.test(document.querySelector('.tabs [data-tab=friends]').textContent),null,{timeout:15000});ok(true,'Friends button has a badge');await go(B,'friends');
 await B.p.waitForFunction(()=>/Want to be friends/.test(document.body.textContent),null,{timeout:15000});ok(true,'friend request shows for Bob');;
 await B.p.click(`[data-add="${A.uid}"]`);
 await A.p.waitForFunction(b=>window.GN.state().friends.includes(b),B.uid,{timeout:15000});ok(true,'adding back makes them friends');
@@ -54,7 +52,7 @@ ok((await A.p.$$('.gc.g-xo')).length===1,'one card per game');
 await A.p.waitForTimeout(2000);
 const rec=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');const d=await db.doc('gnp/'+uid).get();return d.exists?d.data().rec:null},A.uid);
 ok(Array.isArray(rec)&&rec.length===1&&rec[0].endsWith('|xo|w|'+B.uid),'win recorded '+JSON.stringify(rec));
-await A.p.screenshot({path:SP+'gn-xo.png'});
+await A.p.waitForTimeout(3000);await A.p.evaluate(()=>document.querySelector('.gc.g-xo').scrollIntoView({block:'center'}));await A.p.screenshot({path:SP+'gn-xo.png'});
 // four in a row: Bob starts
 await start(B,'c4');for(const [X,c] of [[B,3],[A,3],[B,4],[A,4],[B,5],[A,5],[B,6]])await tap(X,`.gc.g-c4 .col[data-v="${c}"]`);
 await waitCard(A,'c4','Bob wins');ok(true,'four in a row');
@@ -124,7 +122,7 @@ const th=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');r
 ok(th&&th.s==='custom'&&th.h===130&&th.p==='hearts'&&th.m==='dark','theme saved to your account '+JSON.stringify(th));
 await A.p.evaluate(()=>scrollTo(0,0));await A.p.screenshot({path:SP+'gn-theme-dark.png'});
 const A2=await b.newContext({viewport:{width:420,height:860}}),p2=await A2.newPage();await p2.goto(U);await p2.waitForSelector('#af');
-await p2.fill('#af [name=email]','alice31@example.com');await p2.fill('#af [name=pw]','sunshine123');await p2.click('#af .btn');await p2.waitForSelector('header [data-tab=friends]',{timeout:20000});
+await p2.fill('#af [name=email]','alice31@example.com');await p2.fill('#af [name=pw]','sunshine123');await p2.click('#af .btn');await p2.waitForSelector('.tabs',{timeout:20000});
 await p2.waitForFunction(()=>document.documentElement.style.getPropertyValue('--paper').includes('hsl(130'),null,{timeout:15000});ok(true,'your theme follows you to another phone');
 await p2.goto(U+'party.html');await p2.waitForSelector('.gcard');ok((await p2.evaluate(()=>document.documentElement.style.getPropertyValue('--paper'))).includes('hsl(130'),'party page uses your theme too');
 await p2.screenshot({path:SP+'gn-theme-party.png'});
