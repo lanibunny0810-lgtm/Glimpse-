@@ -262,6 +262,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .shelf small{font:700 15px Gaegu,cursive;color:var(--soft)}
 .stk{width:54px;height:54px;stroke:#3b2a3f;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(2px 3px 0 rgba(59,42,63,.35))}
 .stk.off{stroke:var(--dot);stroke-dasharray:4 4;filter:none}
+.tdel{display:block;margin:10px 0 0 auto;min-height:34px!important;font-size:15px!important;padding:0 10px}
 .gw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.gw .chip{background:var(--note);color:var(--ink)}.gw .chip.g{background:var(--sun);color:#3b2a3f}
 #ch-cats button{flex:1 1 28%;font-size:19px;padding:8px 6px;transform:none}#ch-cats button:nth-child(even){transform:rotate(1deg)}
 .conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
@@ -556,9 +557,10 @@ const STKC={star:'#ffe27a',heart:'#ff9fb8',bolt:'#8ccdf2',crown:'#ffe27a',rocket
 const sticker=(k,on)=>`<svg viewBox="0 0 60 60" class="stk${on?'':' off'}"><path d="${STKP[k]}" fill="${on?STKC[k]:'none'}"/></svg>`;
 function win(name,g){if(!name)return;const t=Q.tro,r=t[name]=t[name]||{w:0,g:{}};const before=STK.filter(s=>r.w>=s[1]).length;r.w++;r.g[g]=(r.g[g]||0)+1;
   if(name==='Computer'){sfx('bad');return}sfx('win');confetti();const got=STK.filter(s=>r.w>=s[1]);if(got.length>before)setTimeout(()=>toast(`${name} unlocked a sticker: ${got[got.length-1][0]}!`),1400)}
-let troSure=false;
-function troDraw(){const rows=Object.entries(Q.tro).sort((a,b)=>b[1].w-a[1].w);
-  $('tro').innerHTML=rows.length?rows.map(([n,r],i)=>`<div class="tcard"><div class="tape"></div><div class="thead"><b>${i===0?'👑 ':''}${esc(n)}</b><span class="tw"><em>${r.w}</em> win${r.w===1?'':'s'}</span></div><div class="shelf">${STK.map(([l,need,k])=>`<span title="${esc(l)}: ${need} win${need>1?'s':''}">${sticker(k,r.w>=need)}<small>${esc(l)}</small></span>`).join('')}</div><div class="gw">${Object.entries(r.g).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`<span class="chip${c>=5?' g':''}">${esc(GN[g]||g)} · ${c}</span>`).join('')}</div></div>`).join(''):'<p class="empty">No wins yet. Go play something!</p>';
+let troSure=false,troDel=null;
+function troDraw(){const on=new Set([...S.players.map(p=>p.n),...Q.p,'Computer']),all=Object.entries(Q.tro),rows=all.filter(([n])=>on.has(n)).sort((a,b)=>b[1].w-a[1].w),hid=all.length-rows.length;
+  $('tro').innerHTML=rows.length?rows.map(([n,r],i)=>`<div class="tcard"><div class="tape"></div><div class="thead"><b>${i===0?'👑 ':''}${esc(n)}</b><span class="tw"><em>${r.w}</em> win${r.w===1?'':'s'}</span></div><button type="button" class="lite tdel" data-del="${esc(n)}">${troDel===n?'Tap again to remove':'Remove ✕'}</button><div class="shelf">${STK.map(([l,need,k])=>`<span title="${esc(l)}: ${need} win${need>1?'s':''}">${sticker(k,r.w>=need)}<small>${esc(l)}</small></span>`).join('')}</div><div class="gw">${Object.entries(r.g).sort((a,b)=>b[1]-a[1]).map(([g,c])=>`<span class="chip${c>=5?' g':''}">${esc(GN[g]||g)} · ${c}</span>`).join('')}</div></div>`).join(''):(hid?'<p class="empty">No wins yet for the players on your list.</p>':'<p class="empty">No wins yet. Go play something!</p>');
+  $('tro').insertAdjacentHTML('beforeend',hid?`<p class="note">${hid} player${hid>1?'s':''} who ${hid>1?'are':'is'} no longer on your list ${hid>1?'are':'is'} hidden. Add them back to see their trophies.</p>`:'');
   $('tro-reset').textContent=troSure?'Tap again to clear all trophies':'Clear trophies'}
 
 /* ---------- players ---------- */
@@ -568,11 +570,12 @@ function renderPlayers(){
   $('snd').setAttribute('aria-pressed',!!Q.snd);$('snd').textContent=Q.snd?'Sound on':'Sound off'}
 $('pf').onsubmit=e=>{e.preventDefault();const v=$('pn').value.trim();if(!v)return;if(S.players.some(q=>q.n.toLowerCase()===v.toLowerCase())){toast('That name is taken');return}S.players.push({n:v,p:0,c:0});$('pn').value='';renderPlayers();save()};
 $('pl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.x!=null){const i=+b.dataset.x;S.players.splice(i,1);if(i<S.turn)S.turn--;if(S.turn>=S.players.length)S.turn=0;if(i===S.turn)S.cur=null}
+  if(b.dataset.x!=null){const i=+b.dataset.x,gone=S.players[i].n;S.players.splice(i,1);Q.p=Q.p.map((x,k)=>x===gone?'Player '+(k+1):x);if(i<S.turn)S.turn--;if(S.turn>=S.players.length)S.turn=0;if(i===S.turn)S.cur=null}
   else{const i=+b.dataset.u;if(i>0){const a=S.players;[a[i-1],a[i]]=[a[i],a[i-1]];if(S.turn===i)S.turn--;else if(S.turn===i-1)S.turn++}}
   renderPlayers();save()};
 ['n1','n2'].forEach((id,i)=>$(id).addEventListener('input',e=>{Q.p[i]=e.target.value.trim()||('Player '+(i+1));save()}));
 $('snd').onclick=()=>{Q.snd=!Q.snd;renderPlayers();save();sfx('ok')};
+$('tro').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const n=b.dataset.del;if(troDel!==n){troDel=n;troDraw();setTimeout(()=>{if(troDel===n){troDel=null;if(view==='trophies')troDraw()}},3000);return}delete Q.tro[n];troDel=null;troDraw();save()};
 $('tro-reset').onclick=()=>{if(!troSure){troSure=true;troDraw();setTimeout(()=>{troSure=false;if(view==='trophies')troDraw()},3000);return}Q.tro={};troSure=false;troDraw();save()};
 
 /* custom decks: would you rather, never have I ever, most likely to */
