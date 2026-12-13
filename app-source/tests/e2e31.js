@@ -78,6 +78,30 @@ await tap(A,'.gc.g-wy button[data-v="0"]');await waitCard(A,'wy','Same brain');o
 await start(A,'hm');const word=await A.p.evaluate(()=>Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).find(S=>S.y==='hm').data.w);
 let i=0;for(const ch of [...new Set(word)]){await tap(i++%2?A:B,`.gc.g-hm .kb [data-v='"${ch}"']`);await (i%2?A:B).p.waitForTimeout(300)}
 await waitCard(A,'hm','saved the balloons');ok(true,'balloon words solved together');
+// ---- new games
+const gs=(X,y)=>X.p.evaluate(y=>Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).filter(S=>S.y===y&&!S.over).pop(),y);
+// sea battle: a hit fires again, a miss passes the turn
+await start(A,'sb');await waitCard(A,'sb','Your turn');let sb=await gs(A,'sb');
+const hitC=sb.data.f[1][0],missC=[...Array(36).keys()].find(i=>!sb.data.f[1].includes(i));
+await tap(A,`.gc.g-sb button[data-v="${hitC}"]`);await waitCard(A,'sb','💥');ok(/Your turn/.test(await card(A,'sb')),'sea battle: a hit shows 💥 and you go again');
+await tap(A,`.gc.g-sb button[data-v="${missC}"]`);await waitCard(B,'sb','Your turn');ok(true,'sea battle: a miss passes the turn');
+await B.p.screenshot({path:SP+'gn-sb.png'});
+// flip
+await start(A,'rv');await tap(A,'.gc.g-rv button[data-v]');await waitCard(B,'rv','Your turn');await tap(B,'.gc.g-rv button[data-v]');await waitCard(A,'rv','Your turn');
+const rv=await gs(A,'rv');ok(rv.data.b.filter(x=>x>=0).length===6,'flip: discs placed and flipped');
+await A.p.screenshot({path:SP+'gn-rv.png'});
+// pig
+await start(A,'pig');await tap(A,'.gc.g-pig [data-pig]');await A.p.waitForTimeout(800);
+let pg=await gs(A,'pig');if(pg.data.tt>0)await tap(A,'.gc.g-pig [data-v=\'"h"\']');
+await waitCard(B,'pig','Your turn');pg=await gs(B,'pig');ok(pg.data.sc[0]+0>=0&&pg.turn===1,'pig: roll, then keep (or bust) passes the turn');
+// trivia
+await start(A,'tv');await tap(B,'.gc.g-tv button[data-v="0"]');await waitCard(A,'tv','1 answered');await tap(A,'.gc.g-tv button[data-v="1"]');
+await waitCard(A,'tv','Bob');await tap(A,'.gc.g-tv [data-v^=\'{"q"\']');await waitCard(B,'tv','Question 2');ok(true,'trivia: answers show after you answer, then the next question');
+// never have I ever
+await start(A,'nh');await tap(B,'.gc.g-nh button[data-v="0"]');await waitCard(A,'nh','your go');await tap(A,'.gc.g-nh button[data-v="1"]');await waitCard(A,'nh','Bob');ok(true,'never have I ever');
+// most likely to
+await start(A,'ml');await tap(A,`.gc.g-ml button[data-v='"${B.uid}"']`);await tap(B,`.gc.g-ml button[data-v='"${B.uid}"']`);await waitCard(A,'ml','2 votes');ok(/👑/.test(await card(A,'ml')),'most likely to: votes and a crown');
+await A.p.screenshot({path:SP+'gn-ml.png'});
 // truth or dare
 await A.p.click('.chead [data-games]');await A.p.click('#sh [data-heat="1"]');await A.p.click('#sh [data-startin=td]');
 await waitCard(B,'td','truth or dare');await tap(B,'.gc.g-td [data-td=t]');await waitCard(B,'td','Truth');await tap(B,'.gc.g-td [data-td=ok]');
