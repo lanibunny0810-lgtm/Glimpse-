@@ -6,7 +6,7 @@ import {initializeApp} from 'firebase/app';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,GoogleAuthProvider,
   signInWithPopup,signInWithRedirect,getRedirectResult,signOut,updateProfile,sendPasswordResetEmail,sendEmailVerification,connectAuthEmulator,reauthenticateWithCredential,reauthenticateWithPopup,EmailAuthProvider,deleteUser} from 'firebase/auth';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,doc,collection,setDoc,getDoc,
-  onSnapshot,deleteDoc,Bytes,connectFirestoreEmulator,waitForPendingWrites,arrayUnion,arrayRemove} from 'firebase/firestore';
+  onSnapshot,deleteDoc,Bytes,connectFirestoreEmulator,waitForPendingWrites,arrayUnion,arrayRemove,query,where} from 'firebase/firestore';
 import {getMessaging,getToken,deleteToken,isSupported as messagingSupported} from 'firebase/messaging';
 
 const CFG=window.GLIMPSE_FIREBASE;
@@ -73,7 +73,10 @@ if(configured){
       push:(f,vals)=>settle(setDoc(r,{[f]:arrayUnion(...vals)},{merge:true}).catch(e=>{throw errCode(e)}),15000),
       onSnapshot:(cb,err)=>onSnapshot(r,s=>cb(snapDoc(s)),e=>err&&err(errCode(e)))}},
     collection(path){const r=collection(fs,path);return{
-      onSnapshot:(cb,err)=>onSnapshot(r,{includeMetadataChanges:true},q=>cb({docs:q.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()})),metadata:{fromCache:q.metadata.fromCache}}),e=>err&&err(errCode(e)))}}};
+      onSnapshot:(cb,err)=>onSnapshot(r,{includeMetadataChanges:true},q=>cb({docs:q.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()})),metadata:{fromCache:q.metadata.fromCache}}),e=>err&&err(errCode(e)))}},
+    // documents in `path` whose array field `f` contains `v` (used by shared albums: members list)
+    whereHas(path,f,v){const r=query(collection(fs,path),where(f,'array-contains',v));return{
+      onSnapshot:(cb,err)=>onSnapshot(r,q=>cb({docs:q.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()}))}),e=>err&&err(errCode(e)))}}};
 
   /* ---- assets: blobs stored as ~700 KB chunks in Firestore ---- */
   const CH=700*1024;

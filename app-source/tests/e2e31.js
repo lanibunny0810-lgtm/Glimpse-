@@ -10,9 +10,9 @@ const go=async(X,t)=>{if(await X.p.$('.chead [data-back]'))await X.p.click('.che
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const U='http://localhost:5078/games/';
 (async()=>{
-const b=await chromium.launch();const errs=[];fs.mkdirSync(SP,{recursive:true});
+const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']});const errs=[];fs.mkdirSync(SP,{recursive:true});
 async function person(name,email){const ctx=await b.newContext({viewport:{width:420,height:860}});const p=await ctx.newPage();
-  p.on('pageerror',e=>errs.push(name+': '+e.message));p.on('dialog',d=>{errs.push(name+' dialog: '+d.message());d.dismiss()});
+  p.on('pageerror',e=>errs.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).join(' < ')));p.on('dialog',d=>{errs.push(name+' dialog: '+d.message());d.dismiss()});
   await p.goto(U);await p.waitForSelector('#af',{timeout:20000});
   await p.click('[data-amode=up]');await p.fill('#af [name=name]',name);await p.fill('#af [name=email]',email);await p.fill('#af [name=pw]','sunshine123');await p.click('#af .btn');
   await p.waitForSelector('.tabs',{timeout:20000});
@@ -159,6 +159,27 @@ await B.p.evaluate(()=>document.querySelector('.gc.g-dr').scrollIntoView({block:
 const dw0=await B.p.evaluate(()=>{const S=Object.values(window.GN.gameState(window.GN.state().chatKind,window.GN.state().chatId)).filter(S=>S.y==='dr').pop();return window.GN.drWord(S)});
 await tap(B,'.gc.g-dr [data-drg]');await B.p.fill('#gg input','pancake?');await B.p.click('#gg .btn');await waitCard(A,'dr','pancake');
 await tap(B,'.gc.g-dr [data-drg]');await B.p.fill('#gg input',dw0);await B.p.click('#gg .btn');await waitCard(B,'dr','Your turn to draw');await waitCard(A,'dr','guessed');ok(true,'draw & guess: right guess, guesser draws next');
+// ---- this round: dominoes, sea battle+, mini golf, story time, replays, voice notes
+const gs2=(X,y)=>X.p.evaluate(y=>{const s=window.GN.state();return Object.values(window.GN.gameState(s.chatKind,s.chatId)).filter(S=>S.y===y).pop()||null},y);
+await start(A,'do');await waitCard(B,'do','Waiting for Alice|Your turn');ok(true,'dominoes in chat');
+for(let k=0;k<6;k++)for(const X of [A,B]){if(await X.p.$('.gc.g-do button[data-gm]:not([data-quit])')){await X.p.locator('.gc.g-do button[data-gm]:not([data-quit])').first().click({timeout:3000}).catch(()=>{});await X.p.waitForTimeout(900)}}
+{const S=await gs2(A,'do');ok(S&&S.data.line.length>=3,'dominoes: tiles go on the line '+(S&&S.data.line.length))}
+await start(A,'sp');await waitCard(A,'sp','Your turn|Waiting');
+{await A.p.waitForTimeout(1500);const mover=(await A.p.$('.gc.g-sp [data-spm]'))?A:B;
+  await mover.p.click(`.gc.g-sp [data-spm$="|b"]`);await mover.p.waitForTimeout(300);await tap(mover,'.gc.g-sp button[data-gm][data-v="107"]');await mover.p.waitForTimeout(1200);
+  const T=await gs2(A,'sp');ok(T&&T.n>=1&&T.data.pw.some(p=>p[0]===0),'sea battle+: a bomb was used')}
+await start(B,'gl');await waitCard(B,'gl','Hole 1');
+{const svg=await B.p.$('.gc.g-gl svg.glc');const bx=await svg.boundingBox();await B.p.mouse.click(bx.x+bx.width*.8,bx.y+bx.height*.5);
+  await tap(B,'.gc.g-gl .nmb button[data-gm]');await A.p.waitForTimeout(1500);const S=await gs2(A,'gl');ok(S&&S.n>=1&&S.data.st[0][0]===1,'mini golf: a putt counts as a shot')}
+await start(A,'st');await waitCard(B,'st','.');
+await B.p.fill('.gc.g-st .stf input','Once upon a time a frog wanted pizza.');await B.p.click('.gc.g-st .stf .btn');
+await waitCard(A,'st','frog wanted pizza');ok(true,'story time: lines show for everyone');
+ok(!(await B.p.$('.gc.g-st .stf')),'story time: you can’t add two lines in a row');
+await A.p.evaluate(()=>document.querySelector('.gc.g-xo').scrollIntoView({block:'center'}));
+await tap(A,'.gc.g-xo [data-replay]');await A.p.waitForFunction(()=>/Replay/.test(document.querySelector('#sh').textContent),null,{timeout:5000});ok(/The start/.test(await A.p.textContent('#sh')),'replay starts at the beginning');
+await A.p.screenshot({path:SP+'gn-replay.png'});await A.p.click('#sh [data-close]');
+await A.p.click('[data-voice]');await A.p.waitForTimeout(1500);await A.p.click('[data-voice]');
+await B.p.waitForSelector('#msgs audio',{timeout:20000}).then(()=>ok(true,'voice note arrives'),()=>ok(false,'voice note arrives'));
 // reactions
 await tap(A,'.gc.g-dr [data-rxo]');await tap(A,'.gc.g-dr .rxp [data-e="🔥"]');await B.p.waitForFunction(()=>/🔥/.test(document.querySelector('.gc.g-dr .rxs').textContent),null,{timeout:15000});ok(true,'reactions on game cards');
 await B.p.click('.bub[data-rxo]');await B.p.click('.rxp [data-e="😂"]');await A.p.waitForFunction(()=>[...document.querySelectorAll('.m .rxs')].some(x=>/😂/.test(x.textContent)),null,{timeout:15000});ok(true,'reactions on messages');
@@ -212,7 +233,7 @@ await go(B,'friends');await B.p.waitForSelector(`.avf.fr-hearts`,{timeout:15000}
 await A.p.screenshot({path:SP+'gn-me2.png',fullPage:true});
 await go(A,'two');await A.p.waitForSelector('.gcard[data-pick=yz]');await A.p.screenshot({path:SP+'gn-tab-two.png'});
 await go(A,'party');await A.p.waitForSelector('.gcard[data-pick=dr]');await A.p.screenshot({path:SP+'gn-tab-party.png'});
-await go(A,'play');await A.p.waitForSelector('.item.kind');ok(!(await A.p.$('.gcard[data-pick]')),'home tab is not crowded: games moved to their own tabs');await A.p.screenshot({path:SP+'gn-tab-home.png',fullPage:true});
+await go(A,'play');await A.p.waitForSelector('.item.kind');ok(!!(await A.p.$('.weekc')),'weekly challenge card on Home');ok(!(await A.p.$('.gcard[data-pick]')),'home tab is not crowded: games moved to their own tabs');await A.p.screenshot({path:SP+'gn-tab-home.png',fullPage:true});
 // ---- me
 await go(C,'me');await C.p.click('[data-av="🦄"]');
 await A.p.waitForFunction(c=>/🦄/.test(document.body.innerHTML),C.uid,{timeout:15000}).catch(()=>{});
@@ -293,7 +314,15 @@ await A.p.click('[data-mwback]');
 await go(B,'friends');await B.p.waitForTimeout(800);await B.p.click(`[data-friend="${A.uid}"]`).catch(async()=>{await B.p.click('.list .item >> nth=0')});
 await B.p.waitForSelector('[data-mwworld]',{timeout:10000}).then(()=>ok(true,'friend sees Visit their world'),()=>ok(false,'friend sees Visit their world'));
 await B.p.click('#sh [data-mwworld]');await B.p.waitForSelector('#world');ok(/Pip/.test(await B.p.textContent('#world'))&&!(await B.p.$('#world [data-mwnew]'))&&!!(await B.p.$('#world .mwpet')),'visiting a friend\'s world (look only)');
-await B.p.screenshot({path:SP+'gn-world-visit.png'});await B.p.click('[data-mwback]');
+await B.p.screenshot({path:SP+'gn-world-visit.png'});
+// gifts: Bob (visiting) leaves tulips; Alice gets them next time she opens her world
+await B.p.click('#world [data-mwgifts]');await B.p.waitForSelector('#sh [data-mwgive=flowers]');await B.p.click('#sh [data-mwgive=flowers]');
+await B.p.waitForFunction(()=>/Gift sent/.test(document.body.textContent),null,{timeout:10000}).then(()=>ok(true,'gift sent'),()=>ok(false,'gift sent'));
+await A.p.waitForTimeout(2500);const gi0=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')).items.length);
+await go(A,'play');await A.p.click('[data-mwworld=""]');await A.p.waitForSelector('#world');await A.p.waitForTimeout(1500);
+{const w=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(w.gc.length===1&&w.items.length===gi0+1,'gift arrives in your world once '+w.gc.length+' '+w.items.length)}
+await A.p.click('[data-mwback]');
+await B.p.click('[data-mwback]');
 // ---- profile picture
 await go(A,'me');await A.p.waitForSelector('[data-pickpic]');
 const png=await A.p.evaluate(()=>{const c=document.createElement('canvas');c.width=300;c.height=200;const x=c.getContext('2d');x.fillStyle='#e85';x.fillRect(0,0,300,200);x.fillStyle='#38c';x.fillRect(100,50,100,100);return c.toDataURL('image/png').split(',')[1]});

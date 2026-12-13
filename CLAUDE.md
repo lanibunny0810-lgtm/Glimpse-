@@ -63,6 +63,12 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   "owner|postId"), `dr` (drafts: finished photo + caption). Always write it through `writeSelf(patch)`, which
   rewrites your doc and the copies for everyone affected.
 - `push/{uid}`: notification tokens.
+- `albums/{id}` {o owner, n name, m members (owner included), ph:[{id,img,u,t}], t}: shared albums (code under "shared albums",
+  Profile → 📚 Shared albums). Read with `DB.whereHas('albums','m',uid)` (adapter: array-contains query). Members add photos
+  with `push` (arrayUnion); only the owner changes members (anyone may remove just themselves) or deletes. Needs the albums rules.
+- `people/{uid}.cd`: countdowns `[{n, d:'YYYY-MM-DD', e emoji from CDE, y yearly}]` (≤6, `cdCard()` on the profile).
+  "On this day" (`otdCard()`) is worked out on the phone from your own posts; hidden for the day via localStorage `glimpse-otd`.
+  Small profile forms (`#cdf`, `#albf`) keep their typed values across redraws (`keepForms()`).
 - Messages `{id,text,k,a,d,w,c,t}` plus optional `p` (photo blob), `r` ({id,s,u}: the message being replied to) and
   `gc` ({id,k}: group call card). New fields must be added in `cleanMsgs`. Reactions are `rx:{msgId: emoji}` on your
   own side of the chat (`dms/{me}/to/{them}`, `gmsg/{me}/g/{key}`); keep `rx` (and `gcall`) when you `.set()` those docs.
@@ -137,7 +143,17 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - Offline: sw.js precaches the games pages and fonts. Signed in and offline, the app opens from Firestore's cache with a
   "You're offline" note. With no account (or stuck loading offline) "📴 Play offline" starts guest mode (`GUEST`, uid 'guest'):
   one-phone games, party games and the daily word only, saved in localStorage `gn-guest`, no tabs.
-- Test: `tests/e2e31.js`.
+- More games (code from "dominoes" on): `do` dominoes (v = tile*2+side, -1 draw, -2 pass), `sp` sea battle+ (v 100+i bomb 2×2,
+  200+i radar, one of each per player), `gl` mini golf (`GLH` holes; the mover runs `glSim()` and sends {a,p,x,y,n}), `st` story
+  time (free game, `STQ` prompts, lines can't be added twice in a row).
+- Weekly challenge (`WCH`, `weekCh()`, Home card): finishing saves the week number in `gnp.wc`. Tournaments (bracket of one-phone
+  games, localStorage `gn-tour`; a champion bumps `ct.tn`). ▶ Replay on finished chat games (`replaySheet()`).
+- Voice notes in Game Night chats: 🎤 in the composer, message `{x:'🎤 Voice note', au:{p blob, d seconds}}` (`okAu`).
+- My World extras: jobs (`MWJOB`, pay day in `mwDaily()`), school, birthdays, seasons/weather/holidays (`mwSeason`, `mwWeather`,
+  `mwHoliday`), outfits/shoes/hair (`MWOT`, `MWSH`), babies for best-friend grown-ups (`pa` parents), pet tricks (`pet.px`),
+  rooms inside homes (`r` {w,p,f,fu}, `mwRoomSheet`), daily gift (`dg`), fishing and apple catch (≤80 coins a day, `mg`).
+  Gifts from visitors are DMs with `gf` {c coins, it item}; `mwClaim` collects them once (`gc` claimed ids).
+- Test: `tests/e2e31.js` (Glimpse's new bits: `tests/e2e32.js`).
 
 ## Account safety and privacy
 
