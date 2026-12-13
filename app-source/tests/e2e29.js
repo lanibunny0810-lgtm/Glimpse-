@@ -52,7 +52,8 @@ await P2.p.waitForSelector('#msgs [data-tod=t]',{timeout:15000});ok(true,'then t
 ok(/chickened out 🐔/.test(await P2.p.textContent('#msgs')),'card says they chickened out');
 await P2.p.screenshot({path:SP+'tod-group.png'});
 // busy: starting another game while one is going
-await B.p.click('#ghead [data-todgo]');ok(!(await B.p.$('#todsh')),'can’t start a second game while one is going');
+await B.p.click('#ghead [data-todgo]');await B.p.click('#todsh [data-todl="1"]');await B.p.waitForTimeout(500);
+ok(!(await B.p.$('#todsh'))&&(await B.p.$$eval('#msgs .todc',e=>e.length))===(await A.p.$$eval('#msgs .todc',e=>e.length)),'can’t start a second truth or dare while one is going');
 await P2.p.click('#msgs [data-tod=end]');
 await A.p.waitForFunction(()=>/Game over/.test(([...document.querySelectorAll('#msgs .todc')].pop()||{}).textContent||''),null,{timeout:15000});
 const sc=await A.p.evaluate(()=>[...document.querySelectorAll('#msgs .todc')].pop().textContent);
