@@ -65,6 +65,11 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - Messages `{id,text,k,a,d,w,c,t}` plus optional `p` (photo blob), `r` ({id,s,u}: the message being replied to) and
   `gc` ({id,k}: group call card). New fields must be added in `cleanMsgs`. Reactions are `rx:{msgId: emoji}` on your
   own side of the chat (`dms/{me}/to/{them}`, `gmsg/{me}/g/{key}`); keep `rx` (and `gcall`) when you `.set()` those docs.
+- Truth or dare (🎲 in any chat header, code under "truth or dare (in chats)"): the game is only messages with a `td`
+  field, so it needs no rules. `{s:'turn',to,l,p?}` asks `to` (p = how the sender's own turn ended: ok/out),
+  `{s:'card',k:'t'|'d',x,n,l}` is the prompt they drew, `{s:'end',l}` shows scores. `l` = heat 0–2. Only the newest
+  `td` message in a chat has buttons. Prompts live in `TOD` (`*` = another player's first name); a `text` fallback is
+  stored too so older app versions still show something.
 - Stories can carry `poll` {q, o:[a,b]} or `ask` {q}. Votes go in `stv/{owner}/v/{viewer}.vote[storyId]` (only the owner
   sees results; `recordView` uses merge so votes survive). Answers to a question arrive as a chat message.
 - `reports/{id}`: reports from users; only the owner (`admin/owner.uid`, claimed once via the `?owner=1` link →
