@@ -448,7 +448,7 @@ const chatList=()=>{const out=[];
 const chatName=(kind,id)=>kind==='dm'?nameOf(id):((groups()[id]||{}).name||'Group');
 const chatOk=(kind,id)=>kind==='dm'?isFriend(id):!!groups()[id];
 
-async function send(kind,id,m){if(!chatOk(kind,id))return toast('You can only chat with friends.');
+async function send(kind,id,m){if(GUEST)return toast('Sign in to play with friends in chats.');if(!chatOk(kind,id))return toast('You can only chat with friends.');
   const ms=chatMsgs(kind,id);m.id=rid();m.t=Math.max(Date.now(),(ms.length?ms[ms.length-1].t:0)+1);
   const path=kind==='dm'?`gnc/${uid}/to/${id}`:`gngm/${id}/from/${uid}`;
   const store=kind==='dm'?(mine[id]=mine[id]||{}):((grp[id]=grp[id]||{})[uid]=grp[id][uid]||{});
@@ -469,7 +469,14 @@ function markRead(){if(view!=='chat'||document.hidden||!chatOk(chatKind,chatId))
 
 /* ---------- my Game Night profile ---------- */
 const ME=()=>gnp[uid]||{};
-function saveMe(patch){gnp[uid]={...ME(),...patch};render();return DB.doc('gnp/'+uid).merge(patch).catch(e=>{if(e&&e.code==='permission_denied'){rulesOff=true;render()}})}
+/* offline mode without an account: one-phone games, party games and the daily word; saved on this phone only */
+let GUEST=false;
+function startGuest(){GUEST=true;uid='guest';let g={};try{g=JSON.parse(ls.get('gn-guest')||'{}')||{}}catch(e){}
+  people={guest:{name:'You',handle:'',following:[]}};gnp={guest:g};mine={};theirs={};grp={};peopleReady=true;needJoin=false;denied=false;view='play';lastTab='play';app.dataset.k='';closeSheet();draw()}
+const offNote=()=>GUEST?`<div class="banner">📴 <b>Offline mode.</b> Play together on one phone, the party games and the daily word. Nothing here needs the internet. ${navigator.onLine?'<button class="lite" data-signin>Sign in to play with friends</button>':''}</div>`:
+  !navigator.onLine?`<div class="banner">📴 <b>You’re offline.</b> One-phone games, party games and the daily word still work. Chat moves send when you’re back online.</div>`:'';
+function saveMe(patch){if(GUEST){gnp.guest={...ME(),...patch};ls.set('gn-guest',JSON.stringify(gnp.guest));render();return Promise.resolve()}
+  gnp[uid]={...ME(),...patch};render();return DB.doc('gnp/'+uid).merge(patch).catch(e=>{if(e&&e.code==='permission_denied'){rulesOff=true;render()}})}
 const recs=()=>recsOf(uid);
 let recQ=[],recT=0;
 function record(S){if(!GAMES[S.y].scored||!S.pl.includes(uid)||S.pl.length<2)return;const have=new Set(recs().map(r=>r.id).concat(recQ.map(s=>s.split('|')[0])));if(have.has(S.id))return;
@@ -824,8 +831,8 @@ function tabs(){const un=chatList().reduce((a,c)=>a+(c.un?1:0),0),rq=requests().
   const b=(k,e,l,n)=>`<button data-tab="${k}" ${view===k?'aria-current="page"':''}><span aria-hidden="true">${e}</span>${l}${n?`<i class="dot" aria-label="${n} new">${n}</i>`:''}</button>`;
   return`<nav class="tabs" aria-label="Game Night">${b('play','🎲','Play',yt)}${b('chats','💬','Chats',un)}${b('friends','👯','Friends',rq)}${b('me','⭐','Me',0)}</nav>`}
 function playView(){const yt=yourTurns(),un=chatList().reduce((a,c)=>a+(c.un?1:0),0),rq=requests().length;
-  return`<div class="wrap"><header><h1>Game <span class="or">night</span></h1><button class="lite" data-tab="me" aria-label="Me" style="border:0;box-shadow:none;padding:0;background:transparent">${av(uid)}</button></header>
-  <p class="sub">Play with your Glimpse friends, then chat about it. Or pass one phone around.</p>${rulesNote()}
+  return`<div class="wrap"><header><h1>Game <span class="or">night</span></h1>${GUEST?'':`<button class="lite" data-tab="me" aria-label="Me" style="border:0;box-shadow:none;padding:0;background:transparent">${av(uid)}</button>`}</header>
+  <p class="sub">${GUEST?'Pass one phone around and play!':'Play with your Glimpse friends, then chat about it. Or pass one phone around.'}</p>${offNote()}${rulesNote()}
   ${(()=>{const x=myDW(),done=dwDone(x),won=x.g.includes(dailyAns(x.d)),st=+((ME().dw||{}).st)||0;return`<div class="list" style="margin-top:18px"><button class="item daily" data-daily><span class="av">🔤</span><span class="mid"><b>Daily word</b><small>${done?(won?`Solved in ${x.g.length}! 🔥 ${st} day streak`:'Missed it. New word tomorrow'):x.g.length?`${6-x.g.length} tries left`:'Today’s word is waiting'}</small></span><span class="end">${done?'✓':'Play ➜'}</span></button></div>`})()}
   ${yt.length?`<h2 class="sect">Your turn!</h2><div class="list" style="margin-top:22px">${yt.slice(0,6).map(({c,S})=>`<button class="item turnit" data-open="${c.kind}:${esc(c.id)}">${c.kind==='dm'?av(c.id):'<span class="av">👯</span>'}<span class="mid"><b>${GAMES[S.y].em} ${GAMES[S.y].name}</b><small>with ${esc(c.name)} · ${ago(S.lt)}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>`:''}
   ${(()=>{const wo=waitingOn().slice(0,6);return wo.length?`<h2 class="sect">Waiting on friends</h2><div class="list" style="margin-top:22px">${wo.map(({c,S,w})=>`<div class="item">${av(w)}<span class="mid"><b>${GAMES[S.y].em} ${GAMES[S.y].name}</b><small>${esc(first(w))}’s turn · ${ago(S.lt)}${c.kind==='group'?' · '+esc(c.name):''}</small></span>${canNudge(S)?`<button class="lite" data-nudge="${c.kind}:${esc(c.id)}|${S.id}">👋 Nudge</button>`:`<button class="lite" data-open="${c.kind}:${esc(c.id)}">Open</button>`}</div>`).join('')}</div>`:''})()}
@@ -887,7 +894,8 @@ function authView(mode){return`<div class="auth"><img class="logo" src="icon-192
   <p class="err" id="aerr" role="alert"></p><button class="btn" style="width:100%">${mode==='up'?'Make my account':'Sign in'}</button>
   <p class="note">${mode==='up'?'This also makes you a Glimpse account, so it works in both apps.':'Already on Glimpse? Use the same email and password.'}</p>
   <div class="row" style="justify-content:space-between"><button type="button" class="linkb" data-amode="${mode==='up'?'in':'up'}">${mode==='up'?'I already have an account':'New here? Make an account'}</button>${mode==='up'?'':'<button type="button" class="linkb" data-forgot>Forgot password?</button>'}</div>
-  <button type="button" class="btn alt" data-google style="width:100%;margin-top:10px">Continue with Google</button></form></div>`}
+  <button type="button" class="btn alt" data-google style="width:100%;margin-top:10px">Continue with Google</button></form>
+  <div class="center" style="margin-top:14px"><button type="button" class="btn" data-guest>📴 Play offline, no account</button><p class="note">Games on one phone, party games and the daily word. Works without internet.</p></div></div>`}
 function joinView(){return`<div class="auth"><h1 class="center">Hi! 👋</h1><form class="panel" id="jf"><span class="tape"></span><h2 style="margin-top:0">What should friends call you?</h2>
   <label class="f">Your name<input type="text" name="name" maxlength="40" required value="${esc(FB.user&&FB.user.displayName||'')}"></label><button class="btn" style="width:100%">Let’s play</button>
   <p class="note">This makes your profile, shared with Glimpse.</p></form></div>`}
@@ -924,7 +932,7 @@ function sheetHTML(){if(!sheet)return'';const x='<button class="x" data-close ar
   if(sheet.k==='pick'){const D=GAMES[sheet.y],fr=friends(),gs=Object.values(groups());
     return`${x}<h2>${D.em} ${D.name}</h2>${sheet.y==='td'?heatRow():''}<button class="btn" data-local="${sheet.y}" style="width:100%;margin-top:12px">📱 Play together on one phone</button><h3>Or play with a friend in chat…</h3><div class="list">${fr.map(f=>`<button class="item" data-startwith="dm:${esc(f)}">${av(f)}<span class="mid"><b>${esc(nameOf(f))}</b></span><span class="end">Play ➜</span></button>`).join('')}
     ${gs.map(G=>`<button class="item" data-startwith="group:${esc(G.key)}"><span class="av">👯</span><span class="mid"><b>${esc(G.name)}</b><small>${G.members.length} people${D.free?'':' · first to join plays'}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>
-    ${fr.length||gs.length?'':'<p class="empty">Add some friends first, then you can play with them.</p><div class="center"><button class="btn" data-tab="friends">Find friends</button></div>'}`}
+    ${fr.length||gs.length?'':GUEST?'<p class="empty">Sign in when you’re online to play with friends in chats.</p>':'<p class="empty">Add some friends first, then you can play with them.</p><div class="center"><button class="btn" data-tab="friends">Find friends</button></div>'}`}
   if(sheet.k==='draw')return padSheet();
   if(sheet.k==='guess'){const S=gById(sheet.gid);return`${x}<h2>What is it? 🤔</h2>${S&&S.data.p?`<img class="drimg" src="${esc(S.data.p)}" alt="The drawing">`:''}<form id="gg" class="row" style="margin-top:10px"><input type="text" name="g" maxlength="40" autocomplete="off" placeholder="Type your guess" aria-label="Your guess" style="flex:1 1 160px" required><button class="btn">Guess</button></form>`}
   if(sheet.k==='games')return`${x}<h2>Pick a game</h2><div class="pickg">${ORDER.map(y=>`<button data-startin="${y}"><span aria-hidden="true">${GAMES[y].em}</span>${GAMES[y].name}</button>`).join('')}</div>${heatRow()}<p class="note">Truth or dare uses the heat you pick here.</p>`;
@@ -1004,7 +1012,7 @@ function leaveLocal(){view=lastTab||'play';app.dataset.k='';draw();scrollTo(0,0)
 function draw(){if(!uid)return;
   if(view==='local'&&LOC&&peopleReady&&!needJoin&&!denied){const ae=document.activeElement;if(LOC.setup&&ae&&ae.closest&&ae.closest('#lf')&&app.dataset.k==='local')return;app.innerHTML=localView();app.dataset.k='local';return}
   if(denied){app.innerHTML=`<div class="auth center"><h1>Game Night</h1><div class="banner">This Glimpse is friends-only, and your email isn’t on the list yet. Ask whoever runs it to add you, and make sure your email is verified.</div><button class="btn alt" data-signout>Sign out</button></div>`;return}
-  if(!peopleReady){app.innerHTML='<div class="auth center"><h1>Game Night</h1><p class="sub">Loading…</p></div>';return}
+  if(!peopleReady){app.innerHTML=`<div class="auth center"><h1>Game Night</h1><p class="sub">Loading…</p>${navigator.onLine?'':'<p class="note">You’re offline.</p><button class="btn" data-guest>📴 Play offline games</button>'}</div>`;return}
   if(needJoin){if(!$('#jf'))app.innerHTML=joinView();return}
   checkBadges();
   if(view==='daily'){app.innerHTML=dailyView();app.dataset.k='daily';return}
@@ -1012,7 +1020,8 @@ function draw(){if(!uid)return;
   const k=view,y=scrollY,same=app.dataset.k===k,ae=document.activeElement;
   if(same&&ae&&app.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.id!=='q'){const tb=$('.tabs');if(tb)tb.outerHTML=tabs();return}
   if(view==='friends'&&same&&$('#q')){const f=document.activeElement&&document.activeElement.id==='q';if(f){$('#res').innerHTML=results();return}}
-  app.innerHTML=({play:playView,chats:chatsView,friends:friendsView,me:meView}[view]||playView)()+tabs();app.dataset.k=k;if(same)scrollTo(0,y)}
+  if(GUEST&&view!=='play'){view='play';lastTab='play'}
+  app.innerHTML=({play:playView,chats:chatsView,friends:friendsView,me:meView}[view]||playView)()+(GUEST?'':tabs());app.dataset.k=k;if(same)scrollTo(0,y)}
 
 /* ---------- extras: nudges, reactions, badges, frames, daily word, own questions, drawing pad ---------- */
 const inLocal=()=>view==='local'&&!!LOC&&!LOC.setup;
@@ -1189,6 +1198,8 @@ async function addFriend(o){if(!P(o))return;const m=P(uid)||{};const patch={foll
 
 document.addEventListener('click',async e=>{if(e.target.classList&&e.target.classList.contains('shade'))return closeSheet();
   const t=e.target.closest('button,[data-gm],[data-mm],[data-rxo],a');if(!t)return;const d=t.dataset;
+  if('guest' in d){startGuest();return}
+  if('signin' in d){location.reload();return}
   if(moreClick(t,d))return;
   if(view==='local'&&t.closest('#local')&&localClick(t,d))return;
   if(d.local){const l=sheet&&sheet.l||0;closeSheet();startLocal(d.local,l);return}
@@ -1295,6 +1306,7 @@ async function makeProfile(n){const h=(n.toLowerCase().replace(/[^a-z0-9]/g,'').
   const doc={name:n,handle:h,bio:'',hue:pickR([330,24,50,140,180,200,265]),priv:false,joined:Date.now(),following:[],approved:[],blocked:[]};
   people[uid]=doc;needJoin=false;draw();try{await DB.doc('people/'+uid).merge(doc)}catch(e){toast('Couldn’t save your profile. Check your connection.')}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)markRead()});
+addEventListener('online',()=>{app.dataset.k='';render()});addEventListener('offline',()=>{app.dataset.k='';render()});
 
 /* ---------- live data ---------- */
 function syncSubs(){if(!uid)return;const want={};
@@ -1305,14 +1317,14 @@ function syncSubs(){if(!uid)return;const want={};
   for(const [k,f] of Object.entries(want))if(!subs[k])subs[k]=f()}
 function retry(k){delete subs[k];setTimeout(syncSubs,4000)}
 function listen(){
-  DB.collection('people').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data()||{};
+  DB.collection('people').onSnapshot(s=>{if(GUEST)return;const o={};for(const d of s.docs)o[d.id]=d.data()||{};
       const pend=people[uid];people=o;if(!o[uid]&&pend&&!needJoin)people[uid]=pend;
       if(!s.metadata.fromCache||o[uid]){peopleReady=true;if(!people[uid]){if(joinName){makeProfile(joinName);joinName=''}else needJoin=true}}
       syncSubs();render()},
     e=>{if(e&&e.code==='permission_denied'){denied=true;peopleReady=true;render()}});
-  DB.collection('gnp').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data()||{};gnp=o;rulesOff=false;const th=o[uid]&&o[uid].th;if(th&&typeof th==='object'&&+th.t>getLook().t){ls.set('gn-look',JSON.stringify(th));applyTheme()}syncSubs();render()},
+  DB.collection('gnp').onSnapshot(s=>{if(GUEST)return;const o={};for(const d of s.docs)o[d.id]=d.data()||{};gnp=o;rulesOff=false;const th=o[uid]&&o[uid].th;if(th&&typeof th==='object'&&+th.t>getLook().t){ls.set('gn-look',JSON.stringify(th));applyTheme()}syncSubs();render()},
     e=>{if(e&&e.code==='permission_denied'){rulesOff=true;render()}});
-  DB.collection(`gnc/${uid}/to`).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data()||{};mine=o;render()},e=>{if(e&&e.code==='permission_denied'){rulesOff=true;render()}})}
+  DB.collection(`gnc/${uid}/to`).onSnapshot(s=>{if(GUEST)return;const o={};for(const d of s.docs)o[d.id]=d.data()||{};mine=o;render()},e=>{if(e&&e.code==='permission_denied'){rulesOff=true;render()}})}
 function openLink(link){const m=/^games:(chat|group):(.+)$/.exec(link||'');if(!m)return;const kind=m[1]==='chat'?'dm':'group';
   const go=()=>{if(peopleReady&&!needJoin&&chatOk(kind,m[2]))openChat(kind,m[2]);else if(Date.now()-st<15000)setTimeout(go,400)};const st=Date.now();go()}
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='glimpse-open')openLink(e.data.link)});

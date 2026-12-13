@@ -1,9 +1,12 @@
 // Glimpse service worker: offline app shell + serving /_blob/<id> media (photos, videos, voice notes).
 // Bump VERSION every time you upload a new Glimpse: that's how phones notice the update.
-const VERSION = '41';
+const VERSION = '42';
 const SHELL='glimpse-shell-v'+VERSION,BLOBS='glimpse-blobs';
-const FILES=['./','./index.html','./fb.js','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./games/','./games/index.html'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}).then(()=>self.skipWaiting()))});
+const FILES=['./','./index.html','./fb.js','./config.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./games/','./games/index.html',
+  // Game Night works offline (games on one phone, party games, daily word)
+  './games/party.html','./games/manifest.webmanifest','./games/icon-192.png','./games/apple-touch-icon.png',
+  './games/fonts/gaegu-latin-400-normal.woff2','./games/fonts/gaegu-latin-700-normal.woff2','./games/fonts/mynerve-latin-400-normal.woff2','./games/fonts/patrick-hand-latin-400-normal.woff2'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('glimpse-shell')&&k!==SHELL)await caches.delete(k);await self.clients.claim()})())});
 
 const asking={};

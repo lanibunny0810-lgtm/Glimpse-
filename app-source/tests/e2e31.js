@@ -245,6 +245,21 @@ await A.p.evaluate(()=>scrollTo(0,0));await A.p.screenshot({path:SP+'gn-pic.png'
 await go(B,'friends');await B.p.waitForSelector('.av.ph img',{timeout:15000});ok(true,'friends see your photo');
 await B.p.screenshot({path:SP+'gn-pic-friend.png'});
 await A.p.click('[data-nopic]');await A.p.waitForTimeout(800);ok(!(await A.p.$('.panel .av.l.ph')),'back to your sticker');
+// ---- offline
+{const ctx=await b.newContext({viewport:{width:420,height:860}}),p=await ctx.newPage();p.on('pageerror',e=>errs.push('offline: '+e.message));
+  await p.goto(U);await p.waitForSelector('#af',{timeout:20000});await p.waitForFunction(()=>navigator.serviceWorker&&navigator.serviceWorker.controller,null,{timeout:20000});
+  await p.waitForTimeout(1500);await ctx.setOffline(true);await p.reload();await p.waitForSelector('[data-guest]',{timeout:20000});ok(true,'offline: the app still opens');
+  await p.click('[data-guest]');await p.waitForFunction(()=>/Offline mode/.test(document.body.textContent),null,{timeout:10000});ok(!(await p.$('.tabs')),'offline mode: games only');
+  await p.click('.gcard[data-pick=xo]');await p.click('#sh [data-local]');await p.waitForSelector('#lf');await p.click('#lf .btn');
+  for(const i of [0,4,1,8,2])await p.click(`#local .gc button[data-v="${i}"]`);await p.waitForFunction(()=>/wins/.test(document.querySelector('#local .gc').textContent),null,{timeout:10000});ok(true,'offline: tic-tac-toe on one phone');
+  await p.click('#local [data-lback]');await p.waitForSelector('[data-daily]');await p.click('[data-daily]');await p.waitForSelector('#daily');await p.keyboard.type('apple');await p.keyboard.press('Enter');
+  await p.waitForFunction(()=>/5 tries left|You got it/.test(document.body.textContent)||document.querySelectorAll('#daily .wrow span.g,#daily .wrow span.y,#daily .wrow span.n').length>=5,null,{timeout:10000});ok(true,'offline: daily word');
+  await p.screenshot({path:SP+'gn-offline.png'});
+  await p.goto(U+'party.html');await p.waitForSelector('.gcard',{timeout:15000});ok(true,'offline: party games open');
+  await ctx.close()}
+{const ctx=A.ctx;await ctx.setOffline(true);await A.p.goto(U);await A.p.waitForSelector('.tabs',{timeout:25000});
+  await A.p.waitForFunction(()=>/You’re offline/.test(document.body.textContent),null,{timeout:10000});ok(true,'signed in and offline: Game Night opens with a note');
+  await ctx.setOffline(false)}
 // ---- party games page
 await A.p.goto(U+'party.html');await A.p.waitForSelector('.gcard');ok(true,'party games page loads');
 console.log('errors:',JSON.stringify(errs));ok(!errs.length,'no page errors');
