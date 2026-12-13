@@ -171,7 +171,7 @@ await start(A,'sp');await waitCard(A,'sp','Your turn|Waiting');
 await start(B,'gl');await waitCard(B,'gl','Hole 1');
 {const svg=await B.p.$('.gc.g-gl svg.glc');const bx=await svg.boundingBox();await B.p.mouse.click(bx.x+bx.width*.8,bx.y+bx.height*.5);
   await tap(B,'.gc.g-gl .nmb button[data-gm]');await A.p.waitForTimeout(1500);const S=await gs2(A,'gl');ok(S&&S.n>=1&&S.data.st[0][0]===1,'mini golf: a putt counts as a shot')}
-await start(A,'st');await waitCard(B,'st','.');
+await A.p.waitForTimeout(1500);await start(A,'st');await A.p.waitForSelector('.gc.g-st',{timeout:8000}).catch(async()=>{await A.p.keyboard.press('Escape');await start(A,'st')});await waitCard(B,'st','.');
 await B.p.fill('.gc.g-st .stf input','Once upon a time a frog wanted pizza.');await B.p.click('.gc.g-st .stf .btn');
 await waitCard(A,'st','frog wanted pizza');ok(true,'story time: lines show for everyone');
 ok(!(await B.p.$('.gc.g-st .stf')),'story time: you can’t add two lines in a row');
