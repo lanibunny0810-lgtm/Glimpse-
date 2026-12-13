@@ -20,14 +20,15 @@
 :root{color-scheme:light dark;
 --paper:light-dark(#fff4f6,#2b2130);--dot:light-dark(#f2c6d2,#4a3a50);
 --note:light-dark(#fffdf8,#3a2f40);--ink:light-dark(#3b2a3f,#f6ecf2);--soft:light-dark(#8a7290,#c9b6cf);
---t:#8ccdf2;--d:#ff9fb8;--sun:#ffe27a;--mint:#b6ecc8;--lilac:#d7c2ff;--k:#3b2a3f;
+--t:#8ccdf2;--d:#ff9fb8;--sun:#ffe27a;--acc:var(--sun);--pm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='1.8'/%3E%3C/svg%3E");--ps:22px;--mint:#b6ecc8;--lilac:#d7c2ff;--k:#3b2a3f;
 --hand:255px 18px 225px 18px/18px 225px 18px 255px;--hand2:18px 225px 18px 255px/255px 18px 225px 18px;
 --p0:light-dark(#2f7fbf,#8ccdf2);--p1:light-dark(#d9446f,#ff9fb8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{min-height:100%;background:var(--paper);-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.4 'Patrick Hand','Gaegu',cursive;overflow-x:clip;
-background:radial-gradient(var(--dot) 1.6px,transparent 1.8px) 0 0/22px 22px,var(--paper);-webkit-tap-highlight-color:transparent}
+-webkit-tap-highlight-color:transparent}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--dot);-webkit-mask:var(--pm) 0 0/var(--ps) var(--ps);mask:var(--pm) 0 0/var(--ps) var(--ps)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;padding:8px 16px;border:2.5px solid var(--ink);border-radius:var(--hand);background:var(--note);box-shadow:3px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
 button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
@@ -37,7 +38,7 @@ a{color:inherit}
 [hidden]{display:none!important}
 .wrap{position:relative;max-width:640px;margin:0 auto;padding:14px max(14px,4vw) calc(110px + env(safe-area-inset-bottom))}
 h1{font:400 clamp(38px,9vw,52px)/1 Mynerve,'Gaegu',cursive;margin:6px 0 0;transform:rotate(-2deg)}
-h1 .or{display:inline-block;font:700 .55em Gaegu,cursive;background:var(--sun);padding:0 .35em;border-radius:var(--hand2);transform:rotate(6deg) translateY(-6px);border:2.5px solid var(--ink);color:#3b2a3f}
+h1 .or{display:inline-block;font:700 .55em Gaegu,cursive;background:var(--acc);padding:0 .35em;border-radius:var(--hand2);transform:rotate(6deg) translateY(-6px);border:2.5px solid var(--ink);color:#3b2a3f}
 h2{font:400 30px/1.05 Mynerve,cursive;margin:26px 0 12px}
 h2 small{font:700 17px Gaegu,cursive;color:var(--soft);margin-left:6px}
 h3{font:400 22px/1.1 Mynerve,cursive;margin:16px 0 6px}
@@ -50,7 +51,7 @@ background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,tra
 .panel>.tape{left:28px;transform:rotate(-7deg);--tp:var(--mint)}
 .panel:nth-of-type(even){transform:rotate(-.4deg)}.panel:nth-of-type(odd){transform:rotate(.4deg)}
 .note{font-size:17px;color:var(--soft);margin:10px 0 0}
-.btn{font:700 21px Gaegu,cursive;background:var(--sun);color:#3b2a3f}
+.btn{font:700 21px Gaegu,cursive;background:var(--acc);color:#3b2a3f}
 .btn.alt{background:var(--note);color:var(--ink)}
 .lite{min-height:36px;padding:2px 12px;box-shadow:2px 2px 0 var(--ink);font:700 17px Gaegu,cursive;background:transparent}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -69,7 +70,7 @@ label.f{display:grid;font:700 17px Gaegu,cursive;color:var(--soft);margin:10px 0
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--note);border-top:2.5px solid var(--ink)}
 .tabs button{flex:1;max-width:140px;display:grid;justify-items:center;gap:0;border:0;box-shadow:none;background:transparent;font:700 16px/1.1 Gaegu,cursive;padding:4px 2px;min-height:52px;position:relative;border-radius:var(--hand2)}
 .tabs button span{font-size:25px;line-height:1.1}
-.tabs button[aria-current=page]{background:var(--sun);color:#3b2a3f;border:2px solid var(--ink);transform:rotate(-2deg)}
+.tabs button[aria-current=page]{background:var(--acc);color:#3b2a3f;border:2px solid var(--ink);transform:rotate(-2deg)}
 .tabs .dot{position:absolute;top:2px;right:calc(50% - 26px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--d);color:#3b2a3f;border:2px solid var(--ink);font:700 13px/16px Gaegu,cursive}
 /* game tiles */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));gap:24px 14px;margin:20px 0 6px}
@@ -114,7 +115,7 @@ label.f{display:grid;font:700 17px Gaegu,cursive;color:var(--soft);margin:10px 0
 .chead .who{flex:1;display:flex;align-items:center;gap:10px;border:0;box-shadow:none;background:transparent;padding:0;text-align:left;min-height:44px}
 .chead .who b{font:700 22px/1.1 Gaegu,cursive;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .chead .who small{display:block;font-size:15px;color:var(--soft)}
-.chead .play{background:var(--sun);font:700 19px Gaegu,cursive;color:#3b2a3f;padding:4px 14px;min-height:44px}
+.chead .play{background:var(--acc);font:700 19px Gaegu,cursive;color:#3b2a3f;padding:4px 14px;min-height:44px}
 #msgs{flex:1;overflow-y:auto;padding:16px 12px 10px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
 .day{align-self:center;font:700 15px Gaegu,cursive;color:var(--soft);background:var(--note);border:1.5px dashed var(--soft);border-radius:12px;padding:0 10px;margin:8px 0 2px}
 .m{display:flex;gap:8px;align-items:flex-end;max-width:86%}
@@ -144,7 +145,7 @@ clip-path:polygon(0 8%,6% 0,12% 10%,20% 0,100% 3%,96% 50%,100% 100%,88% 92%,80% 
 .gc .gs.go{color:var(--p1)}
 .gc .gb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .gc .gb button{font:700 18px Gaegu,cursive;min-height:40px;padding:2px 14px;box-shadow:2px 2px 0 var(--ink)}
-.gc .gb .go{background:var(--sun);color:#3b2a3f}
+.gc .gb .go{background:var(--acc);color:#3b2a3f}
 .gc .sc{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font:700 17px Gaegu,cursive;margin-top:4px}
 .gc .sc span{padding:0 10px;border:2px solid var(--ink);border-radius:var(--hand2);background:var(--note)}
 .gc .sc .p0{background:var(--t);color:#3b2a3f}.gc .sc .p1{background:var(--d);color:#3b2a3f}
@@ -208,12 +209,25 @@ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 .shelf span{font-size:40px;line-height:1.1}
 .emos{display:flex;flex-wrap:wrap;gap:6px}
 .emos button{font-size:26px;padding:0;width:46px;min-height:46px;box-shadow:1px 2px 0 var(--ink);border-width:2px}
-.emos button[aria-pressed=true]{background:var(--sun);transform:rotate(-6deg)}
+.emos button[aria-pressed=true]{background:var(--acc);transform:rotate(-6deg)}
 .hues{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .hues button{width:38px;min-height:38px;padding:0;border-radius:50%;background:hsl(var(--h) 85% 82%);box-shadow:1px 2px 0 var(--ink)}
 .hues button[aria-pressed=true]{outline:3px dashed var(--ink);outline-offset:2px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{font:700 17px Gaegu,cursive;min-height:38px;padding:2px 12px;box-shadow:2px 2px 0 var(--ink)}
-.seg button[aria-pressed=true]{background:var(--sun);color:#3b2a3f}
+.seg button[aria-pressed=true]{background:var(--acc);color:#3b2a3f}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin-top:8px}
+.skins button{display:grid;justify-items:center;gap:4px;padding:8px 4px 6px;font:700 16px/1.1 Gaegu,cursive;min-height:0;border-radius:10px 10px 10px 18px}
+.skins i{display:block;width:100%;height:46px;border:2px solid var(--ink);border-radius:8px;position:relative;overflow:hidden}
+.skins i::after{content:'';position:absolute;right:6px;bottom:6px;width:18px;height:18px;border-radius:50%;background:var(--a);border:2px solid #3b2a3f}
+.skins button[aria-pressed=true]{outline:3px dashed var(--ink);outline-offset:3px;transform:rotate(-2deg)}
+.pats{display:flex;gap:8px;flex-wrap:wrap}
+.pats button{width:58px;min-height:52px;padding:0;border-radius:10px;background-color:var(--paper);position:relative;overflow:hidden}
+.pats button::before{content:'';position:absolute;inset:3px;background:var(--ink);opacity:.45;-webkit-mask:var(--m) 0 0/var(--z) var(--z);mask:var(--m) 0 0/var(--z) var(--z)}
+.pats button[aria-pressed=true]{outline:3px dashed var(--ink);outline-offset:3px}
+.pats button span{position:absolute;inset:auto 0 2px;font:700 12px Gaegu,cursive}
+#hue{width:100%;height:34px;margin-top:10px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,hsl(0 85% 82%),hsl(60 85% 82%),hsl(120 85% 82%),hsl(180 85% 82%),hsl(240 85% 82%),hsl(300 85% 82%),hsl(359 85% 82%));border:2.5px solid var(--ink);border-radius:18px}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--note);border:3px solid var(--ink)}
+#hue::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--note);border:3px solid var(--ink)}
 .auth{max-width:420px;margin:0 auto;padding:30px 18px 60px}
 .auth .panel{margin-top:30px}
 .logo{display:block;width:96px;height:96px;margin:0 auto 6px;border-radius:24px;border:2.5px solid var(--ink);box-shadow:3px 4px 0 var(--ink);transform:rotate(-4deg)}
@@ -268,7 +282,31 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
   const d=devicePixelRatio||1,x=c.getContext('2d'),W=c.width=innerWidth*d,H=c.height=innerHeight*d,cols=['#8ccdf2','#ff9fb8','#ffe27a','#b6ecc8','#d7c2ff'];
   const ps=Array.from({length:110},()=>({x:Math.random()*W,y:-Math.random()*H*.6,vx:(Math.random()-.5)*3,vy:2.5+Math.random()*3.5,r:Math.random()*6,vr:(Math.random()-.5)*.25,w:(7+Math.random()*9)*d,h:(5+Math.random()*7)*d,c:pickR(cols)}));
   let f=0;const step=()=>{x.clearRect(0,0,W,H);for(const p of ps){p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.lineWidth=1.4*d;x.strokeStyle='#3b2a3f';x.strokeRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}if(++f<160)requestAnimationFrame(step);else c.remove()};step()}
-const applyTheme=()=>{const t=ls.get('gn-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};applyTheme();
+/* themes: a colour (skin), a paper pattern and light/dark. Kept on this phone and in gnp/{uid}.th so it follows you. */
+const SKINS={bubblegum:['Bubblegum','#fff4f6','#2b2130','#f2c6d2','#4a3a50','#fffdf8','#3a2f40','#ffe27a'],
+  ocean:['Ocean','#eef7ff','#1b2434','#bcd9f2','#33465f','#fbfdff','#27344a','#8ccdf2'],
+  mint:['Mint','#eefaf2','#1c2a23','#bfe6cb','#325040','#fbfffc','#27392f','#b6ecc8'],
+  lemon:['Lemonade','#fffbe4','#2b2718','#f1e29c','#4c4428','#fffef7','#39341f','#ffd84d'],
+  lavender:['Lavender','#f6f1ff','#231e33','#d9ccf5','#403857','#fdfbff','#302a45','#d7c2ff'],
+  peach:['Peach','#fff2e8','#2d221b','#f5cbb0','#50392c','#fffbf7','#3c2e25','#ffbe98'],
+  cherry:['Cherry','#ffecf0','#2a171d','#f5a8bb','#5a2a38','#fff9fa','#3b2229','#ff8fab'],
+  cloud:['Cloud','#f4f4f7','#1e1e24','#d5d5de','#3b3b46','#ffffff','#2a2a33','#e2e2ea']};
+const svgU=x=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' ${x}</svg>`)}")`;
+const PATS={dots:['Dots',svgU("width='22' height='22'><circle cx='11' cy='11' r='1.8'/>"),22],grid:['Grid',svgU("width='24' height='24'><path d='M0 .6H24M.6 0V24' stroke='black' stroke-width='1.2'/>"),24],
+  lines:['Lines',svgU("width='28' height='28'><rect y='25' width='28' height='1.8'/>"),28],
+  hearts:['Hearts',svgU("width='44' height='44'><path d='M22 31c-6.5-4.6-9.6-8.3-9-11.7.6-3.2 4.4-4.2 6.7-1.7l2.3 2.4 2.3-2.4c2.3-2.5 6.1-1.5 6.7 1.7.6 3.4-2.5 7.1-9 11.7z'/>"),44],
+  stars:['Stars',svgU("width='44' height='44'><path d='M22 12l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.7 7.1-.6z'/>"),44],
+  plain:['Plain',svgU("width='8' height='8'>"),8]};
+const lookDef={s:'bubblegum',p:'dots',h:330,m:'auto',t:0};
+const getLook=()=>{let l={};try{l=JSON.parse(ls.get('gn-look')||'{}')||{}}catch(e){}const o={...lookDef,...l};if(!SKINS[o.s]&&o.s!=='custom')o.s='bubblegum';if(!PATS[o.p])o.p='dots';o.h=Math.max(0,Math.min(359,+o.h||0));if(!['auto','light','dark'].includes(o.m))o.m='auto';return o};
+function skinOf(L){if(L.s==='custom'){const h=L.h;return['Your own',`hsl(${h} 100% 97%)`,`hsl(${h} 22% 14%)`,`hsl(${h} 65% 84%)`,`hsl(${h} 22% 28%)`,`hsl(${h} 100% 99.4%)`,`hsl(${h} 18% 21%)`,`hsl(${(h+40)%360} 95% 79%)`]}return SKINS[L.s]}
+function applyTheme(L=getLook()){const r=document.documentElement,k=skinOf(L),st=r.style;
+  if(L.m==='light'||L.m==='dark')r.dataset.theme=L.m;else delete r.dataset.theme;
+  st.setProperty('--paper',`light-dark(${k[1]},${k[2]})`);st.setProperty('--dot',`light-dark(${k[3]},${k[4]})`);st.setProperty('--note',`light-dark(${k[5]},${k[6]})`);st.setProperty('--acc',k[7]);
+  st.setProperty('--pm',PATS[L.p][1]);st.setProperty('--ps',PATS[L.p][2]+'px');
+  const dark=L.m==='dark'||(L.m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=dark?k[6]:k[3]}
+function setLook(patch,sync=true){const L={...getLook(),...patch,t:Date.now()};ls.set('gn-look',JSON.stringify(L));applyTheme(L);if(sync&&uid)saveMe({th:L});return L}
+applyTheme();matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>applyTheme());
 
 /* ---------- people and friends (shared with Glimpse) ---------- */
 const P=id=>people[id];
@@ -511,7 +549,7 @@ const TROPHIES=[['🌟','First win',s=>s.w>=1],['🎩','Hat trick',s=>s.w>=3],['
 function myStats(){const r=recs();let run=0,best=0;for(const x of r){run=x.r==='w'?run+1:0;best=Math.max(best,run)}
   return{n:r.length,w:r.filter(x=>x.r==='w').length,l:r.filter(x=>x.r==='l').length,d:r.filter(x=>x.r==='d').length,best,kinds:new Set(r.map(x=>x.y)).size,by:ORDER.map(y=>[y,r.filter(x=>x.y===y)]).filter(([,l])=>l.length)}}
 let pushSt='';
-function meView(){const a=avOf(uid),s=myStats(),t=ls.get('gn-theme')||'auto';
+function meView(){const a=avOf(uid),s=myStats(),L=getLook(),t=L.m;
   return`<div class="wrap"><div class="top"><h1>Me</h1></div>${rulesNote()}
   <section class="panel center"><span class="tape"></span>${av(uid,'l')}<h2 style="margin:10px 0 0">${esc(nameOf(uid))}</h2><p class="sub">${handleOf(uid)?'@'+esc(handleOf(uid)):''}</p>
    <form id="nf" class="row" style="margin-top:10px;justify-content:center"><input type="text" name="name" maxlength="40" value="${esc(P(uid)&&P(uid).name||'')}" aria-label="Your name" style="flex:1 1 180px;text-align:center"><button class="btn">Save name</button></form>
@@ -522,9 +560,14 @@ function meView(){const a=avOf(uid),s=myStats(),t=ls.get('gn-theme')||'auto';
    <div class="stats"><div><b>${s.w}</b><small>wins</small></div><div><b>${s.l}</b><small>losses</small></div><div><b>${s.d}</b><small>draws</small></div></div>
    ${s.by.length?`<div class="list">${s.by.map(([y,l])=>`<div class="item"><span class="av s">${GAMES[y].em}</span><span class="mid"><b>${GAMES[y].name}</b></span><span class="end">${l.filter(x=>x.r==='w').length} – ${l.filter(x=>x.r==='l').length}${l.some(x=>x.r==='d')?' – '+l.filter(x=>x.r==='d').length:''}</span></div>`).join('')}</div>`:'<p class="note">Play a 2-player game with a friend to start your record.</p>'}
    <h3>Trophies</h3><div class="shelf">${TROPHIES.map(([e,n,f])=>`<div class="${f(s)?'':'off'}"><span aria-hidden="true">${e}</span>${n}</div>`).join('')}</div></section>
+  <section class="panel" id="themes"><span class="tape" style="--tp:var(--t)"></span><h3 style="margin-top:0">Theme 🎨</h3>
+   <p class="note" style="margin-top:0">Make Game Night yours. Only you see your theme.</p>
+   <div class="skins" role="group" aria-label="Colour">${[...Object.entries(SKINS).map(([k,v])=>[k,v]),['custom',skinOf({...L,s:'custom'})]].map(([k,v])=>`<button data-skin="${k}" aria-pressed="${L.s===k}"><i style="background:radial-gradient(${v[3]} 2px,transparent 2.4px) 0 0/10px 10px,${v[1]};--a:${v[7]}"></i>${k==='custom'?'Your own 🎨':v[0]}</button>`).join('')}</div>
+   ${L.s==='custom'?`<label class="f" for="hue" style="margin-bottom:0">Slide to pick your colour</label><input type="range" id="hue" min="0" max="359" value="${L.h}" aria-label="Your colour">`:''}
+   <p style="margin:14px 0 6px">Paper</p><div class="pats" role="group" aria-label="Paper pattern">${Object.entries(PATS).map(([k,[n,m,z]])=>`<button data-pat="${k}" aria-pressed="${L.p===k}" style="--m:${m.replace(/"/g,'&quot;')};--z:${Math.round(z*.7)}px"><span>${n}</span></button>`).join('')}</div>
+   <p style="margin:14px 0 6px">Light or dark</p><div class="seg">${[['auto','Match my phone'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div></section>
   <section class="panel"><span class="tape" style="--tp:var(--lilac)"></span><h3 style="margin-top:0">Settings</h3>
    <p style="margin:6px 0">Sounds</p><div class="seg"><button data-snd="on" aria-pressed="${sndOn()}">On</button><button data-snd="off" aria-pressed="${!sndOn()}">Off</button></div>
-   <p style="margin:12px 0 6px">Look</p><div class="seg">${[['auto','Match my phone'],['light','Light'],['dark','Dark']].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
    ${FB.pushConfigured&&pushSt&&pushSt!=='unset'&&pushSt!=='unsupported'?`<p style="margin:12px 0 6px">Notifications</p>${pushSt==='on'?'<div class="row"><span>On ✓ (shared with Glimpse)</span><button class="lite" data-push="off">Turn off</button></div>':pushSt==='install'?'<p class="note">On iPhone: tap Share → “Add to Home Screen”, open Game Night from there, then turn them on here.</p>':pushSt==='denied'?'<p class="note">Notifications are blocked. Allow them in your phone’s settings for this site.</p>':'<button class="btn" data-push="on">Turn on notifications</button>'}`:''}
    <div class="row" style="margin-top:18px"><a class="btn alt" href="../" style="text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2.5px solid var(--ink);border-radius:var(--hand);box-shadow:3px 4px 0 var(--ink)">Open Glimpse</a><button class="btn alt" data-signout>Sign out</button></div></section></div>`}
 function authView(mode){return`<div class="auth"><img class="logo" src="icon-192.png" alt=""><h1 class="center">Game <span class="or">night</span></h1><p class="sub center">Games and chats with your Glimpse friends</p>
@@ -660,7 +703,9 @@ document.addEventListener('click',async e=>{if(e.target.classList&&e.target.clas
   if(d.av)return saveMe({av:d.av});
   if(d.hue)return saveMe({hue:+d.hue});
   if(d.snd){ls.set('gn-snd',d.snd);if(d.snd==='on')sfx('ok');return draw()}
-  if(d.theme){ls.set('gn-theme',d.theme==='auto'?null:d.theme);applyTheme();return draw()}
+  if(d.theme){setLook({m:d.theme});return draw()}
+  if(d.skin){setLook({s:d.skin});sfx('tick');return draw()}
+  if(d.pat){setLook({p:d.pat});sfx('tick');return draw()}
   if(d.push){if(d.push==='on'){const r=await FB.enablePush();toast(r==='on'?'Notifications on!':r==='denied'?'Notifications are blocked in your settings.':'Couldn’t turn them on.')}else{await FB.disablePush();toast('Notifications off')}
     pushSt=await FB.pushState();return draw()}
   if('signout' in d)return FB.signOut();
@@ -676,7 +721,8 @@ const confirmQuit=t=>confirm2(t,'Sure? Tap again','quit:'+t.dataset.gm);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet();
   const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches&&t.matches('line.hit')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
   if(t.id==='msgin'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#cf').requestSubmit()}});
-document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;$('#res').innerHTML=results()}
+document.addEventListener('change',e=>{if(e.target.id==='hue'){setLook({h:+e.target.value});draw()}});
+document.addEventListener('input',e=>{if(e.target.id==='hue'){applyTheme({...getLook(),h:+e.target.value});const sw=$('[data-skin=custom] i');if(sw){const k=skinOf({...getLook(),s:'custom',h:+e.target.value});sw.style.background=`radial-gradient(${k[3]} 2px,transparent 2.4px) 0 0/10px 10px,${k[1]}`;sw.style.setProperty('--a',k[7])}}if(e.target.id==='q'){q=e.target.value;$('#res').innerHTML=results()}
   if(e.target.id==='msgin'){const a=e.target;a.style.height='auto';a.style.height=Math.min(120,a.scrollHeight)+'px'}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='cf'){const a=$('#msgin'),x=a.value.trim();if(!x)return;a.value='';a.style.height='auto';send(chatKind,chatId,{x});sfx('pen');return}
@@ -713,7 +759,7 @@ function listen(){
       if(!s.metadata.fromCache||o[uid]){peopleReady=true;if(!people[uid]){if(joinName){makeProfile(joinName);joinName=''}else needJoin=true}}
       syncSubs();render()},
     e=>{if(e&&e.code==='permission_denied'){denied=true;peopleReady=true;render()}});
-  DB.collection('gnp').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data()||{};gnp=o;rulesOff=false;syncSubs();render()},
+  DB.collection('gnp').onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data()||{};gnp=o;rulesOff=false;const th=o[uid]&&o[uid].th;if(th&&typeof th==='object'&&+th.t>getLook().t){ls.set('gn-look',JSON.stringify(th));applyTheme()}syncSubs();render()},
     e=>{if(e&&e.code==='permission_denied'){rulesOff=true;render()}});
   DB.collection(`gnc/${uid}/to`).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data()||{};mine=o;render()},e=>{if(e&&e.code==='permission_denied'){rulesOff=true;render()}})}
 function openLink(link){const m=/^games:(chat|group):(.+)$/.exec(link||'');if(!m)return;const kind=m[1]==='chat'?'dm':'group';

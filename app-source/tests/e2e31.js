@@ -108,6 +108,23 @@ await A.p.click('.chead [data-back]');await A.p.click('.tabs [data-tab=me]');awa
 ok(/Tic-tac-toe/.test(await A.p.textContent('.panel:nth-of-type(3)'))||/Tic-tac-toe/.test(await A.p.textContent('body')),'Me tab shows the game record');
 ok((await A.p.$$('.shelf div:not(.off)')).length>=1,'a trophy is earned');
 await A.p.screenshot({path:SP+'gn-me.png',fullPage:true});
+// ---- themes
+await A.p.click('[data-skin=ocean]');await A.p.click('[data-pat=hearts]');
+ok((await A.p.evaluate(()=>document.documentElement.style.getPropertyValue('--paper'))).includes('#eef7ff'),'picking a colour changes the paper');
+ok((await A.p.evaluate(()=>document.documentElement.style.getPropertyValue('--pm'))).includes('path'),'picking a pattern changes the paper pattern');
+await A.p.screenshot({path:SP+'gn-theme-ocean.png'});
+await A.p.click('[data-skin=custom]');await A.p.waitForSelector('#hue');
+await A.p.$eval('#hue',el=>{el.value='130';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+ok((await A.p.evaluate(()=>document.documentElement.style.getPropertyValue('--paper'))).includes('hsl(130'),'your own colour from the slider');
+await A.p.click('[data-theme=dark]');await A.p.waitForTimeout(1500);
+const th=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');return(await db.doc('gnp/'+uid).get()).data().th},A.uid);
+ok(th&&th.s==='custom'&&th.h===130&&th.p==='hearts'&&th.m==='dark','theme saved to your account '+JSON.stringify(th));
+await A.p.evaluate(()=>scrollTo(0,0));await A.p.screenshot({path:SP+'gn-theme-dark.png'});
+const A2=await b.newContext({viewport:{width:420,height:860}}),p2=await A2.newPage();await p2.goto(U);await p2.waitForSelector('#af');
+await p2.fill('#af [name=email]','alice31@example.com');await p2.fill('#af [name=pw]','sunshine123');await p2.click('#af .btn');await p2.waitForSelector('.tabs',{timeout:20000});
+await p2.waitForFunction(()=>document.documentElement.style.getPropertyValue('--paper').includes('hsl(130'),null,{timeout:15000});ok(true,'your theme follows you to another phone');
+await p2.goto(U+'party.html');await p2.waitForSelector('.gcard');ok((await p2.evaluate(()=>document.documentElement.style.getPropertyValue('--paper'))).includes('hsl(130'),'party page uses your theme too');
+await p2.screenshot({path:SP+'gn-theme-party.png'});
 // ---- party games page
 await A.p.goto(U+'party.html');await A.p.waitForSelector('.gcard');ok(true,'party games page loads');
 console.log('errors:',JSON.stringify(errs));ok(!errs.length,'no page errors');
