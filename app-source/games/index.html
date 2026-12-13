@@ -344,6 +344,25 @@ button.dh.on{border-color:var(--ink);background:var(--mint)}button.dh:active{tra
 .scw span:nth-child(odd){transform:rotate(-4deg)}.scw span:nth-child(even){transform:rotate(3deg)}
 .tvo.one{grid-template-columns:1fr}
 .rtb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.rtb button{font:700 18px Gaegu,cursive;padding:4px 10px;min-height:48px}
+.mwscene{position:relative;height:340px;border:2.5px solid var(--ink);border-radius:var(--hand);overflow:hidden;box-shadow:4px 6px 0 var(--ink);background:radial-gradient(rgba(255,255,255,.35) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(#bfe6ff 0 42%,#a6e0a0 42% 100%)}
+.mwscene.night{background:radial-gradient(rgba(255,255,255,.15) 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(#2c2a5a 0 42%,#4f8a5a 42% 100%)}
+.mwsky{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:26px;word-spacing:40px;opacity:.9;pointer-events:none}
+.mwit{position:absolute;font-size:42px;transform:translate(-50%,-100%);line-height:1;pointer-events:none}
+.mwp{position:absolute;transform:translate(-50%,-100%);background:none;border:0;box-shadow:none;padding:0;min-height:0;display:grid;justify-items:center;transition:left 2.4s ease-in-out,top 2.4s ease-in-out}
+.mwp:active{transform:translate(-50%,-100%) scale(.95);box-shadow:none}.mwp.flip .mwsvg{transform:scaleX(-1)}
+.mwp small{font:700 13px Gaegu,cursive;background:var(--note);border:1.5px solid var(--ink);border-radius:8px;padding:0 5px;margin-top:-4px;color:var(--ink);white-space:nowrap}
+.mwsvg{display:block;animation:mwbob 1.6s ease-in-out infinite;flex:none}@keyframes mwbob{50%{translate:0 -3px}}
+@media (prefers-reduced-motion:reduce){.mwsvg{animation:none}.mwp{transition:none}}
+.mwsay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#3b2a3f;border:2px solid #3b2a3f;border-radius:12px;padding:2px 8px;font:700 14px Gaegu,cursive;box-shadow:2px 2px 0 #3b2a3f;z-index:2}
+.mwempty{position:absolute;left:0;right:0;top:60%;text-align:center;font:700 19px Gaegu,cursive;color:#2b4a2b;padding:0 16px}
+.mwbars{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}
+.mwbar{display:block;height:9px;border:1.5px solid var(--ink);border-radius:6px;background:var(--note);overflow:hidden}.mwbar i{display:block;height:100%}
+.mwneeds{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:12px 0;font:700 16px Gaegu,cursive}
+.mwacts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mwacts button{font:700 19px Gaegu,cursive;min-height:50px;background:var(--mint);color:#3b2a3f}
+.mwopts{display:flex;flex-wrap:wrap;gap:6px}.mwopts button{min-height:36px;padding:2px 10px;font:700 16px Gaegu,cursive;box-shadow:2px 2px 0 var(--ink)}.mwopts button[aria-pressed=true]{background:var(--sun);color:#3b2a3f}
+.mwopts .sw{width:36px;padding:0;border-radius:50%;background:var(--c)}.mwopts .sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px;background:var(--c)}
+.mwshop{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}.mwshop button{display:grid;justify-items:center;gap:0;padding:8px 4px;font:700 16px/1.1 Gaegu,cursive}.mwshop span{font-size:34px}.mwshop small{font:400 13px 'Patrick Hand',cursive;color:var(--soft)}
+.item.world{background:var(--mint);color:#3b2a3f}.pickg button{gap:6px}
 </style>
 </head>
 <body>
@@ -947,6 +966,7 @@ function playView(){const yt=yourTurns(),un=chatList().reduce((a,c)=>a+(c.un?1:0
   return`<div class="wrap"><header><h1>Game <span class="or">night</span></h1>${GUEST?'':`<button class="lite" data-tab="me" aria-label="Me" style="border:0;box-shadow:none;padding:0;background:transparent">${av(uid)}</button>`}</header>
   <p class="sub">${GUEST?'Pass one phone around and play!':'Play with your Glimpse friends, then chat about it. Or pass one phone around.'}</p>${offNote()}${rulesNote()}
   ${(()=>{const x=myDW(),done=dwDone(x),won=x.g.includes(dailyAns(x.d)),st=+((ME().dw||{}).st)||0;return`<div class="list" style="margin-top:18px"><button class="item daily" data-daily><span class="av">🔤</span><span class="mid"><b>Daily word</b><small>${done?(won?`Solved in ${x.g.length}! 🔥 ${st} day streak`:'Missed it. New word tomorrow'):x.g.length?`${6-x.g.length} tries left`:'Today’s word is waiting'}</small></span><span class="end">${done?'✓':'Play ➜'}</span></button></div>`})()}
+  <div class="list" style="margin-top:10px"><button class="item world" data-mwworld=""><span class="av">🌍</span><span class="mid"><b>My World</b><small>${(()=>{let w=null;try{w=mwClean(JSON.parse(ls.get('gn-world')||'null'))}catch(e){}const r2=!GUEST&&mwClean(ME().mw);w=r2&&(!w||r2.t>w.t)?r2:w;return w&&w.people.length?`${w.people.length} little ${w.people.length===1?'person':'people'} live there`:'Make little people and watch them grow up!'})()}</small></span><span class="end">Go ➜</span></button></div>
   ${yt.length?`<h2 class="sect">Your turn!</h2><div class="list" style="margin-top:22px">${yt.slice(0,6).map(({c,S})=>`<button class="item turnit" data-open="${c.kind}:${esc(c.id)}">${c.kind==='dm'?av(c.id):'<span class="av">👯</span>'}<span class="mid"><b>${GAMES[S.y].em} ${GAMES[S.y].name}</b><small>with ${esc(c.name)} · ${ago(S.lt)}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>`:''}
   ${(()=>{const wo=waitingOn().slice(0,6);return wo.length?`<h2 class="sect">Waiting on friends</h2><div class="list" style="margin-top:22px">${wo.map(({c,S,w})=>`<div class="item">${av(w)}<span class="mid"><b>${GAMES[S.y].em} ${GAMES[S.y].name}</b><small>${esc(first(w))}’s turn · ${ago(S.lt)}${c.kind==='group'?' · '+esc(c.name):''}</small></span>${canNudge(S)?`<button class="lite" data-nudge="${c.kind}:${esc(c.id)}|${S.id}">👋 Nudge</button>`:`<button class="lite" data-open="${c.kind}:${esc(c.id)}">Open</button>`}</div>`).join('')}</div>`:''})()}
   <h2 class="sect">Pick a game</h2><div class="list" style="margin-top:22px">
@@ -1047,12 +1067,13 @@ function sheetHTML(){if(!sheet)return'';const x='<button class="x" data-close ar
     ${gs.map(G=>`<button class="item" data-startwith="group:${esc(G.key)}"><span class="av">👯</span><span class="mid"><b>${esc(G.name)}</b><small>${G.members.length} people${D.free?'':' · first to join plays'}</small></span><span class="end">Play ➜</span></button>`).join('')}</div>
     ${fr.length||gs.length?'':GUEST?'<p class="empty">Sign in when you’re online to play with friends in chats.</p>':'<p class="empty">Add some friends first, then you can play with them.</p><div class="center"><button class="btn" data-tab="friends">Find friends</button></div>'}`}
   if(sheet.k==='draw')return padSheet();
+  if(sheet.k==='mwp')return mwPersonSheet();if(sheet.k==='mwnew')return mwNewSheet();if(sheet.k==='mwshop')return mwShopSheet();
   if(sheet.k==='ttw')return`${x}<h2>✍️ Two truths & a lie</h2><form id="ttf">${[0,1,2].map(i=>`<label class="f">${['First','Second','Third'][i]} thing about you<input type="text" name="s${i}" maxlength="90" required autocomplete="off"></label>`).join('')}
     <h3>Which one is the lie?</h3><div class="seg" role="radiogroup">${[0,1,2].map(i=>`<label class="chk"><input type="radio" name="l" value="${i}" ${i===2?'checked':''}> ${['First','Second','Third'][i]}</label>`).join('')}</div><button class="btn" style="width:100%;margin-top:12px">Send it</button></form>`;
   if(sheet.k==='guess'){const S=gById(sheet.gid);return`${x}<h2>${S&&S.y==='sc'?'Unscramble it! 🔀':'What is it? 🤔'}</h2>${S&&S.y==='sc'?`<div class="scw">${[...scMix(S)].map(ch=>`<span>${esc(ch)}</span>`).join('')}</div>`:S&&S.data.p?`<img class="drimg" src="${esc(S.data.p)}" alt="The drawing">`:''}<form id="gg" class="row" style="margin-top:10px"><input type="text" name="g" maxlength="40" autocomplete="off" placeholder="Type your guess" aria-label="Your guess" style="flex:1 1 160px" required><button class="btn">Guess</button></form>`}
   if(sheet.k==='games')return`${x}<h2>Pick a game</h2><div class="pickg">${ORDER.map(y=>`<button data-startin="${y}"><span aria-hidden="true">${GAMES[y].em}</span>${GAMES[y].name}</button>`).join('')}</div>${heatRow()}<p class="note">Truth or dare uses the heat you pick here.</p>`;
   if(sheet.k==='friend'){const o=sheet.o;return`${x}<div class="center">${av(o,'l')}<h2 style="margin:10px 0 0">${esc(nameOf(o))}</h2><p class="sub">${handleOf(o)?'@'+esc(handleOf(o)):''}</p><p style="font:700 20px Gaegu,cursive">${h2h(o)}</p>${(()=>{const b=badgesOf(o);return b.length?`<p class="note" style="margin-top:0">${b.map(t=>`<span title="${t[1]}" aria-label="${t[1]}">${t[0]}</span>`).join(' ')}</p>`:''})()}
-    <button class="btn" data-open="dm:${esc(o)}">💬 Chat</button></div><h3>Play</h3><div class="pickg">${ORDER.map(y=>`<button data-startwith="dm:${esc(o)}" data-y="${y}"><span aria-hidden="true">${GAMES[y].em}</span>${GAMES[y].name}</button>`).join('')}</div>`}
+    <div class="row" style="justify-content:center;gap:8px"><button class="btn" data-open="dm:${esc(o)}">💬 Chat</button>${(()=>{const w=mwClean((gnp[o]||{}).mw);return w&&w.people.length?`<button class="btn alt" data-mwworld="${esc(o)}">🌍 Visit their world</button>`:''})()}</div></div><h3>Play</h3><div class="pickg">${ORDER.map(y=>`<button data-startwith="dm:${esc(o)}" data-y="${y}"><span aria-hidden="true">${GAMES[y].em}</span>${GAMES[y].name}</button>`).join('')}</div>`}
   if(sheet.k==='newgroup'){return`${x}<h2>New group</h2><form id="gf"><label class="f">Group name<input type="text" name="name" maxlength="40" required placeholder="Game night crew"></label>
     <h3>Who’s in?</h3>${friends().map(f=>`<label class="chk"><input type="checkbox" name="mem" value="${esc(f)}">${av(f,'s')} ${esc(nameOf(f))}</label>`).join('')}
     <p class="err" id="gerr"></p><button class="btn" style="width:100%;margin-top:8px">Make the group</button></form>`}
@@ -1132,6 +1153,7 @@ function draw(){if(!uid)return;
   if(needJoin){if(!$('#jf'))app.innerHTML=joinView();return}
   checkBadges();
   if(view==='daily'){app.innerHTML=dailyView();app.dataset.k='daily';return}
+  if(view==='world'){app.innerHTML=worldView();app.dataset.k='world';return}
   if(view==='chat'){const k='chat|'+chatKind+'|'+chatId;if(app.dataset.k!==k){app.innerHTML=chatShell();app.dataset.k=k;seenOver=null;lastSeenMsg=null}fillChat();return}
   const k=view,y=scrollY,same=app.dataset.k===k,ae=document.activeElement;
   if(same&&ae&&app.contains(ae)&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.id!=='q'){const tb=$('.tabs');if(tb)tb.outerHTML=tabs();return}
@@ -1186,13 +1208,13 @@ function statsOf(id){const r=recsOf(id),g=gnp[id]||{},ct=g.ct&&typeof g.ct==='ob
   for(const x of r){run=x.r==='w'?run+1:0;best=Math.max(best,run);ty[x.y]=(ty[x.y]||0)+1;if(x.r==='w')wy[x.y]=(wy[x.y]||0)+1}
   const hrs=r.filter(x=>x.t).map(x=>new Date(x.t).getHours());
   return{n:r.length,w:r.filter(x=>x.r==='w').length,l:r.filter(x=>x.r==='l').length,d:r.filter(x=>x.r==='d').length,best,kinds:Object.keys(ty).length,ty,wy,
-    opp:new Set(r.map(x=>x.o)).size,night:hrs.some(h=>h<5),early:hrs.some(h=>h>=5&&h<8),dw:+dw.s||0,dst:+dw.st||0,tv:+ct.tv||0,dg:+ct.dg||0,nd:+ct.nd||0,
+    opp:new Set(r.map(x=>x.o)).size,mwp:(mwClean(g.mw)||{people:[]}).people.length,mwa:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.xp>=220).length,night:hrs.some(h=>h<5),early:hrs.some(h=>h>=5&&h<8),dw:+dw.s||0,dst:+dw.st||0,tv:+ct.tv||0,dg:+ct.dg||0,nd:+ct.nd||0,
     by:ORDER.map(y=>[y,r.filter(x=>x.y===y)]).filter(([,l])=>l.length)}}
 const myStats=()=>statsOf(uid);
 const TROPHIES=[['🌟','First win',s=>s.w>=1],['🎩','Hat trick',s=>s.w>=3],['🔥','On a roll',s=>s.best>=3],['⚡','Unstoppable',s=>s.best>=5],['👑','Champ',s=>s.w>=10],['🏆','Legend',s=>s.w>=25],
   ['🤝','10 games',s=>s.n>=10],['🎯','50 games',s=>s.n>=50],['💯','100 games',s=>s.n>=100],['🎲','Tried 5 games',s=>s.kinds>=5],['🌈','Tried 10 games',s=>s.kinds>=10],['👯','Played 5 friends',s=>s.opp>=5],
   ['❌','Tic-tac-pro',s=>(s.wy.xo||0)>=10],['🎰','Dice roller',s=>(s.ty.pig||0)+(s.ty.yz||0)+(s.ty.fk||0)>=10],['🦉','Night owl',s=>s.night],['🐦','Early bird',s=>s.early],
-  ['🔤','Word nerd',s=>s.dw>=5],['📅','Daily streak 7',s=>s.dst>=7],['💡','Quiz whiz',s=>s.tv>=10],['🎨','Sharp eye',s=>s.dg>=5],['👋','Nudger',s=>s.nd>=5]];
+  ['🔤','Word nerd',s=>s.dw>=5],['📅','Daily streak 7',s=>s.dst>=7],['💡','Quiz whiz',s=>s.tv>=10],['🎨','Sharp eye',s=>s.dg>=5],['👋','Nudger',s=>s.nd>=5],['🌱','First little person',s=>s.mwp>=1],['🏘️','Little town',s=>s.mwp>=6],['🎓','All grown up',s=>s.mwa>=1]];
 const badgesOf=id=>{const s=statsOf(id);return TROPHIES.filter(t=>t[2](s))};
 function checkBadges(){if(!gnp[uid]||view==='local')return;const got=badgesOf(uid).map(t=>t[1]),k='gn-badges-'+uid;let had=null;try{had=JSON.parse(ls.get(k)||'null')}catch(e){}
   if(had&&got.length===had.length)return;ls.set(k,JSON.stringify(got));if(!Array.isArray(had))return;const nw=got.filter(n=>!had.includes(n));
@@ -1294,13 +1316,119 @@ function moreClick(t,d){
   if(d.frame!=null){const f=FRAMES.find(x=>x[0]===d.frame);if(f&&myStats().w>=f[3]){saveMe({fr:d.frame});sfx('tick')}return true}
   if(d.vib){ls.set('gn-vib',d.vib);if(d.vib==='on')buzz(40);draw();return true}
   return false}
+/* ---------- My World: make little people, look after them and watch them grow up ----------
+   Saved on this phone (localStorage gn-world) and, when signed in, in gnp.mw so friends can visit. Looks are palette indexes. */
+const MWSK=['#fde0c8','#f6c9a4','#e0a77a','#c68652','#8d5a3b','#5e3a26'];
+const MWHC=['#2b2330','#6b4226','#c98b3a','#f2d16b','#e45b7a','#7b6cf0','#4fb39a','#e8e3da'];
+const MWOC=['#8ccdf2','#ff9fb8','#ffe27a','#b6ecc8','#d7c2ff','#ffb38a','#ffffff','#5b4a63'];
+const MWHS=['Short','Long','Buns','Curly','Spiky'],MWAC=['Nothing','Glasses','Bow','Hat','Flower'];
+const MWST=[['Baby','👶',0],['Kid','🧒',40],['Teen','🧑',110],['Grown-up','🧑‍🦰',220]];
+const MWIT={tree:['🌳','Tree',5],flowers:['🌷','Flowers',3],lamp:['🏮','Lantern',8],cake:['🎂','Cake stand',12],pond:['🦆','Duck pond',15],swing:['🛝','Playground',25],
+  cottage:['🏡','Cottage',20,1],hut:['🛖','Hut',35,1],house:['🏠','Big house',60,1],castle:['🏰','Castle',120,1]};
+const MWNEED={feed:['f',35,'🍎','hungry'],play:['u',35,'⚽','bored'],sleep:['s',60,'😴','sleepy']};
+const MWSAY=[['I love it here!','Best day ever!','Can we have pancakes later?','You’re my favourite!','Look, a butterfly! 🦋','I feel amazing!','Let’s dance! 💃','This place is so cute!'],
+  ['What should we do today?','I’m a little bored…','Hmm…','Is it snack time yet?','I wonder what’s over there.'],['I’m not feeling great…','Can someone play with me? 😢','I need some looking after…']];
+let MW=null,MWV=null,mwSay={},mwPos={},mwT=0,mwSel=null,mwDraft=null;
+const mwNow=()=>Date.now();
+function mwFresh(){return{v:1,coins:15,people:[],items:[],t:mwNow()}}
+function mwClean(w){if(!w||typeof w!=='object')return null;const i=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0,num=(v,a=0,b=100)=>Math.max(a,Math.min(b,+v||0));
+  return{v:1,coins:Math.max(0,Math.min(99999,+w.coins||0)),t:+w.t||0,
+    people:arr(w.people).filter(p=>p&&typeof p==='object'&&typeof p.id==='string').slice(0,12).map(p=>({id:p.id.slice(0,16),n:String(p.n||'Someone').slice(0,16),sk:i(p.sk,MWSK.length),hs:i(p.hs,MWHS.length),hc:i(p.hc,MWHC.length),oc:i(p.oc,MWOC.length),ac:i(p.ac,MWAC.length),
+      xp:Math.max(0,Math.min(99999,+p.xp||0)),f:num(p.f),u:num(p.u),s:num(p.s),t:+p.t||mwNow(),b:+p.b||mwNow(),zz:+p.zz||0,fr:p.fr&&typeof p.fr==='object'?Object.fromEntries(Object.entries(p.fr).slice(0,12).map(([k,v])=>[String(k).slice(0,16),num(v,0,100)])):{}})),
+    items:arr(w.items).filter(x=>x&&MWIT[x.k]).slice(0,40).map(x=>({k:x.k,x:num(x.x,2,92),y:num(x.y,0,100)}))}}
+function mwLoad(){let l=null;try{l=mwClean(JSON.parse(ls.get('gn-world')||'null'))}catch(e){}const r=!GUEST&&mwClean(ME().mw);MW=r&&(!l||r.t>l.t)?r:l||mwFresh();mwTick()}
+let mwSync=0;
+function mwSave(){MW.t=mwNow();ls.set('gn-world',JSON.stringify(MW));if(GUEST)return;clearTimeout(mwSync);mwSync=setTimeout(()=>saveMe({mw:JSON.parse(JSON.stringify(MW))}),2500)}
+const mwStage=p=>MWST.reduce((s,[, ,need],i)=>p.xp>=need?i:s,0);
+const mwMood=p=>Math.round((p.f+p.u+p.s)/3);
+const mwCap=w=>3+w.items.filter(x=>MWIT[x.k][3]).length*3;
+function mwTick(){if(!MW)return;const now=mwNow();for(const p of MW.people){const h=Math.max(0,(now-(p.t||now))/36e5);if(h<.01)continue;
+  const zz=p.zz>now;p.f=Math.max(0,p.f-5*h);p.u=Math.max(0,p.u-4*h);p.s=zz?100:Math.max(0,p.s-3*h);if(mwMood(p)>=50)p.xp+=Math.min(48,h*2);p.t=now}}
+function mwSvg(p,w=60){const st=mwStage(p),sc=[.62,.76,.88,1][st],m=mwMood(p),zz=p.zz>mwNow(),sk=MWSK[p.sk],hc=MWHC[p.hc],oc=MWOC[p.oc],hr=st===0?28:25;
+  const hair=[`<path d="M25 44c0-20 13-30 25-30s25 10 25 30c-6-10-13-14-25-14s-19 4-25 14z" fill="${hc}"/>`,
+    `<path d="M25 44c0-20 13-30 25-30s25 10 25 30c-6-10-13-14-25-14s-19 4-25 14z" fill="${hc}"/><path d="M25 42c-3 18 0 30 5 38h8V50M75 42c3 18 0 30-5 38h-8V50" fill="${hc}"/>`,
+    `<circle cx="27" cy="20" r="9" fill="${hc}"/><circle cx="73" cy="20" r="9" fill="${hc}"/><path d="M25 44c0-20 13-30 25-30s25 10 25 30c-6-10-13-14-25-14s-19 4-25 14z" fill="${hc}"/>`,
+    [26,34,43,52,61,70,76].map((x,i)=>`<circle cx="${x}" cy="${i%2?22:28}" r="9" fill="${hc}"/>`).join(''),
+    `<path d="M24 42l4-21 8 10 6-18 8 14 8-14 6 18 8-10 4 21c-8-8-16-12-26-12s-18 4-26 12z" fill="${hc}"/>`][p.hs];
+  const acc=['',`<g fill="none"><circle cx="41" cy="46" r="7"/><circle cx="59" cy="46" r="7"/><path d="M48 46h4"/></g>`,`<path d="M64 16l10-7v15zM64 16l-10-7v15z" fill="#e04f7a"/>`,
+    `<path d="M24 26h52M32 26l4-16h28l4 16" fill="#5b4a63"/><path d="M34 21h32" stroke="#ff9fb8" stroke-width="4"/>`,`<g transform="translate(72 22)"><circle r="4" fill="#ffe27a"/>${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*7}" cy="${Math.sin(a*Math.PI/180)*7}" r="4" fill="#ff9fb8"/>`).join('')}</g>`][p.ac];
+  const eyes=zz?'<path d="M37 47q4 3 8 0M55 47q4 3 8 0" fill="none"/>':'<circle cx="41" cy="46" r="3" fill="#3b2a3f" stroke="none"/><circle cx="59" cy="46" r="3" fill="#3b2a3f" stroke="none"/>';
+  const mouth=zz?'<circle cx="50" cy="58" r="2.5" fill="none"/>':m>=60?'<path d="M43 56q7 7 14 0" fill="none"/>':m>=30?'<path d="M44 58h12"/>':'<path d="M43 60q7-6 14 0" fill="none"/>';
+  return`<svg class="mwsvg" viewBox="0 0 100 130" width="${Math.round(w*sc)}" height="${Math.round(w*sc*1.3)}" aria-hidden="true"><g stroke="#3b2a3f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 104v18M58 104v18" stroke-width="6"/><path d="M35 78c-8 6-10 14-8 20M65 78c8 6 10 14 8 20" stroke-width="5"/><rect x="32" y="66" width="36" height="42" rx="14" fill="${oc}"/>
+    <circle cx="50" cy="44" r="${hr}" fill="${sk}"/>${hair}<circle cx="34" cy="54" r="4" fill="#ff9fb8" stroke="none" opacity=".55"/><circle cx="66" cy="54" r="4" fill="#ff9fb8" stroke="none" opacity=".55"/>${eyes}${mouth}${acc}</g>${zz?'<text x="72" y="16" font-size="20">💤</text>':''}</svg>`}
+const mwBar=(v,c)=>`<span class="mwbar"><i style="width:${Math.round(v)}%;background:${c}"></i></span>`;
+function mwWorld(){return MWV?mwClean((gnp[MWV]||{}).mw)||mwFresh():MW}
+function worldView(){const own=!MWV;if(own&&!MW)mwLoad();const W=mwWorld();if(!own){const now=mwNow();for(const p of W.people){const h=Math.max(0,(now-(p.t||now))/36e5);p.f=Math.max(0,p.f-5*h);p.u=Math.max(0,p.u-4*h);p.s=p.zz>now?100:Math.max(0,p.s-3*h)}}
+  const hr=new Date().getHours(),night=hr<7||hr>=20,cap=mwCap(W);
+  const pos=id=>mwPos[id]||(mwPos[id]=[8+Math.random()*78,58+Math.random()*24]);
+  const scene=`<div class="mwscene${night?' night':''}" aria-label="${own?'Your':esc(first(MWV))+'’s'} world">${night?'<span class="mwsky">🌙 ✨ ⭐</span>':'<span class="mwsky">☀️ ☁️</span>'}
+    <span class="mwit" style="left:4%;top:34%;z-index:34">⛺</span>${W.items.map(x=>`<span class="mwit" style="left:${x.x}%;top:${30+x.y*0.55}%;z-index:${Math.round(30+x.y*.55)}">${MWIT[x.k][0]}</span>`).join('')}
+    ${W.people.map(p=>{const [x,y]=pos(p.id),s=mwSay[p.id];return`<button class="mwp" data-mwp="${esc(p.id)}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}" aria-label="${esc(p.n)}">${s&&s.u>mwNow()?`<span class="mwsay">${esc(s.x)}</span>`:''}${mwSvg(p)}<small>${esc(p.n)}</small></button>`}).join('')}
+    ${W.people.length?'':`<p class="mwempty">${own?'Nobody lives here yet. Make your first little person! 👇':'Nobody lives here yet.'}</p>`}</div>`;
+  const list=W.people.map(p=>{const st=MWST[mwStage(p)];return`<button class="item" data-mwp="${esc(p.id)}">${mwSvg(p,34)}<span class="mid"><b>${esc(p.n)}</b><small>${st[1]} ${st[0]} · ${mwMood(p)>=60?'😊 happy':mwMood(p)>=30?'😐 okay':'😢 needs you'}</small>
+    <span class="mwbars">${mwBar(p.f,'#ffb38a')}${mwBar(p.u,'#8ccdf2')}${mwBar(p.s,'#d7c2ff')}</span></span><span class="end">${own?'➜':''}</span></button>`}).join('');
+  return`<div class="wrap" id="world"><div class="top"><button class="pill" data-mwback>‹ Back</button><h1 style="font-size:clamp(28px,8vw,40px)">🌍 ${own?'My World':esc(first(MWV))+'’s World'}</h1></div>
+  ${own?`<p class="sub">Make little people, look after them and watch them grow up! 🪙 <b>${Math.floor(W.coins)}</b> coins · 🏠 ${W.people.length}/${cap} homes used</p>`:`<p class="sub">You’re visiting. Say hi to everyone! 👋</p>`}
+  ${scene}
+  ${own?`<div class="row" style="justify-content:center;margin-top:14px;gap:10px"><button class="btn" data-mwnew ${W.people.length>=Math.min(cap,12)?'disabled':''}>＋ New person</button><button class="btn alt" data-mwshop>🛍️ Shop</button></div>
+   ${W.people.length>=cap&&cap<12?'<p class="note center">Every home is full. Buy a house in the shop to make room for more people!</p>':''}`:''}
+  ${W.people.length?`<h2>${own?'Your people':'Who lives here'}</h2><p class="note" style="margin-top:0">🍎 food · ⚽ fun · 😴 sleep</p><div class="list">${list}</div>`:''}
+  ${own?'<p class="note">Tip: feed, play with and tuck in your people to earn coins. Happy people grow up: baby → kid → teen → grown-up. Get two of them to hang out and they become friends!</p>':''}</div>`}
+function mwPersonSheet(){const W=mwWorld(),own=!MWV,p=W.people.find(x=>x.id===mwSel);if(!p)return'<button class="x" data-close aria-label="Close">✕</button><p class="empty">They moved away.</p>';
+  const st=mwStage(p),nx=MWST[st+1],prev=MWST[st][2],zz=p.zz>mwNow();
+  const frs=Object.entries(p.fr).map(([id,v])=>[W.people.find(x=>x.id===id),v]).filter(([q])=>q).sort((a,b)=>b[1]-a[1]);
+  return`<button class="x" data-close aria-label="Close">✕</button><div class="center">${mwSvg(p,110)}<h2 style="margin:4px 0 0">${esc(p.n)}</h2><p class="sub" style="margin:0">${MWST[st][1]} ${MWST[st][0]}${nx?` · ${Math.floor(p.xp-prev)}/${nx[2]-prev} to ${nx[0].toLowerCase()}`:' · all grown up!'}</p>
+   ${nx?`<p style="margin:6px auto;max-width:260px">${mwBar((p.xp-prev)/(nx[2]-prev)*100,'#8fdca5')}</p>`:''}</div>
+  <div class="mwneeds"><span>🍎 Food</span>${mwBar(p.f,'#ffb38a')}<span>⚽ Fun</span>${mwBar(p.u,'#8ccdf2')}<span>😴 Sleep</span>${mwBar(p.s,'#d7c2ff')}</div>
+  ${own?`<div class="mwacts">${Object.entries(MWNEED).map(([k,[, ,e]])=>`<button data-mwa="${k}" ${zz?'disabled':''}>${e} ${k==='feed'?'Feed':k==='play'?'Play':'Sleep'}</button>`).join('')}<button data-mwa="talk" ${zz?'disabled':''}>💬 Talk</button></div>
+   ${zz?`<p class="note center">Shh, ${esc(p.n)} is sleeping…</p>`:''}
+   ${W.people.length>1?`<h3>Hang out with…</h3><div class="pickg">${W.people.filter(q=>q.id!==p.id).map(q=>`<button data-mwh="${esc(q.id)}" ${zz||q.zz>mwNow()?'disabled':''}>${mwSvg(q,26)} ${esc(q.n)}</button>`).join('')}</div>`:''}`:''}
+  ${frs.length?`<h3>Friends</h3><div class="list">${frs.map(([q,v])=>`<div class="item">${mwSvg(q,26)}<span class="mid"><b>${esc(q.n)}</b><small>${v>=100?'💖 Best friends!':'❤️'.repeat(Math.max(1,Math.ceil(v/25)))}</small></span></div>`).join('')}</div>`:''}
+  ${own?`<div class="center" style="margin-top:16px"><button class="lite" data-mwbye>Say goodbye 👋</button></div>`:''}`}
+function mwNewSheet(){const d=mwDraft;const opt=(k,list,lab)=>`<p style="margin:10px 0 4px">${lab}</p><div class="mwopts">${list.map((v,i)=>`<button type="button" data-mwo="${k}" data-v="${i}" aria-pressed="${d[k]===i}" ${k==='sk'||k==='hc'||k==='oc'?`style="--c:${v}" class="sw" aria-label="${lab} ${i+1}"`:''}>${k==='sk'||k==='hc'||k==='oc'?'':esc(v)}</button>`).join('')}</div>`;
+  return`<button class="x" data-close aria-label="Close">✕</button><h2>New person</h2><div class="center" id="mwprev">${mwSvg({...d,xp:0,f:100,u:100,s:100,zz:0},110)}</div>
+  <form id="mwf"><label class="f">Name<input type="text" name="n" maxlength="16" required autocomplete="off" value="${esc(d.n||'')}"></label>
+  ${opt('sk',MWSK,'Skin')}${opt('hs',MWHS,'Hair')}${opt('hc',MWHC,'Hair colour')}${opt('oc',MWOC,'Clothes')}${opt('ac',MWAC,'Extra')}
+  <button class="btn" style="width:100%;margin-top:14px">Welcome them to the world! 🌱</button></form>`}
+function mwShopSheet(){return`<button class="x" data-close aria-label="Close">✕</button><h2>🛍️ Shop</h2><p class="sub" style="margin:0">🪙 ${Math.floor(MW.coins)} coins. Houses make room for 3 more people.</p>
+  <div class="mwshop">${Object.entries(MWIT).map(([k,[e,n,c,h]])=>`<button data-mwbuy="${k}" ${MW.coins>=c?'':'disabled'}><span>${e}</span><b>${n}</b><small>🪙 ${c}${h?' · 🏠 +3':''}</small><small>${MW.items.filter(x=>x.k===k).length?'You have '+MW.items.filter(x=>x.k===k).length:''}</small></button>`).join('')}</div>`}
+function mwAct(k){const p=MW.people.find(x=>x.id===mwSel);if(!p)return;mwTick();if(p.zz>mwNow())return toast(`${p.n} is sleeping`);const before=mwStage(p);
+  if(k==='talk'){const m=mwMood(p),line=p.f<30?'I’m hungry! 🍎':p.s<30?'I’m so sleepy…':p.u<30?'Play with me? ⚽':pickR(MWSAY[m>=60?0:m>=30?1:2]);mwSay[p.id]={x:line,u:mwNow()+4000};p.xp+=2;sfx('pop')}
+  else{const [f,amt,e,word]=MWNEED[k];if(p[f]>=90){toast(`${p.n} isn’t ${word} right now`);return}p[f]=Math.min(100,p[f]+amt);p.xp+=6;MW.coins+=2;if(k==='sleep')p.zz=mwNow()+90e3;
+    mwSay[p.id]={x:k==='feed'?'Yum! Thank you! 😋':k==='play'?'Wheee! That was fun!':'Goodnight… 💤',u:mwNow()+3500};sfx(k==='sleep'?'tick':'ok')}
+  mwGrow(p,before);mwSave();renderSheet();draw()}
+function mwGrow(p,before){const st=mwStage(p);if(st>before){setTimeout(()=>{toast(`🎉 ${p.n} grew up into a ${MWST[st][0].toLowerCase()}!`);sfx('win');buzz([60,40,120]);confetti()},250)}}
+function mwHang(qid){const p=MW.people.find(x=>x.id===mwSel),q=MW.people.find(x=>x.id===qid);if(!p||!q)return;mwTick();const k=[p.id,q.id].sort().join('~');
+  if(Date.now()-(mwHang.last[k]||0)<20000)return toast(`${p.n} and ${q.n} just hung out. Give them a minute!`);mwHang.last[k]=Date.now();
+  const b1=mwStage(p),b2=mwStage(q),was=(p.fr[q.id]||0)>=100;for(const [a,o] of [[p,q],[q,p]]){a.fr[o.id]=Math.min(100,(a.fr[o.id]||0)+12);a.u=Math.min(100,a.u+10);a.xp+=4}MW.coins+=1;
+  mwSay[p.id]={x:pickR(['Hi '+q.n+'! 👋','Let’s play tag!','You’re funny! 😂','Want to share my snack?']),u:mwNow()+3500};mwSay[q.id]={x:pickR(['Yay! 🥳','Hehe!','Best friends?','Let’s go!']),u:mwNow()+3500};
+  if(!was&&p.fr[q.id]>=100){toast(`💖 ${p.n} and ${q.n} are best friends now!`);confetti()}else sfx('pop');mwGrow(p,b1);mwGrow(q,b2);mwSave();renderSheet();draw()}
+mwHang.last={};
+function openWorld(owner){MWV=owner&&owner!==uid?owner:null;if(view!=='world')history.pushState({gnWorld:1},'');view='world';if(!MWV)mwLoad();closeSheet();draw();scrollTo(0,0)}
+function leaveWorld(){MWV=null;view=lastTab||'play';app.dataset.k='';draw();scrollTo(0,0)}
+setInterval(()=>{if(view!=='world'||document.hidden)return;if(!MWV&&MW){mwTick();if(++mwT%10===0)mwSave()}
+  document.querySelectorAll('#world .mwp').forEach(el=>{const id=el.dataset.mwp,W=mwWorld(),p=W.people.find(x=>x.id===id);if(!p||p.zz>mwNow()||Math.random()<.35)return;
+    const [ox]=mwPos[id]||[50],nx=Math.max(4,Math.min(86,ox+(Math.random()*36-18))),ny=58+Math.random()*24;mwPos[id]=[nx,ny];el.style.left=nx+'%';el.style.top=ny+'%';el.style.zIndex=Math.round(ny);el.classList.toggle('flip',nx<ox)})},2600);
+function mwClick(t,d){
+  if('mwback' in d){history.state&&history.state.gnWorld?history.back():leaveWorld();return true}
+  if('mwworld' in d){openWorld(d.mwworld||null);return true}
+  if(d.mwp){mwSel=d.mwp;openSheet({k:'mwp'});return true}
+  if('mwnew' in d){if(MW.people.length>=Math.min(mwCap(MW),12))return toast('Every home is full. Buy a house first! 🏡'),true;mwDraft={n:'',sk:Math.floor(Math.random()*MWSK.length),hs:Math.floor(Math.random()*MWHS.length),hc:Math.floor(Math.random()*MWHC.length),oc:Math.floor(Math.random()*MWOC.length),ac:0};openSheet({k:'mwnew'});return true}
+  if(d.mwo){const f=$('#mwf');if(f)mwDraft.n=f.n.value;mwDraft[d.mwo]=+d.v;document.querySelectorAll(`[data-mwo="${d.mwo}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v));$('#mwprev').innerHTML=mwSvg({...mwDraft,xp:0,f:100,u:100,s:100,zz:0},110);sfx('tick');return true}
+  if('mwshop' in d){openSheet({k:'mwshop'});return true}
+  if(d.mwbuy){const it=MWIT[d.mwbuy];if(!it||MW.coins<it[2])return true;MW.coins-=it[2];MW.items.push({k:d.mwbuy,x:Math.round(6+Math.random()*84),y:Math.round(Math.random()*40)});mwSave();sfx('ok');toast(`${it[0]} ${it[1]} added to your world!`);renderSheet();draw();return true}
+  if(d.mwa){mwAct(d.mwa);return true}
+  if(d.mwh){mwHang(d.mwh);return true}
+  if('mwbye' in d){const p=MW.people.find(x=>x.id===mwSel);if(!p)return true;if(!confirm2(t,'Tap again to say goodbye','mwbye:'+p.id))return true;MW.people=MW.people.filter(x=>x.id!==p.id);for(const q of MW.people)delete q.fr[p.id];mwSave();closeSheet();toast(`Bye ${p.n}! 👋`);draw();return true}
+  return false}
 
 /* ---------- actions ---------- */
 function openChat(kind,id,push=true){if(!id)return;if(view!=='chat'&&push)history.pushState({gnChat:1},'');view='chat';chatKind=kind;chatId=id;stkOpen=false;closeSheet();draw()}
 function leaveChat(){view=chatKind==='group'||!lastTab?'chats':lastTab;chatKind=chatId=null;app.dataset.k='';draw();scrollTo(0,0)}
 let lastTab='play';
 function goTab(t){if(view==='chat'){if(history.state&&history.state.gnChat){lastTab=t;history.back();return}}view=t;lastTab=t;app.dataset.k='';closeSheet();draw();scrollTo(0,0)}
-addEventListener('popstate',()=>{if(sheet)closeSheet();if(view==='chat')leaveChat();else if(view==='local')leaveLocal();else if(view==='daily')leaveDaily()});
+addEventListener('popstate',()=>{if(sheet)closeSheet();if(view==='chat')leaveChat();else if(view==='local')leaveLocal();else if(view==='daily')leaveDaily();else if(view==='world')leaveWorld()});
 function startGame(kind,id,y,l){if(!chatOk(kind,id))return toast('You can only play with friends.');
   const mem=members(kind,id).filter(u=>u!==uid);let v;
   if(y==='wy'){v={q:Math.floor(Math.random()*WYQ.length)};const c=pickCustom('wy');if(c)v.c=c}
@@ -1319,6 +1447,7 @@ document.addEventListener('click',async e=>{if(e.target.classList&&e.target.clas
   const t=e.target.closest('button,[data-gm],[data-mm],[data-rxo],a');if(!t)return;const d=t.dataset;
   if('guest' in d){startGuest();return}
   if('signin' in d){location.reload();return}
+  if(mwClick(t,d))return;
   if(moreClick(t,d))return;
   if(view==='local'&&t.closest('#local')&&localClick(t,d))return;
   if(d.local){const l=sheet&&sheet.l||0;closeSheet();startLocal(d.local,l);return}
@@ -1402,6 +1531,8 @@ document.addEventListener('input',e=>{if(e.target.id==='hue'){applyTheme({...get
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
   if(f.id==='lf'){const n=[...f.querySelectorAll('[name=pn]')].map((x,i)=>x.value.trim().slice(0,24)||'Player '+(i+1));const seen={};
     beginLocal(n.map(x=>{seen[x]=(seen[x]||0)+1;return seen[x]>1?x+' '+seen[x]:x}));return}
+  if(f.id==='mwf'){const n=f.n.value.trim().slice(0,16);if(!n)return;if(!MW)mwLoad();if(MW.people.length>=Math.min(mwCap(MW),12))return toast('Every home is full!');
+    const p={id:rid(8),...mwDraft,n,xp:0,f:80,u:80,s:80,t:mwNow(),b:mwNow(),zz:0,fr:{}};MW.people.push(p);mwSay[p.id]={x:'Hi! I’m '+n+'! 👋',u:mwNow()+4500};mwSave();closeSheet();sfx('win');toast(`🌱 Welcome to the world, ${n}!`);draw();return}
   if(f.id==='ttf'){const S=gById(sheet&&sheet.gid);if(!S)return;const st=[0,1,2].map(i=>f['s'+i].value.trim().slice(0,90));if(st.some(x=>!x))return;closeSheet();doMove(S,{s:st,l:+(f.querySelector('[name=l]:checked')||{value:2}).value});toast('Sent! Let them guess 🤥');return}
   if(f.id==='gg'){const S=gById(sheet&&sheet.gid),g=f.g.value.trim();if(!S||!g)return;if(S.y==='sc'){const ok=normG(g).replace(/ /g,'')===scWord(S);closeSheet();doMove(S,{g});if(ok){toast('You got it! 🎉');sfx('win')}else toast('Not quite! Try again');return}
     const w=drWord(S),ok=[w,w.replace(/ /g,''),w+'s'].includes(normG(g))||normG(g).replace(/ /g,'')===w.replace(/ /g,'');

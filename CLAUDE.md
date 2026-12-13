@@ -122,6 +122,10 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   `dailyAns(dayNo())`; friends' squares show once you finish), `ct` counters {tv quiz answers right, dg drawings guessed, nd nudges},
   `cq` your own questions {t, d, nh: [text], wy: [{a,b}]} (Firestore has no nested arrays), mixed into games by `pickCustom()`,
   `fr` profile frame (shown only if their wins reach `FRAMES`' need). `rec` entries are now "gameId|type|w/l/d|opponent|time36".
+- My World (code under "my world", view 'world', Home card): make little people (`MWSK`/`MWHS`/`MWHC`/`MWOC`/`MWAC` palette
+  indexes), feed/play/sleep (needs f/u/s drop per hour in `mwTick()`), they grow Baby→Kid→Teen→Grown-up by xp (`MWST`), earn
+  coins, buy decor/houses (`MWIT`, house = +3 people, max 12), hang out to become friends (`fr`). Saved in localStorage
+  `gn-world` and `gnp/{uid}.mw` (newer `t` wins, `mwClean()` sanitizes). Friends can visit (look only) from the friend sheet.
 - Badges (`TROPHIES`) and the friends leaderboard are worked out on the phone from friends' `gnp` docs (`statsOf()`).
 - Reactions: `rx:{messageOrGameId: emoji}` on your own side of the chat (`gnc/{me}/to/{them}`, `gngm/{key}/from/{me}`), '' = removed.
 - Nudge: a "👋 Nudge!" text message (so it notifies), allowed 10 min after their last move, once per 30 min per game.

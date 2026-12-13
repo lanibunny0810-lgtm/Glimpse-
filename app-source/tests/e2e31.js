@@ -262,6 +262,31 @@ await p2.fill('#af [name=email]','alice31@example.com');await p2.fill('#af [name
 await p2.waitForFunction(()=>document.documentElement.style.getPropertyValue('--paper').includes('hsl(130'),null,{timeout:15000});ok(true,'your theme follows you to another phone');
 await p2.goto(U+'party.html');await p2.waitForSelector('.gcard');ok((await p2.evaluate(()=>document.documentElement.style.getPropertyValue('--paper'))).includes('hsl(130'),'party page uses your theme too');
 await p2.screenshot({path:SP+'gn-theme-party.png'});
+// ---- my world
+await go(A,'play');await A.p.click('[data-mwworld=""]');await A.p.waitForSelector('#world');ok(true,'my world opens');
+await A.p.click('[data-mwnew]');await A.p.waitForSelector('#mwf');await A.p.click('[data-mwo=hc][data-v="2"]');await A.p.fill('#mwf [name=n]','Pip');await A.p.click('#mwf > button.btn');
+await A.p.waitForSelector('#world [data-mwp]');ok(/Pip/.test(await A.p.textContent('#world')),'made a little person');
+await A.p.click('#world .list [data-mwp]').catch(()=>A.p.click('#world [data-mwp]'));await A.p.waitForSelector('[data-mwa=feed]');
+for(const k of ['feed','play','feed','play','talk'])await A.p.click(`[data-mwa=${k}]`).then(()=>A.p.waitForTimeout(150));
+const mw1=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(mw1.people[0].xp>=12&&mw1.coins>=14,'caring earns xp and coins (a full person says no thanks) '+mw1.people[0].xp+' '+mw1.coins);
+await A.p.evaluate(()=>{const w=JSON.parse(localStorage.getItem('gn-world'));w.coins=500;w.t=Date.now()+1000;localStorage.setItem('gn-world',JSON.stringify(w))});
+await A.p.keyboard.press('Escape');await A.p.click('[data-mwback]');await A.p.click('[data-mwworld=""]');await A.p.waitForSelector('#world');
+await A.p.click('[data-mwshop]');await A.p.waitForSelector('[data-mwbuy]');await A.p.click('[data-mwbuy]');await A.p.waitForTimeout(300);
+const mw2=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(mw2.items.length===1&&mw2.coins<500,'bought something from the shop');
+await A.p.keyboard.press('Escape');await A.p.waitForTimeout(500);await A.p.screenshot({path:SP+'gn-world.png'});
+await A.p.evaluate(()=>{const w=JSON.parse(localStorage.getItem('gn-world'));w.people[0].xp=230;w.t=Date.now()+2000;localStorage.setItem('gn-world',JSON.stringify(w))});
+await A.p.click('[data-mwback]');await A.p.click('[data-mwworld=""]');await A.p.waitForSelector('#world');await A.p.click('[data-mwnew]');await A.p.fill('#mwf [name=n]','Bo');await A.p.click('#mwf > button.btn');
+await A.p.waitForFunction(()=>document.querySelectorAll('#world .list [data-mwp]').length===2,null,{timeout:5000}).then(()=>ok(true,'second person'),()=>ok(false,'second person'));
+await A.p.click('#world .list [data-mwp]');await A.p.waitForSelector('[data-mwh]');await A.p.click('[data-mwh]');await A.p.waitForTimeout(300);
+const mw3=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('gn-world')));ok(Object.values(mw3.people[0].fr).some(v=>v>0),'they became friends');
+await A.p.keyboard.press('Escape');await A.p.waitForTimeout(3500);
+const saved=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');for(let i=0;i<20;i++){const d=(await db.doc('gnp/'+uid).get()).data();if(d&&d.mw&&d.mw.people&&d.mw.people.length===2)return d.mw;await new Promise(r=>setTimeout(r,300))}return null},A.uid);
+ok(saved&&saved.people.length===2,'world saved to your account');
+await A.p.click('[data-mwback]');
+await go(B,'friends');await B.p.waitForTimeout(800);await B.p.click(`[data-friend="${A.uid}"]`).catch(async()=>{await B.p.click('.list .item >> nth=0')});
+await B.p.waitForSelector('[data-mwworld]',{timeout:10000}).then(()=>ok(true,'friend sees Visit their world'),()=>ok(false,'friend sees Visit their world'));
+await B.p.click('#sh [data-mwworld]');await B.p.waitForSelector('#world');ok(/Pip/.test(await B.p.textContent('#world'))&&!(await B.p.$('#world [data-mwnew]')),'visiting a friend\'s world (look only)');
+await B.p.screenshot({path:SP+'gn-world-visit.png'});await B.p.click('[data-mwback]');
 // ---- profile picture
 await go(A,'me');await A.p.waitForSelector('[data-pickpic]');
 const png=await A.p.evaluate(()=>{const c=document.createElement('canvas');c.width=300;c.height=200;const x=c.getContext('2d');x.fillStyle='#e85';x.fillRect(0,0,300,200);x.fillStyle='#38c';x.fillRect(100,50,100,100);return c.toDataURL('image/png').split(',')[1]});
