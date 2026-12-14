@@ -365,6 +365,7 @@ button.dh.on{border-color:var(--ink);background:var(--mint)}button.dh:active{tra
 .rdn{font:700 12px system-ui;color:#2f7fbf}.sbg.sp-b button{background:#fff1c9}.sbg.sp-r button{background:#e3f1ff}
 .glc{display:block;width:100%;height:auto;touch-action:manipulation;cursor:crosshair}
 .story{background:#fffdf6;border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font:400 18px/1.45 'Patrick Hand',cursive;color:#3b2a3f;background-image:repeating-linear-gradient(transparent 0 25px,#d7e8f5 25px 26px)}.story p{margin:0 0 4px}.stq{font-style:italic;color:#7a6a80}.story .by{font:700 16px Gaegu,cursive}
+.lmine{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:17px}.lmine input{width:22px;height:22px}
 .stf{display:flex;gap:6px;margin-top:8px}.stf input{flex:1;min-width:0}.stf .btn{padding:6px 14px}
 .bracket{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;align-items:stretch}.bround{flex:1 0 150px;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.bround h3{margin:0;text-align:center;font-size:18px}
 .bm{border:2.5px solid var(--ink);border-radius:12px;background:var(--note);box-shadow:2px 3px 0 var(--ink);padding:6px 8px;display:grid;gap:2px;font:700 17px Gaegu,cursive;color:var(--ink)}.bm.cur{background:var(--sun);color:#3b2a3f}.bm .btn{padding:4px 10px;margin-top:4px;font-size:16px}.bm .tl{opacity:.5}.bm .tw{color:inherit}
@@ -1156,13 +1157,19 @@ function beginLocal(names){LOC.names={};LOC.ids=names.map((n,i)=>{LOC.names['L'+
 function localMove(v,as){const S=localState(),who=as||localMe(S),last=LOC.ms[LOC.ms.length-1];
   LOC.ms.push({id:rid(),t:Math.max(Date.now(),last.t+1),who,g:{i:S.id,y:S.y,v}});
   const S2=localState(),nx=localMe(S2);LOC.cover=S.y==='dr'?(!S2.over&&!S2.data.p&&S2.data.r!==S.data.r&&!(v&&v.s===1)?S2.data.dr:null):!S2.over&&HIDDEN.includes(S.y)&&nx!==who?nx:null;
-  if(S2.over&&!S.over){if(S2.win==='lost')sfx('bad');else{sfx('win');confetti()}}else sfx('pen');draw()}
+  if(S2.over&&!S.over){if(S2.win==='lost')sfx('bad');else{sfx('win');confetti()}recordLocal(S2)}else sfx('pen');draw()}
+/* one-phone wins count for your medals when Player 1 is you: opponent saved as "~Name" */
+function recordLocal(S){if(GUEST||!LOC||!LOC.mine||LOC.tour||!GAMES[S.y].scored||S.pl.length!==2||S.pl[0]!=='L0'||!(S.win===-1||S.win===0||S.win===1))return;
+  const r=S.win===-1?'d':S.win===0?'w':'l',o='~'+String(LOC.names[S.pl[1]]||'Player 2').replace(/[|~]/g,'').slice(0,24);
+  recQ.push([S.id,S.y,r,o,Math.round(Date.now()).toString(36)].join('|'));clearTimeout(recT);recT=setTimeout(()=>{const add=recQ;recQ=[];saveMe({rec:[...arr(ME().rec),...add].slice(-400)})},800);
+  if(r==='w')setTimeout(()=>toast('🏅 Win saved to your medals!'),900)}
 function localStatus(s,S){return s.replace(/^Your turn/,()=>esc(first(uid))+'’s turn').replace('You win!',()=>esc(first(S.pl[S.win]))+' wins!')}
 function localView(){if(!LOC)return'';const D=GAMES[LOC.y];
   const top=`<div class="top"><button class="pill" data-lback>‹ Back</button><h1 style="font-size:clamp(30px,8vw,42px)">${D.em} ${D.name}</h1></div>`;
   if(LOC.setup){const two=!D.free;return`<div class="wrap" id="local">${top}<p class="sub">On one phone: pass it around!</p>
     <form class="panel" id="lf"><span class="tape"></span><h2 style="margin-top:0">Who’s playing?</h2>
     ${LOC.draft.map((n,i)=>`<label class="f">${two?(i?'Player 2 ◯':'Player 1 ✕ (goes first)'):'Player '+(i+1)}<input type="text" name="pn" maxlength="24" value="${esc(n)}" autocomplete="off"></label>`).join('')}
+    ${two&&D.scored&&!GUEST&&!LOC.tour?`<label class="lmine"><input type="checkbox" name="mine" ${LOC.mine===false?'':'checked'}> Player 1 is me: wins count for my medals</label>`:''}
     ${two?'':`<div class="row">${LOC.draft.length<8?'<button type="button" class="lite" data-ladd>+ Add player</button>':''}${LOC.draft.length>2?'<button type="button" class="lite" data-ldel>− Remove</button>':''}</div>`}
     ${LOC.y==='td'?`<h3>How spicy?</h3><div class="heatrow">${['Chill 🧁','Bold 🌶️','Wild 🔥'].map((l,i)=>`<button type="button" data-lheat="${i}" aria-pressed="${LOC.l===i}">${l}</button>`).join('')}</div>`:''}
     <button class="btn" style="width:100%;margin-top:16px">Start ➜</button></form></div>`}
@@ -1252,7 +1259,7 @@ function statsOf(id){const r=recsOf(id),g=gnp[id]||{},ct=g.ct&&typeof g.ct==='ob
   for(const x of r){run=x.r==='w'?run+1:0;best=Math.max(best,run);ty[x.y]=(ty[x.y]||0)+1;if(x.r==='w')wy[x.y]=(wy[x.y]||0)+1}
   const hrs=r.filter(x=>x.t).map(x=>new Date(x.t).getHours());
   return{n:r.length,w:r.filter(x=>x.r==='w').length,l:r.filter(x=>x.r==='l').length,d:r.filter(x=>x.r==='d').length,best,kinds:Object.keys(ty).length,ty,wy,
-    opp:new Set(r.map(x=>x.o)).size,mwp:(mwClean(g.mw)||{people:[]}).people.length,mwa:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.xp>=220).length,mwpet:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.pet).length,night:hrs.some(h=>h<5),early:hrs.some(h=>h>=5&&h<8),dw:+dw.s||0,dst:+dw.st||0,tv:+ct.tv||0,dg:+ct.dg||0,nd:+ct.nd||0,tn:+ct.tn||0,wc:arr(g.wc).length,
+    opp:new Set(r.filter(x=>x.o&&x.o[0]!=='~').map(x=>x.o)).size,mwp:(mwClean(g.mw)||{people:[]}).people.length,mwa:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.xp>=220).length,mwpet:(mwClean(g.mw)||{people:[]}).people.filter(p=>p.pet).length,night:hrs.some(h=>h<5),early:hrs.some(h=>h>=5&&h<8),dw:+dw.s||0,dst:+dw.st||0,tv:+ct.tv||0,dg:+ct.dg||0,nd:+ct.nd||0,tn:+ct.tn||0,wc:arr(g.wc).length,
     by:ORDER.map(y=>[y,r.filter(x=>x.y===y)]).filter(([,l])=>l.length)}}
 const myStats=()=>statsOf(uid);
 const TROPHIES=[['🌟','First win',s=>s.w>=1],['🎩','Hat trick',s=>s.w>=3],['🔥','On a roll',s=>s.best>=3],['⚡','Unstoppable',s=>s.best>=5],['👑','Champ',s=>s.w>=10],['🏆','Legend',s=>s.w>=25],
@@ -1269,7 +1276,7 @@ function lbView(){const ids=[uid,...friends()].map(u=>({u,s:statsOf(u)})).filter
   return`<section class="panel lb"><span class="tape" style="--tp:var(--sun)"></span><h2 style="margin-top:0">🏆 Leaderboard</h2>${ids.length>1?`<div class="list">${ids.map((x,i)=>`<div class="item${x.u===uid?' me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${av(x.u,'s')}<span class="mid"><b>${esc(x.u===uid?'You':nameOf(x.u))}</b><small>${x.s.w} win${x.s.w===1?'':'s'} · ${x.s.n} game${x.s.n===1?'':'s'}</small></span></div>`).join('')}</div>`:'<p class="note" style="margin-top:0">Play 2-player games with friends and see who’s on top!</p>'}</section>`}
 const resL={w:'Won',l:'Lost',d:'Draw'};
 function histHTML(){const r=recsOf(uid).slice(-15).reverse();if(!r.length)return'<p class="note">No finished games yet.</p>';
-  return`<div class="list">${r.map(x=>`<div class="item"><span class="av s">${GAMES[x.y].em}</span><span class="mid"><b>${GAMES[x.y].name}</b><small>vs ${esc(P(x.o)?nameOf(x.o):'someone')}${x.t?' · '+ago(x.t)+(ago(x.t)==='now'?'':' ago'):''}</small></span><span class="res ${x.r}">${resL[x.r]||''}</span></div>`).join('')}</div>`}
+  return`<div class="list">${r.map(x=>`<div class="item"><span class="av s">${GAMES[x.y].em}</span><span class="mid"><b>${GAMES[x.y].name}</b><small>vs ${esc(x.o&&x.o[0]==='~'?x.o.slice(1)+' 📱':P(x.o)?nameOf(x.o):'someone')}${x.t?' · '+ago(x.t)+(ago(x.t)==='now'?'':' ago'):''}</small></span><span class="res ${x.r}">${resL[x.r]||''}</span></div>`).join('')}</div>`}
 
 /* daily word: the same word for everyone today; your guesses live in gnp.dw {d, g, s solved, st streak, lw last solved day} */
 const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
@@ -1448,7 +1455,7 @@ TWO.push('do','sp','gl');GRP.push('st');HIDDEN.push('do','sp');
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('svg.glc');if(!g)return;const S=gById(g.dataset.gl);if(!S||S.over)return;const me=whoNow(S);if(!canMove(S,me))return;
   const r=g.getBoundingClientRect();glAim[S.id]={x:Math.round((e.clientX-r.left)/r.width*300),y:Math.round((e.clientY-r.top)/r.height*200),n:S.n};sfx('tick');draw()},true);
 /* ---------- weekly challenge: worked out from this week's game record ---------- */
-const WCH=[['Win 3 games',r=>r.filter(x=>x.r==='w').length,3],['Play 6 games',r=>r.length,6],['Play 4 different games',r=>new Set(r.map(x=>x.y)).size,4],['Beat 2 different friends',r=>new Set(r.filter(x=>x.r==='w').map(x=>x.o)).size,2],
+const WCH=[['Win 3 games',r=>r.filter(x=>x.r==='w').length,3],['Play 6 games',r=>r.length,6],['Play 4 different games',r=>new Set(r.map(x=>x.y)).size,4],['Beat 2 different friends',r=>new Set(r.filter(x=>x.r==='w'&&x.o&&x.o[0]!=='~').map(x=>x.o)).size,2],
   ['Win 2 games of Four in a row',r=>r.filter(x=>x.r==='w'&&x.y==='c4').length,2],['Win a game of Dominoes',r=>r.filter(x=>x.r==='w'&&x.y==='do').length,1],['Play 2 games of Mini golf',r=>r.filter(x=>x.y==='gl').length,2],['Win 2 games of Tic-tac-toe',r=>r.filter(x=>x.r==='w'&&x.y==='xo').length,2]];
 const weekNo=()=>Math.floor((dayNo()+3)/7);
 function weekCh(){const wk=weekNo(),ch=WCH[wk%WCH.length],tz=new Date().getTimezoneOffset()*6e4,r=recsOf(uid).filter(x=>x.t&&Math.floor((Math.floor((x.t-tz)/864e5)+3)/7)===wk),n=Math.min(ch[2],ch[1](r));return{wk,ch,n,done:n>=ch[2]}}
@@ -2035,7 +2042,7 @@ async function setPic(file){
 document.addEventListener('input',e=>{if(e.target.id==='hue'){applyTheme({...getLook(),h:+e.target.value});const sw=$('[data-skin=custom] i');if(sw){const k=skinOf({...getLook(),s:'custom',h:+e.target.value});sw.style.background=`radial-gradient(${k[3]} 2px,transparent 2.4px) 0 0/10px 10px,${k[1]}`;sw.style.setProperty('--a',k[7])}}if(e.target.id==='q'){q=e.target.value;$('#res').innerHTML=results()}
   if(e.target.id==='msgin'){const a=e.target;a.style.height='auto';a.style.height=Math.min(120,a.scrollHeight)+'px'}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
-  if(f.id==='lf'){const n=[...f.querySelectorAll('[name=pn]')].map((x,i)=>x.value.trim().slice(0,24)||'Player '+(i+1));const seen={};
+  if(f.id==='lf'){LOC.mine=!!f.querySelector('[name=mine]:checked');const n=[...f.querySelectorAll('[name=pn]')].map((x,i)=>x.value.trim().slice(0,24)||'Player '+(i+1));const seen={};
     beginLocal(n.map(x=>{seen[x]=(seen[x]||0)+1;return seen[x]>1?x+' '+seen[x]:x}));return}
   if(gn4Submit(f))return;
   if(mwSubmit(f))return;

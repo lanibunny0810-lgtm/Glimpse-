@@ -250,6 +250,8 @@ const local=async(y,names)=>{if(await A.p.$('#local [data-lback]')){await A.p.cl
 await local('xo',['Maya','Sam']);await waitL('Maya’s turn');ok(true,'one phone: tic-tac-toe starts with the first player');
 for(const i of [0,4,1,8,2])await A.p.click(`#local .gc button[data-v="${i}"]`);await waitL('Maya wins');ok(true,'one phone: tic-tac-toe win, named');
 await A.p.screenshot({path:SP+'gn-local-xo.png'});
+{const rec=await A.p.evaluate(async uid=>{const db=await window.claude.use('db');for(let i=0;i<20;i++){const d=(await db.doc('gnp/'+uid).get()).data();const r=(d&&d.rec||[]).filter(x=>x.includes('|xo|w|~Sam|'));if(r.length)return r;await new Promise(r=>setTimeout(r,300))}return[]},A.uid);
+  ok(rec.length===1,'one phone: Player 1’s win counts for your medals');}
 await local('rps',['Maya','Sam']);await A.p.click('#local .gc button[data-v="0"]');await waitL('Pass the phone to Sam');ok(true,'one phone: secret pick hides behind “pass the phone”');
 await A.p.screenshot({path:SP+'gn-local-pass.png'});
 await A.p.click('#local [data-uncover]');await waitL('Sam');ok(!/You picked/.test(await lcard()),'Sam can’t see Maya’s pick');await A.p.click('#local .gc button[data-v="1"]');

@@ -119,6 +119,8 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - On one phone: every chat game also runs locally (`LOC`, code under "on one phone"): the same moves and `gameState()`, players
   `L0`, `L1`…, the card drawn as whoever's turn it is (`localMe()`), and a "pass the phone" screen between players in games with
   secrets (`HIDDEN`). Nothing is saved to Firestore; player names are kept in localStorage `gn-local-names`.
+  Exception: in two-player scored games, "Player 1 is me" (`LOC.mine`, ticked by default) saves the result to `rec` with the
+  opponent as `~Name` (`recordLocal()`), so one-phone wins earn medals; `~` opponents don't count as different friends.
 - More games: `wd` word race, `yz` five dice, `fk` hot dice, `eq` emoji quiz, `dr` draw & guess (the drawing is a JPEG uploaded to
   `blobs/`, sent as `v.p`; the word comes from `drWord()` = game id + round, so it never travels in a message).
 - Even more: `gm` five in a row (9×9), `nm` cookie jar (take 1–3, last cookie loses), `pb` pebbles (sowing game, `pbSow()`),
