@@ -169,7 +169,7 @@ await start(A,'sp');await waitCard(A,'sp','Your turn|Waiting');
   await mover.p.click(`.gc.g-sp [data-spm$="|b"]`);await mover.p.waitForTimeout(300);await tap(mover,'.gc.g-sp button[data-gm][data-v="107"]');await mover.p.waitForTimeout(1200);
   const T=await gs2(A,'sp');ok(T&&T.n>=1&&T.data.pw.some(p=>p[0]===0),'sea battle+: a bomb was used')}
 await start(B,'gl');await waitCard(B,'gl','Hole 1');
-{const svg=await B.p.$('.gc.g-gl svg.glc');const bx=await svg.boundingBox();await B.p.mouse.click(bx.x+bx.width*.8,bx.y+bx.height*.5);
+{await B.p.waitForSelector('.gc.g-gl svg.glc',{state:'visible',timeout:15000});await B.p.$eval('.gc.g-gl svg.glc',e=>e.scrollIntoView({block:'center'}));await B.p.waitForTimeout(400);const svg=await B.p.$('.gc.g-gl svg.glc');const bx=await svg.boundingBox();await B.p.mouse.click(bx.x+bx.width*.8,bx.y+bx.height*.5);
   await tap(B,'.gc.g-gl .nmb button[data-gm]');await A.p.waitForTimeout(1500);const S=await gs2(A,'gl');ok(S&&S.n>=1&&S.data.st[0][0]===1,'mini golf: a putt counts as a shot')}
 await A.p.waitForTimeout(1500);await start(A,'st');await A.p.waitForSelector('.gc.g-st',{timeout:8000}).catch(async()=>{await A.p.keyboard.press('Escape');await start(A,'st')});await waitCard(B,'st','.');
 await B.p.fill('.gc.g-st .stf input','Once upon a time a frog wanted pizza.');await B.p.click('.gc.g-st .stf .btn');
