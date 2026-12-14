@@ -173,7 +173,7 @@ await start(B,'gl');await waitCard(B,'gl','Hole 1');
   await tap(B,'.gc.g-gl .nmb button[data-gm]');await A.p.waitForTimeout(1500);const S=await gs2(A,'gl');ok(S&&S.n>=1&&S.data.st[0][0]===1,'mini golf: a putt counts as a shot')}
 await A.p.waitForTimeout(1500);await start(A,'st');await A.p.waitForSelector('.gc.g-st',{timeout:8000}).catch(async()=>{await A.p.keyboard.press('Escape');await start(A,'st')});await waitCard(B,'st','.');
 await B.p.locator('.gc.g-st').last().locator('.stf input').fill('Once upon a time a frog wanted pizza.');await B.p.locator('.gc.g-st').last().locator('.stf .btn').click();
-await waitCard(A,'st','frog wanted pizza');ok(true,'story time: lines show for everyone');
+await waitCard(A,'st','frog wanted pizza').catch(async e=>{await A.p.screenshot({path:SP+'dbgA.png'});await B.p.screenshot({path:SP+'dbgB.png'});console.log('STA',await A.p.evaluate(()=>[...document.querySelectorAll('.gc.g-st')].map(c=>c.textContent.slice(0,200)).join(' ## ')));console.log('STB',await B.p.evaluate(()=>[...document.querySelectorAll('.gc.g-st')].map(c=>c.textContent.slice(0,200)).join(' ## ')));throw e});ok(true,'story time: lines show for everyone');
 await B.p.waitForTimeout(500);ok((await B.p.locator('.gc.g-st').last().locator('.stf').count())===0,'story time: you can’t add two lines in a row');
 await A.p.evaluate(()=>document.querySelector('.gc.g-xo').scrollIntoView({block:'center'}));
 await tap(A,'.gc.g-xo [data-replay]');await A.p.waitForFunction(()=>/Replay/.test(document.querySelector('#sh').textContent),null,{timeout:5000});ok(/The start/.test(await A.p.textContent('#sh')),'replay starts at the beginning');
