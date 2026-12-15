@@ -92,6 +92,14 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `people/{uid}.since[o]`: when you and `o` became friends (filled by `sinceSync()`; the earlier of both dates wins).
   Feed cards at 1 month, 6 months and every year. `banner`, `song` (a built-in tune id), `nf` (name font key in
   `NFONTS`), `tz` (getTimezoneOffset, for streak reminders) and `strem` (false = no streak reminders).
+- Posts can carry `poll` {q, o:[2 options]} (votes in each voter's `people/{uid}.pvote` {postId: 0|1}, results after you vote,
+  `postPollHTML`) and `co` (a collaborator's uid; it shows on their profile once they accept: `people/{uid}.coa`/`cod` hold
+  accepted/declined "owner|postId", feed invite cards from `coInvites()`, profile grid from `profPosts()`). Comments can carry
+  `r` = "uid~t" of the comment they reply to; liked comments are keys in `people/{uid}.clk`.
+- Feed search (`#psf`) filters posts by caption, name, handle, filter and poll question. Glimpse Wrapped (`wrapCard`/`openWrap`,
+  December and Jan 1–15) is worked out on the phone from your own posts. Photo booth (`openBooth`, Create screen) takes 4 shots
+  and feeds a 2×2 picture into the normal post editor. Plans in chats are `gm` messages `{t:'pl',id,n,d:'YYYY-MM-DDTHH:MM',w}`
+  with RSVPs `{t:'pl',id,a:'y'|'m'|'n'}` (`planHTML`). Test: `tests/e2e33.js`.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -155,7 +163,23 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   `mwHoliday`), outfits/shoes/hair (`MWOT`, `MWSH`), babies for best-friend grown-ups (`pa` parents), pet tricks (`pet.px`),
   rooms inside homes (`r` {w,p,f,fu}, `mwRoomSheet`), daily gift (`dg`), fishing and apple catch (≤80 coins a day, `mg`).
   Gifts from visitors are DMs with `gf` {c coins, it item}; `mwClaim` collects them once (`gc` claimed ids).
-- Test: `tests/e2e31.js` (Glimpse's new bits: `tests/e2e32.js`).
+- Play the computer (code under "play the computer"): one-phone games in `CPUG` have a 🤖 option (`LOC.cpu` 1 easy / 2 hard,
+  player 2 is "Robo"). `cpuTick()` runs after every local move and plays L1 with `cpuMove()` (small searches via `cpuNeg` for
+  xo/c4/pb/rv, heuristics for the rest; it never looks at hidden cards or ships). No medals; wins bump `ct.cw` (hard) / `ct.ce`.
+- Daily puzzles (`view 'puz'`, Home card): 6×6 sudoku `suDay(dayNo())` (unique solution) and a 9×9 maze `mzDay()`, the same for
+  everyone. Times in `gnp.dp` {d, su secs, mz secs, n, st streak, lw}; friends' times show once you finish. Draft in localStorage `gn-puz`.
+- Holiday pack: `sw` snowball fight (simultaneous, throw/duck/make, first to 3 hits), `hq` holiday trivia (`HQ`), `hw` snowy words
+  (`HW`, hangman). Always playable; listed on the tabs only while `holiday()` (Nov 25 – Jan 6).
+- Ranked ladder (`ladder()`, Friends tab): Elo from everyone's `rec` (deduped by game id, '~' one-phone games skipped), tiers in `TIERS`.
+- Rewards (`rewardsPanel()`, Me tab) unlock by badge count: sticker packs `STKX`, chat bubbles `gnp.bt` (`BTS`, friends see them),
+  game card designs `gnp.cd2` (`CDS`, only you, `<html data-cd>`).
+- My World garden: `MW.gd` plots [{k crop, t planted, w watered}] (2 free, up to 6, `MWPLOT` prices), crops `MWCROP` grow in real
+  hours (watering = 30% faster, 3 instead of 2 picked), basket `MW.pn`, kitchen recipes `MWREC` → dishes `MW.fd`, given to people
+  from their sheet. Our street (`view 'street'`) shows friends' worlds side by side. Photo mode (`mwSnap`) draws the world as one
+  SVG → canvas → JPEG.
+- Share to Glimpse: `toStory(blob,cap)` uploads to `blobs/` and appends a story to `people/{uid}.stories` (same shape as Glimpse's).
+  Used by the world photo and "✨ Share my win" on finished chat games you won (`winStory`).
+- Test: `tests/e2e31.js` (Glimpse's new bits: `tests/e2e32.js`; round 3: `tests/e2e34.js`).
 
 ## Account safety and privacy
 
