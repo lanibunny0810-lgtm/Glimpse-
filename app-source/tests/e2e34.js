@@ -12,7 +12,7 @@ const U='http://localhost:5079/games/';
 (async()=>{
 const b=await chromium.launch();const errs=[];fs.mkdirSync(SP,{recursive:true});
 async function person(name,email){const ctx=await b.newContext({viewport:{width:420,height:860}});const p=await ctx.newPage();
-  p.on('pageerror',e=>errs.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).join(' < ')));p.on('dialog',d=>{errs.push(name+' dialog: '+d.message());d.dismiss()});
+  p.on('console',m=>{if(m.type()==='warning'&&/toStory/.test(m.text()))errs.push(name+' '+m.text())});p.on('pageerror',e=>errs.push(name+': '+e.message+' @ '+String(e.stack||'').split('\n').slice(1,4).join(' < ')));p.on('dialog',d=>{errs.push(name+' dialog: '+d.message());d.dismiss()});
   await p.goto(U);await p.waitForSelector('#af',{timeout:20000});
   await p.click('[data-amode=up]');await p.fill('#af [name=name]',name);await p.fill('#af [name=email]',email);await p.fill('#af [name=pw]','sunshine123');await p.click('#af .btn');
   await p.waitForSelector('.tabs',{timeout:20000});
@@ -72,6 +72,9 @@ await swPlay(A,0);await swPlay(B,2);await A.p.waitForFunction(()=>/Bob got splat
 await swPlay(A,2);await swPlay(B,1);await swPlay(A,0);await swPlay(B,2);await swPlay(A,2);await swPlay(B,1);await swPlay(A,0);await swPlay(B,0);
 await A.p.waitForFunction(()=>/You win|won/i.test(document.querySelector('.gc.g-sw').textContent),null,{timeout:15000});ok(true,'snowball fight ends after 3 hits');
 await A.p.screenshot({path:SP+'gn34-snowball-chat.png'});
+const stories=X=>X.p.evaluate(async u=>{const db=await window.claude.use('db');const d=await db.doc('people/'+u).get();return (d.data()||{}).stories||[]},X.uid);
+const pre=await A.p.evaluate(()=>/Added to your Glimpse story|add it to your story/.test(document.body.textContent));await A.p.click('.gc.g-sw [data-wins]');
+let sts=[];for(let i=0;i<30&&!sts.length;i++){await A.p.waitForTimeout(500);sts=await stories(A)}console.log('pre-match',pre,await A.p.evaluate(()=>[...document.querySelectorAll('.toast')].map(t=>t.textContent).join(' / ')));ok(sts.length===1&&/^\/_blob\//.test(sts[0].img)&&/beat Bob/.test(sts[0].cap),'a win goes to your Glimpse story: '+JSON.stringify(sts).slice(0,300)+await A.p.evaluate(()=>document.querySelector('.toast')?.textContent));
 
 // ---- ranked ladder + rewards
 await A.p.waitForTimeout(1500);
@@ -92,4 +95,23 @@ ok(await A.p.evaluate(()=>[...document.querySelectorAll('#stks [data-stk]')].som
 await A.p.fill('#msgin','minty!');await A.p.press('#msgin','Enter');await go(B,'chats');await B.p.click(`[data-open="dm:${A.uid}"]`);
 await B.p.waitForFunction(()=>[...document.querySelectorAll('.bub.bt-mint')].some(b=>/minty/.test(b.textContent)),null,{timeout:15000});ok(true,'Bob sees Alice’s mint chat bubble');
 
+// ---- My World: garden, kitchen, photo, street
+await go(A,'play');await A.p.click('[data-mwworld=""]');await A.p.waitForSelector('#world');
+await A.p.click('[data-mwnew]');await A.p.waitForSelector('#mwf');await A.p.fill('#mwf [name=n]','Pip');await A.p.click('#mwf > button.btn');await A.p.waitForSelector('#world [data-mwp]');
+ok((await A.p.$$('#mwgarden .mwplot svg')).length===2,'garden starts with 2 plots');
+await A.p.click('[data-mwplant="0"]');await A.p.click('#sh [data-mwseed="0|carrot"]');await A.p.waitForFunction(()=>/Carrot ·/.test(document.querySelector('#mwgarden').textContent));ok(true,'planted carrots, they show time left');
+await A.p.click('[data-mwwater="0"]');ok(await A.p.evaluate(()=>window.GN.mw().gd[0].w===1),'watered');
+await A.p.click('[data-mwplant="1"]');await A.p.click('#sh [data-mwseed="1|tomato"]');
+await A.p.evaluate(()=>{const W=window.GN.mw();W.gd[0].t-=6*36e5;W.gd[1].t-=6*36e5;window.GN.redraw()});
+await A.p.waitForSelector('[data-mwharv="0"]');await A.p.screenshot({path:SP+'gn34-garden.png',fullPage:true});
+await A.p.click('[data-mwharv="0"]');await A.p.click('[data-mwharv="1"]');ok(await A.p.evaluate(()=>{const p=window.GN.mw().pn;return p.carrot===3&&p.tomato===2}),'picked 3 carrots (watered) and 2 tomatoes');
+await A.p.click('[data-mwkitchen]');await A.p.click('#sh [data-mwcook=salad]');ok(await A.p.evaluate(()=>window.GN.mw().fd.salad===1),'cooked a salad');await A.p.screenshot({path:SP+'gn34-kitchen.png'});await A.p.click('#sh [data-close]');
+await A.p.click('#world .list [data-mwp]');await A.p.waitForSelector('#sh [data-mwdish=salad]');await A.p.click('#sh [data-mwdish=salad]');ok(await A.p.evaluate(()=>!window.GN.mw().fd.salad),'Pip ate the salad');await A.p.click('#sh [data-close]');
+await A.p.click('[data-mwsellc]');ok(await A.p.evaluate(()=>!Object.keys(window.GN.mw().pn).length),'sold the rest of the basket');
+await A.p.click('[data-mwsnap]');await A.p.waitForSelector('#sh img.mwphoto');const iw=await A.p.evaluate(async()=>{const i=document.querySelector('#sh img.mwphoto');await i.decode();return i.naturalWidth});ok(iw===900,'photo mode makes a picture of the world');
+await A.p.screenshot({path:SP+'gn34-photo.png'});
+await A.p.click('#sh [data-mwshare]');for(let i=0;i<30&&sts.length<2;i++){await A.p.waitForTimeout(500);sts=await stories(A)}ok(sts.length===2&&/little world/.test(sts[1].cap),'world photo added to the Glimpse story');
+await go(B,'play');await B.p.click('[data-mwworld=""]');await B.p.waitForSelector('#world');await B.p.click('[data-mwnew]');await B.p.fill('#mwf [name=n]','Zed');await B.p.click('#mwf > button.btn');await B.p.waitForSelector('#world [data-mwp]');
+await A.p.waitForTimeout(3500);await A.p.click('[data-mwstreet]');await A.p.waitForSelector('#street');await A.p.waitForFunction(()=>document.querySelectorAll('.mwlot').length===2,null,{timeout:15000});ok(true,'our street shows my world and Bob’s');
+await A.p.screenshot({path:SP+'gn34-street.png'});await A.p.click('[data-mwvisit]');await A.p.waitForFunction(()=>/Bob’s World/.test(document.body.textContent)&&/Zed/.test(document.body.textContent));ok(true,'visit Bob from the street');
 console.log('errors:',errs.length?errs:'none');console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();srv.close();process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
