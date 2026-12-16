@@ -51,6 +51,12 @@ service cloud.firestore {
       allow create, update, delete: if isMe(u);
     }
 
+    // Shared group albums: each member writes the photos they added; only members of that group can see them.
+    match /galb/{u}/g/{key} {
+      allow read: if friend() && (request.auth.uid == u || inGroup(key));
+      allow create, update, delete: if isMe(u);
+    }
+
     // Notification settings: each person's phone codes. Only they can see or change them
     // (the Glimpse sender worker reads them with its own key).
     match /push/{u} {

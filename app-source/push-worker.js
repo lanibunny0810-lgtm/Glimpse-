@@ -112,6 +112,8 @@ const snip = m => (m.gm && typeof m.gm === 'object') ? (m.gm.kind ? 'started a g
 const arr = v => Array.isArray(v) ? v : [];
 const ID = /^[A-Za-z0-9_\-]{1,128}$/;
 /* someone muted this chat (their private settings doc rposts/{u}/to/{u}, field mu = ["dm:<friend>", "g:<group>"]) */
+/* does this text @mention that username? */
+const hasAt = (t, h) => !!h && new RegExp('@' + String(h).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9_])', 'i').test(s(t, 400));
 const muted = async (db, u, key) => { try { const d = await db.get(`rposts/${u}/to/${u}`); return arr(d && d.mu).includes(key); } catch (e) { return false; } };
 
 async function compose(b, me, sender, db) {
@@ -119,7 +121,7 @@ async function compose(b, me, sender, db) {
   const to = s(b.to, 128), pid = s(b.pid, 40);
   const need = ok => { if (!ok) throw new HttpError(403, 'nothing to notify about'); };
   if (type === 'test') return { to: [sender], title: 'Glimpse', body: '🔔 Test notification! Your Glimpse notifications are working.', link: '', tag: 'test' };
-  if (['dm', 'call', 'follow', 'accept', 'like', 'comment'].includes(type)) need(ID.test(to) && to !== sender);
+  if (['dm', 'call', 'follow', 'accept', 'like', 'comment', 'tag', 'mention'].includes(type)) need(ID.test(to) && to !== sender);
   if (type === 'dm') {
     const d = await db.get(`dms/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
     if (await muted(db, to, 'dm:' + sender)) return { to: [], title: nm, body: '', link: '', tag: 'muted' };
@@ -152,6 +154,19 @@ async function compose(b, me, sender, db) {
   if (type === 'accept') {
     need(arr(me.approved).includes(to));
     return { to: [to], title: 'Glimpse', body: `${nm} accepted your follow request`, link: 'profile:' + sender, tag: 'a-' + sender };
+  }
+  if (type === 'tag') { // you were @tagged in the caption of a post they just shared
+    const them = await db.get('people/' + to); need(them && them.handle && !arr(them.blocked).includes(sender));
+    let p = arr(me.posts).find(x => x && x.id === pid);
+    if (!p) { const rp = await db.get(`rposts/${sender}/to/${to}`); p = rp && arr(rp.p).find(x => x && x.id === pid); }
+    need(p && fresh(p) && hasAt(p.cap, them.handle));
+    return { to: [to], title: 'Glimpse', body: `${nm} tagged you in a post`, link: `post:${sender}:${pid}`, tag: `t-${pid}` };
+  }
+  if (type === 'mention') { // you were @mentioned in their newest comment on a post
+    const ow = s(b.ow, 128); need(ID.test(ow));
+    const them = await db.get('people/' + to); need(them && them.handle && !arr(them.blocked).includes(sender));
+    const c = latest(arr(me.comments).filter(x => x && x.pid === pid)); need(fresh(c) && hasAt(c.text, them.handle));
+    return { to: [to], title: 'Glimpse', body: `${nm} mentioned you: ${cut(c.text, 100)}`, link: `post:${ow}:${pid}`, tag: `m-${pid}-${sender}` };
   }
   if (type === 'like' || type === 'comment') {
     const them = await db.get('people/' + to); need(them);

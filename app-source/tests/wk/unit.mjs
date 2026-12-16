@@ -92,4 +92,13 @@ docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={intege
 docs['rposts/bob/to/bob']={fields:{mu:{arrayValue:{values:[{stringValue:'dm:alice'}]}}}};
 {const b5=sent.length;r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b5,'muted chat sends no notification');
  docs['rposts/bob/to/bob']={fields:{mu:{arrayValue:{values:[{stringValue:'dm:cara'}]}}}};r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b5+1,'muting a different chat doesn’t stop this one')}
+// tags and mentions
+docs['people/bob'].fields.handle={stringValue:'bob.j'};
+docs['people/alice'].fields.posts={arrayValue:{values:[{mapValue:{fields:{id:{stringValue:'p9'},t:{integerValue:String(Date.now()-3000)},cap:{stringValue:'beach day with @Bob.J!'}}}},{mapValue:{fields:{id:{stringValue:'p8'},t:{integerValue:String(Date.now()-3000)},cap:{stringValue:'no tags @bob.jones'}}}}]}};
+{const b6=sent.length;r=await call(await idToken('alice'),{type:'tag',to:'bob',pid:'p9'});ok(r.status===200&&sent.length===b6+1&&sent[b6].data.body==='Alice tagged you in a post'&&sent[b6].data.link==='post:alice:p9','tag notification '+JSON.stringify(sent[b6]&&sent[b6].data));
+ r=await call(await idToken('alice'),{type:'tag',to:'bob',pid:'p8'});ok(r.status===403,'can’t notify a tag that isn’t in the caption: '+r.status);
+ docs['people/alice'].fields.comments={arrayValue:{values:[{mapValue:{fields:{pid:{stringValue:'px'},t:{integerValue:String(Date.now()-2000)},text:{stringValue:'look @bob.j'}}}}]}};
+ r=await call(await idToken('alice'),{type:'mention',to:'bob',pid:'px',ow:'cara'});ok(r.status===200&&sent[sent.length-1].data.body==='Alice mentioned you: look @bob.j'&&sent[sent.length-1].data.link==='post:cara:px','mention notification');
+ r=await call(await idToken('alice'),{type:'mention',to:'bob',pid:'py',ow:'cara'});ok(r.status===403,'no mention without a comment');
+ docs['people/bob'].fields.blocked={arrayValue:{values:[{stringValue:'alice'}]}};r=await call(await idToken('alice'),{type:'tag',to:'bob',pid:'p9'});ok(r.status===403,'no tag notification from someone you blocked')}
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)
