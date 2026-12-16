@@ -105,7 +105,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   hidden from others until then; stories too). `people/{uid}`: `prx` {postId: emoji} emoji reactions on posts (`PRX`), `bd` birthday
   'MM-DD' (feed card `bdCards()`, the card is a DM with `bc:1`), `cw` chat wallpapers {chatKey: id in `WALLS`}, `pch` pinned chats (≤3),
   `vos` {sender: [message ids seen]} for view-once messages (`vo:1`; the sender's phone unsends them after they're seen). Messages also
-  keep `e:1` (edited). Chat ⋯ bar (`#cbar`): search in the chat, wallpaper, pin, view once.
+  keep `e:1` (edited). Chat ⋯ bar (`#chbar`; `#cbar` is the call screen): search in the chat, wallpaper, pin, view once.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
