@@ -208,12 +208,32 @@ function streakReminders(people, now = Date.now()) {
   }
   return out;
 }
+/* ---------- birthday reminders (same hourly cron) ----------
+   At 9 am in your time zone, if a friend (you follow each other) has people/{uid}.bday = "MM-DD" today, you get a
+   reminder. Friends who set no time zone are skipped. */
+const BDAY_HOUR = 9;
+function birthdayReminders(people, now = Date.now()) {
+  const out = [];
+  for (const [u, me] of Object.entries(people)) {
+    if (!me || !Number.isInteger(me.tz) || Math.abs(me.tz) > 900) continue;
+    const local = new Date(now - me.tz * 60000);
+    if (local.getUTCHours() !== BDAY_HOUR) continue;
+    const today = String(local.getUTCMonth() + 1).padStart(2, '0') + '-' + String(local.getUTCDate()).padStart(2, '0');
+    const list = arr(me.following).filter(o => { const f = people[o]; return o !== u && f && f.bday === today && arr(f.following).includes(u) && !arr(me.blocked).includes(o) && !arr(f.blocked).includes(u); });
+    if (!list.length) continue;
+    const names = list.map(o => s(people[o].name, 40).split(' ')[0] || 'your friend');
+    out.push({ to: [u], title: 'Glimpse', tag: 'bday',
+      body: list.length === 1 ? `🎂 It’s ${names[0]}’s birthday today! Send them a happy birthday.` : `🎂 It’s ${names.slice(0, 3).join(', ')}${list.length > 3 ? ' and more' : ''}’s birthday today!`,
+      link: list.length === 1 ? 'chat:' + list[0] : 'feed' });
+  }
+  return out;
+}
 async function runReminders(env, now = Date.now()) {
   let sa; try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { return { sent: 0, error: 'not set up' }; }
   if (!sa || !sa.project_id) return { sent: 0, error: 'not set up' };
   const tok = await accessToken(sa, env), db = makeDb(env, sa.project_id, tok);
-  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked']);
-  let sent = 0; const ns = streakReminders(people, now);
+  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked', 'bday', 'following']);
+  let sent = 0; const ns = [...streakReminders(people, now), ...birthdayReminders(people, now)];
   for (const n of ns) sent += (await sendAll(n, db, env, sa.project_id, tok)).sent;
   return { people: ns.length, sent };
 }

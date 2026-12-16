@@ -86,6 +86,12 @@ r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===4
  ok(sent[b2]&&sent[b2].data.body==='⏳ Your 🔥4 streak with Bob ends tonight! Send a message to keep it going.'&&sent[b2].data.link==='chat:bob','one streak: says how long and opens that chat '+JSON.stringify(sent[b2]&&sent[b2].data));
  const b3=sent.length;waits=[];await worker.scheduled({scheduledTime:at20+3600e3},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b3,'no reminder at 9 pm');
  P.alice.blocked=['bob'];const b4=sent.length;waits=[];await worker.scheduled({scheduledTime:at20},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b4,'no reminder about someone you blocked');
+ // birthdays: 9 am reminder to friends
+ const at9=Math.floor(Date.now()/864e5)*864e5+9*3600e3+60e3,dd=new Date(at9),md=String(dd.getUTCMonth()+1).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0');
+ for(const k of Object.keys(P))delete P[k];Object.assign(P,{alice:{name:'Alice Smith',tz:0,following:['bob','dan']},bob:{name:'Bob Jones',tz:0,bday:md,following:['alice']},dan:{name:'Dan',tz:0,bday:md,following:[]}});
+ const b9=sent.length;waits=[];await worker.scheduled({scheduledTime:at9},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
+ const bd=sent.slice(b9).filter(m=>m.data.tag==='bday');ok(bd.length===1&&bd[0].token==='tok-alice'&&bd[0].data.body==='🎂 It’s Bob’s birthday today! Send them a happy birthday.'&&bd[0].data.link==='chat:bob','birthday reminder only about real friends '+JSON.stringify(sent.slice(b9).map(m=>m.data)));
+ const b10=sent.length;waits=[];await worker.scheduled({scheduledTime:at9+3600e3},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(!sent.slice(b10).some(m=>m.data.tag==='bday'),'no birthday reminder at 10 am');
  globalThis.fetch=f1}
 // muted chats: no buzz
 docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={integerValue:String(Date.now()-1000)};
