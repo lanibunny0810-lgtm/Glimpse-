@@ -106,6 +106,14 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   'MM-DD' (feed card `bdCards()`, the card is a DM with `bc:1`), `cw` chat wallpapers {chatKey: id in `WALLS`}, `pch` pinned chats (≤3),
   `vos` {sender: [message ids seen]} for view-once messages (`vo:1`; the sender's phone unsends them after they're seen). Messages also
   keep `e:1` (edited). Chat ⋯ bar (`#chbar`; `#cbar` is the call screen): search in the chat, wallpaper, pin, view once.
+- Round 5 (code just before "/* swipe a message to the right to reply */", tests `tests/e2e37.js` posts, `tests/e2e38.js` recap + mute):
+  your private settings doc `rposts/{me}/to/{me}` also keeps `mu` (muted chat keys: friend uid or group key; the worker skips
+  them) and `ar` (archived posts, full post objects, taken out of `people/{uid}.posts`; `archivePost`/`unarchivePost`).
+  Captions and comments are drawn by `richText()`: `@handle` becomes a link (`.mtn[data-user]`); tagging = an @handle in the
+  caption (`tagPicker`, "Tagged" grid on profiles from `taggedOf`), worker types `tag`/`mention` check the text really has the
+  @handle. `people/{uid}.qh = [from, to]` local hours (quiet hours: the worker sends nothing then, except test pushes) and
+  `wrec` (false = no Sunday 6 pm weekly recap push). Recap (`openRecap`, Profile → 📊 My week, feed card Sun/Mon) is worked
+  out on the phone from your own posts, likes, comments and friends.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -209,7 +217,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 ## Streak reminders
 
 - The worker has a cron trigger (`[triggers] crons` in `wrangler.toml`, hourly). `scheduled()` reads everyone's
-  `name, streak, tz, strem, blocked` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
+  `name, streak, tz, strem, blocked, wrec, qh` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
   tonight!" if they haven't messaged that friend today. Toggle: Profile → Notifications.
 
 ## Calls
