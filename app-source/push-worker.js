@@ -108,9 +108,11 @@ const s = (v, n) => String(v == null ? '' : v).slice(0, n);
 const cut = (t, n = 120) => { t = s(t, 400).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const latest = arr => (Array.isArray(arr) ? arr : []).filter(m => m && typeof m === 'object').sort((a, b) => (+b.t || 0) - (+a.t || 0))[0];
 const fresh = m => m && +m.t > Date.now() - 24 * 3600 * 1000;
-const snip = m => m.gc ? 'started a group call' : m.p ? 'sent a photo' : m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
+const snip = m => (m.gm && typeof m.gm === 'object') ? (m.gm.kind ? 'started a game 🎮' : 'played a move 🎮') : m.vo ? 'sent a view-once photo' : m.gc ? 'started a group call' : m.p ? 'sent a photo' : m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
 const arr = v => Array.isArray(v) ? v : [];
 const ID = /^[A-Za-z0-9_\-]{1,128}$/;
+/* someone muted this chat (their private settings doc rposts/{u}/to/{u}, field mu = ["dm:<friend>", "g:<group>"]) */
+const muted = async (db, u, key) => { try { const d = await db.get(`rposts/${u}/to/${u}`); return arr(d && d.mu).includes(key); } catch (e) { return false; } };
 
 async function compose(b, me, sender, db) {
   const nm = cut(me.name || 'Someone', 40), type = s(b.type, 20);
@@ -120,6 +122,7 @@ async function compose(b, me, sender, db) {
   if (['dm', 'call', 'follow', 'accept', 'like', 'comment'].includes(type)) need(ID.test(to) && to !== sender);
   if (type === 'dm') {
     const d = await db.get(`dms/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
+    if (await muted(db, to, 'dm:' + sender)) return { to: [], title: nm, body: '', link: '', tag: 'muted' };
     return { to: [to], title: nm, body: snip(m), link: 'chat:' + sender, tag: 'dm-' + sender };
   }
   if (type === 'call') { // someone is ringing you right now (the ring lives at rtc/{you}/from/{them} for under a minute)
@@ -138,7 +141,7 @@ async function compose(b, me, sender, db) {
     const members = [o, ...arr(G.members)].filter((v, i, a) => a.indexOf(v) === i); need(members.includes(sender));
     const d = await db.get(`gmsg/${sender}/g/${key}`); const m = latest(d && d.m); need(fresh(m));
     const rcpt = [];
-    for (const u of members.slice(0, 15)) { if (u === sender || !ID.test(u)) continue; const p = await db.get('people/' + u); if (p && !arr(p.left).includes(key)) rcpt.push(u); }
+    for (const u of members.slice(0, 15)) { if (u === sender || !ID.test(u)) continue; const p = await db.get('people/' + u); if (p && !arr(p.left).includes(key) && !(await muted(db, u, 'g:' + key))) rcpt.push(u); }
     return { to: rcpt, title: cut(G.name || 'Group', 40), body: nm + ': ' + snip(m), link: 'group:' + key, tag: 'g-' + key };
   }
   if (type === 'follow') {

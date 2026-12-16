@@ -87,4 +87,9 @@ r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===4
  const b3=sent.length;waits=[];await worker.scheduled({scheduledTime:at20+3600e3},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b3,'no reminder at 9 pm');
  P.alice.blocked=['bob'];const b4=sent.length;waits=[];await worker.scheduled({scheduledTime:at20},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b4,'no reminder about someone you blocked');
  globalThis.fetch=f1}
+// muted chats: no buzz
+docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={integerValue:String(Date.now()-1000)};
+docs['rposts/bob/to/bob']={fields:{mu:{arrayValue:{values:[{stringValue:'dm:alice'}]}}}};
+{const b5=sent.length;r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b5,'muted chat sends no notification');
+ docs['rposts/bob/to/bob']={fields:{mu:{arrayValue:{values:[{stringValue:'dm:cara'}]}}}};r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b5+1,'muting a different chat doesn’t stop this one')}
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)
