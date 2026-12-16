@@ -51,7 +51,7 @@ await tapBub(A,'yes please!!');await A.p.click('.mact [data-rx="❤️"]');await
 await A.p.fill('#cf input','see you at 6');await A.p.press('#cf input','Enter');await bubWith(B,'see you at 6');await B.p.waitForTimeout(800);
 ok(await B.p.evaluate(()=>[...document.querySelectorAll('#msgs .rxs')].some(r=>r.textContent.includes('❤️'))),'reactions stay after more messages are sent');
 // photos
-await A.p.setInputFiles('#cpfile',__dirname+'/fixtures/face.jpg');
+await A.p.setInputFiles('#cpfile',__dirname+'/fixtures/face.jpg');await A.p.waitForSelector('#phsheet');await A.p.click('[data-phs=send]');
 await B.p.waitForSelector('#msgs img.mphoto',{timeout:20000});
 await B.p.waitForFunction(()=>{const i=document.querySelector('#msgs img.mphoto');return i.complete&&i.naturalWidth>0},null,{timeout:15000});ok(true,'photo arrives in the chat and loads');
 await B.p.click('#msgs img.mphoto');await B.p.waitForSelector('.pzoom');ok(true,'tapping a photo opens it full screen');

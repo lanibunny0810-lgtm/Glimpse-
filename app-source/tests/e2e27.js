@@ -43,11 +43,11 @@ ok((await B.p.textContent('.since')).includes('Friends since'),'profile says whe
 // pretend you became friends exactly a year ago today
 const yr=new Date();yr.setFullYear(yr.getFullYear()-1);yr.setHours(9,0,0,0);
 for(const [X,o] of [[A,B.uid],[B,A.uid]])await X.p.evaluate(async([me,o,t])=>{const db=await window.claude.use('db');const d=(await db.doc('people/'+me).get()).data();d.since={...(d.since||{}),[o]:t};await db.doc('people/'+me).set(d)},[X.uid,o,yr.getTime()]);
-await reopen(A);await A.p.click('.tabs [data-go=feed]');await A.p.waitForSelector('.anniv',{timeout:10000});
-ok((await A.p.textContent('.anniv')).includes('1 year')&&(await A.p.textContent('.anniv')).includes('Bob'),'feed celebrates 1 year of friendship');
+await reopen(A);await A.p.click('.tabs [data-go=feed]');await A.p.waitForSelector('.anniv:not(.wrapc):not(.coinv):not(.bday)',{timeout:10000});
+ok((await A.p.textContent('.anniv:not(.wrapc):not(.coinv):not(.bday)')).includes('1 year')&&(await A.p.textContent('.anniv:not(.wrapc):not(.coinv):not(.bday)')).includes('Bob'),'feed celebrates 1 year of friendship');
 await A.p.screenshot({path:SP+'anniv.png'});
-await A.p.click('.anniv [data-anx]');await A.p.waitForTimeout(300);ok(!(await A.p.$('.anniv')),'you can hide the card');
-await reopen(A);await A.p.click('.tabs [data-go=feed]');await A.p.waitForTimeout(800);ok(!(await A.p.$('.anniv')),'hidden card stays hidden today');
+await A.p.click('.anniv:not(.wrapc) [data-anx]');await A.p.waitForTimeout(300);ok(!(await A.p.$('.anniv:not(.wrapc):not(.coinv):not(.bday)')),'you can hide the card');
+await reopen(A);await A.p.click('.tabs [data-go=feed]');await A.p.waitForTimeout(800);ok(!(await A.p.$('.anniv:not(.wrapc):not(.coinv):not(.bday)')),'hidden card stays hidden today');
 await B.p.click('.tabs [data-go=friends]');await B.p.click(`[data-user="${A.uid}"]`).catch(()=>{});await B.p.waitForSelector('.since');
 ok((await B.p.textContent('.since')).includes('1 year'),'profile shows how long you’ve been friends');
 // remove banner

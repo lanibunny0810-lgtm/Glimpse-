@@ -1643,7 +1643,7 @@ function updChatSearch(){const r=$('#csres');if(r)r.innerHTML=chatSearchHTML();c
 let csT=0;document.addEventListener('input',e=>{if(e.target.id!=='csearch')return;clearTimeout(csT);const v=e.target.value;csT=setTimeout(()=>runChatSearch(v),300)});
 document.addEventListener('submit',e=>{if(e.target.id==='csf'){e.preventDefault();runChatSearch($('#csearch').value)}});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-csr]');if(!t)return;const [k,...rest]=t.dataset.csr.split(':'),id=t.dataset.csm,a=rest.join(':');
-  CSRES=null;CSQ='';go(k==='chat'?'chat':'group',a);let n=0;const tryJump=()=>{const b=document.querySelector(`#msgs [data-mid="${CSS.escape(id)}"]`);if(b)return jumpTo(id);if(++n<20)setTimeout(tryJump,250)};setTimeout(tryJump,300)});
+  CSRES=null;CSQ='';go(k==='chat'?'chat':'group',a);let n=0;const tryJump=()=>{const b=document.querySelector(`#msgs [data-mid="${CSS.escape(id)}"]`);if(b)return jumpTo(id);if(++n<40)setTimeout(tryJump,250)};setTimeout(tryJump,300)});
 
 
 /* ---------- @mentions and tags ----------
