@@ -100,6 +100,12 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   December and Jan 1–15) is worked out on the phone from your own posts. Photo booth (`openBooth`, Create screen) takes 4 shots
   and feeds a 2×2 picture into the normal post editor. Plans in chats are `gm` messages `{t:'pl',id,n,d:'YYYY-MM-DDTHH:MM',w}`
   with RSVPs `{t:'pl',id,a:'y'|'m'|'n'}` (`planHTML`). Test: `tests/e2e33.js`.
+- Round 4 (code just before `function chats(){`, test `tests/e2e35.js`): posts can carry `pr` (day number of the daily photo prompt
+  `PRM[dayNo()%len]`; friends' answers stay hidden until you answer, `promptCard()`), `alt` (photo description) and `at` (scheduled time:
+  hidden from others until then; stories too). `people/{uid}`: `prx` {postId: emoji} emoji reactions on posts (`PRX`), `bd` birthday
+  'MM-DD' (feed card `bdCards()`, the card is a DM with `bc:1`), `cw` chat wallpapers {chatKey: id in `WALLS`}, `pch` pinned chats (≤3),
+  `vos` {sender: [message ids seen]} for view-once messages (`vo:1`; the sender's phone unsends them after they're seen). Messages also
+  keep `e:1` (edited). Chat ⋯ bar (`#cbar`): search in the chat, wallpaper, pin, view once.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -180,6 +186,19 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - Share to Glimpse: `toStory(blob,cap)` uploads to `blobs/` and appends a story to `people/{uid}.stories` (same shape as Glimpse's).
   Used by the world photo and "✨ Share my win" on finished chat games you won (`winStory`).
 - Test: `tests/e2e31.js` (Glimpse's new bits: `tests/e2e32.js`; round 3: `tests/e2e34.js`).
+- Round 4 (code from "round 4: quick games", test `tests/e2e36.js`): `qr` reaction test / `tp` tap race (simultaneous, played in the
+  full-screen `#qko` overlay, `qkStart`); daily puzzles also have word search `wsDay()` and a 4×4 word-square crossword `CWS`/`CWC`
+  (`gnp.dp.ws`/`cw`, local progress in `gn-puz`); seasonal events `season()` (Valentine's Feb 1–14 `vq`/`vw`, Halloween Oct 15–31
+  `oq`/`ow`, summer Jun 15–Aug 31 `uq`/`uw`; Home banner `evCard()`, `<html data-ev>`).
+- Online tournaments: `gnp/{owner}.otn = {id, y (in OTG), pl:[4 or 8 uids, '' = bye], t}`. Match game ids are `t{id}r{round}m{match}x{try}`;
+  the bracket (`otnBracket`) is worked out on the phone from the two players' `rec` (a draw means another try). Champion bumps `ct.tn` once.
+- Watch: `gnp.lv` (Me tab) lets friends watch; while you're in a 1:1 chat your newest non-secret game is mirrored into
+  `gnp.live = {i, y, pl, ms:[{w,t,g}], t}` (`liveMirror`). Friends see "📺 Live now" on Home (`liveList`, games they're not in).
+- My World round 4: quests `MW.qd`/`MW.qw` {d|w, c counters, done} (`MWQD`/`MWQW`, bumped by `mwQ(k)`), farm `MW.an` [{k,t}] (`MWAN`:
+  chicken → egg, cow → milk; egg/milk live in `MWCROP` with index 5 = 1 so they're never planted; new recipes pancakes/omelette/ice cream),
+  street plot `MW.sp` {k,t,w:[friends who watered]} (friends water it with a gift DM `gf.wt` = sp.t), trading = gift DMs with
+  `gf.cr` crop / `gf.fd` dish / `gf.tr` decor item (all collected in `mwClaim` → `mw4Claim`), music loop `mwMusic()` with the 🔊 button
+  (localStorage `gn-mwmus`, also off when Sounds are off).
 
 ## Account safety and privacy
 
