@@ -108,18 +108,23 @@ const s = (v, n) => String(v == null ? '' : v).slice(0, n);
 const cut = (t, n = 120) => { t = s(t, 400).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const latest = arr => (Array.isArray(arr) ? arr : []).filter(m => m && typeof m === 'object').sort((a, b) => (+b.t || 0) - (+a.t || 0))[0];
 const fresh = m => m && +m.t > Date.now() - 24 * 3600 * 1000;
-const snip = m => m.gc ? 'started a group call' : m.p ? 'sent a photo' : m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
+const snip = m => m.vo ? 'sent a view-once photo' : m.gc ? 'started a group call' : m.p ? 'sent a photo' : m.c ? 'started a video call' : m.a ? 'sent a voice message' : m.k ? 'sent a sticker' : cut(m.text);
 const arr = v => Array.isArray(v) ? v : [];
 const ID = /^[A-Za-z0-9_\-]{1,128}$/;
+/* someone muted this chat (their private settings doc rposts/{u}/to/{u}, field mu = ["dm:<friend>", "g:<group>"]) */
+/* does this text @mention that username? */
+const hasAt = (t, h) => !!h && new RegExp('@' + String(h).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9_])', 'i').test(s(t, 400));
+const muted = async (db, u, key) => { try { const d = await db.get(`rposts/${u}/to/${u}`); return arr(d && d.mu).includes(key); } catch (e) { return false; } };
 
 async function compose(b, me, sender, db) {
   const nm = cut(me.name || 'Someone', 40), type = s(b.type, 20);
   const to = s(b.to, 128), pid = s(b.pid, 40);
   const need = ok => { if (!ok) throw new HttpError(403, 'nothing to notify about'); };
   if (type === 'test') return { to: [sender], title: 'Glimpse', body: '🔔 Test notification! Your Glimpse notifications are working.', link: '', tag: 'test' };
-  if (['dm', 'call', 'follow', 'accept', 'like', 'comment'].includes(type)) need(ID.test(to) && to !== sender);
+  if (['dm', 'call', 'follow', 'accept', 'like', 'comment', 'tag', 'mention'].includes(type)) need(ID.test(to) && to !== sender);
   if (type === 'dm') {
     const d = await db.get(`dms/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
+    if (await muted(db, to, 'dm:' + sender)) return { to: [], title: nm, body: '', link: '', tag: 'muted' };
     return { to: [to], title: nm, body: snip(m), link: 'chat:' + sender, tag: 'dm-' + sender };
   }
   if (type === 'call') { // someone is ringing you right now (the ring lives at rtc/{you}/from/{them} for under a minute)
@@ -138,7 +143,7 @@ async function compose(b, me, sender, db) {
     const members = [o, ...arr(G.members)].filter((v, i, a) => a.indexOf(v) === i); need(members.includes(sender));
     const d = await db.get(`gmsg/${sender}/g/${key}`); const m = latest(d && d.m); need(fresh(m));
     const rcpt = [];
-    for (const u of members.slice(0, 15)) { if (u === sender || !ID.test(u)) continue; const p = await db.get('people/' + u); if (p && !arr(p.left).includes(key)) rcpt.push(u); }
+    for (const u of members.slice(0, 15)) { if (u === sender || !ID.test(u)) continue; const p = await db.get('people/' + u); if (p && !arr(p.left).includes(key) && !(await muted(db, u, 'g:' + key))) rcpt.push(u); }
     return { to: rcpt, title: cut(G.name || 'Group', 40), body: nm + ': ' + snip(m), link: 'group:' + key, tag: 'g-' + key };
   }
   if (type === 'gn' || type === 'gng') { // Game Night (the games app): a chat message or a game move
@@ -164,6 +169,19 @@ async function compose(b, me, sender, db) {
   if (type === 'accept') {
     need(arr(me.approved).includes(to));
     return { to: [to], title: 'Glimpse', body: `${nm} accepted your follow request`, link: 'profile:' + sender, tag: 'a-' + sender };
+  }
+  if (type === 'tag') { // you were @tagged in the caption of a post they just shared
+    const them = await db.get('people/' + to); need(them && them.handle && !arr(them.blocked).includes(sender));
+    let p = arr(me.posts).find(x => x && x.id === pid);
+    if (!p) { const rp = await db.get(`rposts/${sender}/to/${to}`); p = rp && arr(rp.p).find(x => x && x.id === pid); }
+    need(p && fresh(p) && hasAt(p.cap, them.handle));
+    return { to: [to], title: 'Glimpse', body: `${nm} tagged you in a post`, link: `post:${sender}:${pid}`, tag: `t-${pid}` };
+  }
+  if (type === 'mention') { // you were @mentioned in their newest comment on a post
+    const ow = s(b.ow, 128); need(ID.test(ow));
+    const them = await db.get('people/' + to); need(them && them.handle && !arr(them.blocked).includes(sender));
+    const c = latest(arr(me.comments).filter(x => x && x.pid === pid)); need(fresh(c) && hasAt(c.text, them.handle));
+    return { to: [to], title: 'Glimpse', body: `${nm} mentioned you: ${cut(c.text, 100)}`, link: `post:${ow}:${pid}`, tag: `m-${pid}-${sender}` };
   }
   if (type === 'like' || type === 'comment') {
     const them = await db.get('people/' + to); need(them);
@@ -205,20 +223,59 @@ function streakReminders(people, now = Date.now()) {
   }
   return out;
 }
+/* ---------- birthday reminders (same hourly cron) ----------
+   At 9 am in your time zone, if a friend (you follow each other) has people/{uid}.bday = "MM-DD" today, you get a
+   reminder. Friends who set no time zone are skipped. */
+const BDAY_HOUR = 9;
+function birthdayReminders(people, now = Date.now()) {
+  const out = [];
+  for (const [u, me] of Object.entries(people)) {
+    if (!me || !Number.isInteger(me.tz) || Math.abs(me.tz) > 900) continue;
+    const local = new Date(now - me.tz * 60000);
+    if (local.getUTCHours() !== BDAY_HOUR) continue;
+    const today = String(local.getUTCMonth() + 1).padStart(2, '0') + '-' + String(local.getUTCDate()).padStart(2, '0');
+    const list = arr(me.following).filter(o => { const f = people[o]; return o !== u && f && f.bday === today && arr(f.following).includes(u) && !arr(me.blocked).includes(o) && !arr(f.blocked).includes(u); });
+    if (!list.length) continue;
+    const names = list.map(o => s(people[o].name, 40).split(' ')[0] || 'your friend');
+    out.push({ to: [u], title: 'Glimpse', tag: 'bday',
+      body: list.length === 1 ? `🎂 It’s ${names[0]}’s birthday today! Send them a happy birthday.` : `🎂 It’s ${names.slice(0, 3).join(', ')}${list.length > 3 ? ' and more' : ''}’s birthday today!`,
+      link: list.length === 1 ? 'chat:' + list[0] : 'feed' });
+  }
+  return out;
+}
+/* ---------- weekly recap (same cron): Sunday 6 pm in your time zone, unless people/{uid}.wrec is false ---------- */
+const RECAP_HOUR = 18;
+function weeklyRecaps(people, now = Date.now()) {
+  const out = [];
+  for (const [u, me] of Object.entries(people)) {
+    if (!me || me.wrec === false || !Number.isInteger(me.tz) || Math.abs(me.tz) > 900) continue;
+    const local = new Date(now - me.tz * 60000);
+    if (local.getUTCDay() === 0 && local.getUTCHours() === RECAP_HOUR) out.push({ to: [u], title: 'Glimpse', body: '📊 Your week on Glimpse is ready! Tap to see your recap.', link: 'recap', tag: 'recap' });
+  }
+  return out;
+}
+/* ---------- quiet hours: people/{uid}.qh = [from, to] local hours; nothing is sent in between ---------- */
+function isQuiet(p, now = Date.now()) {
+  const q = p && p.qh; if (!Array.isArray(q) || q.length !== 2 || !Number.isInteger(p.tz) || Math.abs(p.tz) > 900) return false;
+  const [a, b] = q.map(Number); if (!(a >= 0 && a <= 23 && b >= 0 && b <= 23) || a === b) return false;
+  const h = new Date(now - p.tz * 60000).getUTCHours();
+  return a < b ? h >= a && h < b : h >= a || h < b;
+}
 async function runReminders(env, now = Date.now()) {
   let sa; try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { return { sent: 0, error: 'not set up' }; }
   if (!sa || !sa.project_id) return { sent: 0, error: 'not set up' };
   const tok = await accessToken(sa, env), db = makeDb(env, sa.project_id, tok);
-  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked']);
-  let sent = 0; const ns = streakReminders(people, now);
-  for (const n of ns) sent += (await sendAll(n, db, env, sa.project_id, tok)).sent;
+  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked', 'bday', 'following', 'wrec', 'qh']);
+  let sent = 0; const ns = [...streakReminders(people, now), ...birthdayReminders(people, now), ...weeklyRecaps(people, now)];
+  for (const n of ns) sent += (await sendAll(n, db, env, sa.project_id, tok, now)).sent;
   return { people: ns.length, sent };
 }
 
 /* ---------- send ---------- */
-async function sendAll(n, db, env, project, tok) {
+async function sendAll(n, db, env, project, tok, now = Date.now()) {
   let sent = 0, count = 0; const errs = [];
   for (const uid of n.to) {
+    if (n.tag !== 'test') { const me = await db.get('people/' + uid).catch(() => null); if (isQuiet(me, now)) continue; } // their quiet hours
     const p = await db.get('push/' + uid); const tokens = arr(p && p.tokens).filter(t => typeof t === 'string').slice(0, 10);
     count += tokens.length; if (!tokens.length) continue;
     const dead = [];

@@ -60,8 +60,10 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `rposts/{owner}/to/{viewer}`: posts shared with chosen people only (one copy per viewer, field `p`) and Close Friends
   stories (`s`, only in the copies of people on your list). Your own copy `rposts/{me}/to/{me}` is your private
   settings doc (only you can read it): `p` with audiences, `s`, `cl` (Close Friends list), `sv` (saved posts as
-  "owner|postId"), `dr` (drafts: finished photo + caption). Always write it through `writeSelf(patch)`, which
-  rewrites your doc and the copies for everyone affected.
+  "owner|postId"), `dr` (drafts: finished photo + caption), `ar` (archived posts, with `aud` if they were for
+  chosen people), `cp` (pinned chats ≤3) and `mu` (muted chats), both as "dm:<uid>" / "g:<group key>". Always write
+  it through `writeSelf(patch)`, which rewrites your doc and the copies for everyone affected (new fields must be
+  added to `gotSelf` and to the `.set()` inside `writeSelf`). The worker reads `mu` to skip muted chats.
 - `push/{uid}`: notification tokens.
 - `albums/{id}` {o owner, n name, m members (owner included), ph:[{id,img,u,t}], t}: shared albums (code under "shared albums",
   Profile → 📚 Shared albums). Read with `DB.whereHas('albums','m',uid)` (adapter: array-contains query). Members add photos
@@ -70,7 +72,10 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   "On this day" (`otdCard()`) is worked out on the phone from your own posts; hidden for the day via localStorage `glimpse-otd`.
   Small profile forms (`#cdf`, `#albf`) keep their typed values across redraws (`keepForms()`).
 - Messages `{id,text,k,a,d,w,c,t}` plus optional `p` (photo blob), `r` ({id,s,u}: the message being replied to) and
-  `gc` ({id,k}: group call card). New fields must be added in `cleanMsgs`. Reactions are `rx:{msgId: emoji}` on your
+  `gc` ({id,k}: group call card), `e` (edited) and `vo` (view-once photo; `vg` once the picture is deleted). New
+  fields must be added in `cleanMsgs`. Opening a view-once photo is recorded as `vo:{msgId:time}` on the viewer's own
+  side of the chat (1:1 docs are written with `dmBody()`, which keeps `rx` and `vo`). Chats → search box searches
+  every chat on the phone (`loadAllChats`); ⋯ in a chat header opens pin/mute (`chatMenu`). Reactions are `rx:{msgId: emoji}` on your
   own side of the chat (`dms/{me}/to/{them}`, `gmsg/{me}/g/{key}`); keep `rx` (and `gcall`) when you `.set()` those docs.
 - Truth or dare (🎲 in any chat header, code under "truth or dare (in chats)"): the game is only messages with a `td`
   field, so it needs no rules. `{s:'turn',to,l,p?}` asks `to` (p = how the sender's own turn ended: ok/out),
@@ -87,6 +92,12 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   DQ.length]`, card at the top of the feed); friends' answers show only after you answer.
 - Stories can carry `poll` {q, o:[a,b]} or `ask` {q}. Votes go in `stv/{owner}/v/{viewer}.vote[storyId]` (only the owner
   sees results; `recordView` uses merge so votes survive). Answers to a question arrive as a chat message.
+- `@username` in a caption tags that friend (read from the text by `mentionsIn`; "Tagged" on their profile); in a
+  comment it mentions them. The worker checks the text before sending `tag` / `mention` notifications. 🗄️ archives a
+  post into your settings doc (`ar`). Posts answering the daily photo prompt carry `dp` ("YYYY-MM-DD", prompts in
+  `DPROMPTS`); friends' answers stay blurred (`dpLocked`) until you post yours.
+- `people/{uid}.bday` ("MM-DD", no year), `qh` ([from, to] quiet-hour range, local hours) and `wrec` (false = no
+  Sunday recap notification). Weekly recap: `weekStats()`, feed card on Sun/Mon, Profile → "📊 My week".
 - `reports/{id}`: reports from users; only the owner (`admin/owner.uid`, claimed once via the `?owner=1` link →
   Profile → "Make me the owner") can read them. The worker pushes "🚩 New report" to the owner.
 - `people/{uid}.since[o]`: when you and `o` became friends (filled by `sinceSync()`; the earlier of both dates wins).
@@ -192,6 +203,8 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - The worker has a cron trigger (`[triggers] crons` in `wrangler.toml`, hourly). `scheduled()` reads everyone's
   `name, streak, tz, strem, blocked` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
   tonight!" if they haven't messaged that friend today. Toggle: Profile → Notifications.
+- The same cron sends birthday reminders (9 am local, friends with `bday` today) and the weekly recap (Sunday 6 pm
+  local, link `recap`). `sendAll` skips anyone inside their quiet hours (`qh` + `tz`), except test notifications.
 
 ## Calls
 
