@@ -59,14 +59,26 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - `rposts/{owner}/to/{viewer}`: posts shared with chosen people only (one copy per viewer, field `p`) and Close Friends
   stories (`s`, only in the copies of people on your list). Your own copy `rposts/{me}/to/{me}` is your private
   settings doc (only you can read it): `p` with audiences, `s`, `cl` (Close Friends list), `sv` (saved posts as
-  "owner|postId"), `dr` (drafts: finished photo + caption). Always write it through `writeSelf(patch)`, which
-  rewrites your doc and the copies for everyone affected.
+  "owner|postId"), `dr` (drafts: finished photo + caption), `ar` (archived posts, with `aud` if they were for
+  chosen people), `cp` (pinned chats ≤3) and `mu` (muted chats), both as "dm:<uid>" / "g:<group key>". Always write
+  it through `writeSelf(patch)`, which rewrites your doc and the copies for everyone affected (new fields must be
+  added to `gotSelf` and to the `.set()` inside `writeSelf`). The worker reads `mu` to skip muted chats.
 - `push/{uid}`: notification tokens.
 - Messages `{id,text,k,a,d,w,c,t}` plus optional `p` (photo blob), `r` ({id,s,u}: the message being replied to) and
-  `gc` ({id,k}: group call card). New fields must be added in `cleanMsgs`. Reactions are `rx:{msgId: emoji}` on your
+  `gc` ({id,k}: group call card), `e` (edited), `vo` (view-once photo; `vg` once the picture is deleted) and `gm`
+  (games: `{gid,kind:'ttt'|'rps'}` starts one, `{gid,cell}` / `{gid,pick}` are moves, drawn on the start card and
+  not shown as bubbles). New fields must be added in `cleanMsgs`. Opening a view-once photo is recorded as
+  `vo:{msgId:time}` on the viewer's own side of the chat (keep `vo` too: 1:1 docs are written with `dmBody()`). Reactions are `rx:{msgId: emoji}` on your
   own side of the chat (`dms/{me}/to/{them}`, `gmsg/{me}/g/{key}`); keep `rx` (and `gcall`) when you `.set()` those docs.
 - Stories can carry `poll` {q, o:[a,b]} or `ask` {q}. Votes go in `stv/{owner}/v/{viewer}.vote[storyId]` (only the owner
   sees results; `recordView` uses merge so votes survive). Answers to a question arrive as a chat message.
+- Captions and comments: `@username` tags/mentions (read from the text by `mentionsIn`; the worker checks the text
+  before sending `tag` / `mention` notifications). Posts you're tagged in show under "Tagged" on your profile.
+  Comments may carry `re` ("author|time" of the comment they reply to); comment likes are `people/{uid}.clk`
+  (list of "author|time"). Posts answering the daily prompt carry `dp` ("YYYY-MM-DD"; prompts in `DPROMPTS`).
+- `galb/{member}/g/{owner~group}`: shared group album, `a:[{id,img,t}]` (≤60 per member). Readable by the group.
+- `people/{uid}.bday` ("MM-DD", no year), `qh` ([from, to] quiet-hour range, local hours) and `wrec` (false = no
+  Sunday recap notification).
 - `reports/{id}`: reports from users; only the owner (`admin/owner.uid`, claimed once via the `?owner=1` link →
   Profile → "Make me the owner") can read them. The worker pushes "🚩 New report" to the owner.
 - `people/{uid}.since[o]`: when you and `o` became friends (filled by `sinceSync()`; the earlier of both dates wins).
@@ -91,11 +103,15 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - Profile → "Delete my account" re-checks the password (or Google), deletes the user's docs, media and auth account.
 - `privacy.html` is the privacy policy (linked from sign-in and the delete card); `tools/flat.mjs` copies it.
 
-## Streak reminders
+## Reminders (worker cron)
 
 - The worker has a cron trigger (`[triggers] crons` in `wrangler.toml`, hourly). `scheduled()` reads everyone's
   `name, streak, tz, strem, blocked` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
   tonight!" if they haven't messaged that friend today. Toggle: Profile → Notifications.
+- The same cron also sends birthday reminders (9 am local, friends with `bday` today) and the weekly recap
+  (Sunday 6 pm local, link `recap`). `sendAll` skips anyone inside their quiet hours (`qh` + `tz`), except tests.
+- On-phone extras (nothing stored): "On this day" (your posts from this date in earlier years, or last month) and
+  the weekly recap card/modal (`weekStats()`, Profile → "📊 My week").
 
 ## Calls
 

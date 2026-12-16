@@ -92,6 +92,11 @@ r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===4
  const b9=sent.length;waits=[];await worker.scheduled({scheduledTime:at9},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
  const bd=sent.slice(b9).filter(m=>m.data.tag==='bday');ok(bd.length===1&&bd[0].token==='tok-alice'&&bd[0].data.body==='🎂 It’s Bob’s birthday today! Send them a happy birthday.'&&bd[0].data.link==='chat:bob','birthday reminder only about real friends '+JSON.stringify(sent.slice(b9).map(m=>m.data)));
  const b10=sent.length;waits=[];await worker.scheduled({scheduledTime:at9+3600e3},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(!sent.slice(b10).some(m=>m.data.tag==='bday'),'no birthday reminder at 10 am');
+ // weekly recap: Sunday 6 pm local
+ {let sun=Math.floor(Date.now()/864e5)*864e5;while(new Date(sun).getUTCDay()!==0)sun+=864e5;const at18=sun+18*3600e3+60e3;
+  P.alice.wrec=undefined;P.bob.wrec=false;const b11=sent.length;waits=[];await worker.scheduled({scheduledTime:at18},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
+  const rc=sent.slice(b11).filter(m=>m.data.tag==='recap');ok(rc.length===2&&rc.every(m=>m.data.link==='recap')&&!rc.some(m=>m.token==='tok-good'),'weekly recap goes out on Sunday at 6 pm (and not to people who turned it off) '+JSON.stringify(rc.map(m=>m.token)));
+  const b12=sent.length;waits=[];await worker.scheduled({scheduledTime:at18+864e5},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(!sent.slice(b12).some(m=>m.data.tag==='recap'),'no recap on Monday')}
  globalThis.fetch=f1}
 // muted chats: no buzz
 docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={integerValue:String(Date.now()-1000)};
@@ -107,4 +112,11 @@ docs['people/alice'].fields.posts={arrayValue:{values:[{mapValue:{fields:{id:{st
  r=await call(await idToken('alice'),{type:'mention',to:'bob',pid:'px',ow:'cara'});ok(r.status===200&&sent[sent.length-1].data.body==='Alice mentioned you: look @bob.j'&&sent[sent.length-1].data.link==='post:cara:px','mention notification');
  r=await call(await idToken('alice'),{type:'mention',to:'bob',pid:'py',ow:'cara'});ok(r.status===403,'no mention without a comment');
  docs['people/bob'].fields.blocked={arrayValue:{values:[{stringValue:'alice'}]}};r=await call(await idToken('alice'),{type:'tag',to:'bob',pid:'p9'});ok(r.status===403,'no tag notification from someone you blocked')}
+// quiet hours: nothing is sent to someone in their quiet hours
+{const h=new Date().getUTCHours();delete docs['people/bob'].fields.blocked;docs['rposts/bob/to/bob']={fields:{}};
+ docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={integerValue:String(Date.now()-1000)};
+ docs['people/bob'].fields.tz={integerValue:'0'};docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String(h)},{integerValue:String((h+2)%24)}]}};
+ const b13=sent.length;r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b13,'no notification during quiet hours');
+ docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String((h+1)%24)},{integerValue:String((h+3)%24)}]}};r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b13+1,'notifications come through outside quiet hours');
+ docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String((h+23)%24)},{integerValue:String((h+1)%24)}]}};r=await call(await idToken('bob'),{type:'test'});ok(r.status===200&&sent.length===b13+2,'test notification still works in quiet hours')}
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)

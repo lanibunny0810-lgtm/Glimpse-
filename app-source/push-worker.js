@@ -228,20 +228,39 @@ function birthdayReminders(people, now = Date.now()) {
   }
   return out;
 }
+/* ---------- weekly recap (same cron): Sunday 6 pm in your time zone, unless people/{uid}.wrec is false ---------- */
+const RECAP_HOUR = 18;
+function weeklyRecaps(people, now = Date.now()) {
+  const out = [];
+  for (const [u, me] of Object.entries(people)) {
+    if (!me || me.wrec === false || !Number.isInteger(me.tz) || Math.abs(me.tz) > 900) continue;
+    const local = new Date(now - me.tz * 60000);
+    if (local.getUTCDay() === 0 && local.getUTCHours() === RECAP_HOUR) out.push({ to: [u], title: 'Glimpse', body: '📊 Your week on Glimpse is ready! Tap to see your recap.', link: 'recap', tag: 'recap' });
+  }
+  return out;
+}
+/* ---------- quiet hours: people/{uid}.qh = [from, to] local hours; nothing is sent in between ---------- */
+function isQuiet(p, now = Date.now()) {
+  const q = p && p.qh; if (!Array.isArray(q) || q.length !== 2 || !Number.isInteger(p.tz) || Math.abs(p.tz) > 900) return false;
+  const [a, b] = q.map(Number); if (!(a >= 0 && a <= 23 && b >= 0 && b <= 23) || a === b) return false;
+  const h = new Date(now - p.tz * 60000).getUTCHours();
+  return a < b ? h >= a && h < b : h >= a || h < b;
+}
 async function runReminders(env, now = Date.now()) {
   let sa; try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { return { sent: 0, error: 'not set up' }; }
   if (!sa || !sa.project_id) return { sent: 0, error: 'not set up' };
   const tok = await accessToken(sa, env), db = makeDb(env, sa.project_id, tok);
-  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked', 'bday', 'following']);
-  let sent = 0; const ns = [...streakReminders(people, now), ...birthdayReminders(people, now)];
-  for (const n of ns) sent += (await sendAll(n, db, env, sa.project_id, tok)).sent;
+  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked', 'bday', 'following', 'wrec', 'qh']);
+  let sent = 0; const ns = [...streakReminders(people, now), ...birthdayReminders(people, now), ...weeklyRecaps(people, now)];
+  for (const n of ns) sent += (await sendAll(n, db, env, sa.project_id, tok, now)).sent;
   return { people: ns.length, sent };
 }
 
 /* ---------- send ---------- */
-async function sendAll(n, db, env, project, tok) {
+async function sendAll(n, db, env, project, tok, now = Date.now()) {
   let sent = 0, count = 0; const errs = [];
   for (const uid of n.to) {
+    if (n.tag !== 'test') { const me = await db.get('people/' + uid).catch(() => null); if (isQuiet(me, now)) continue; } // their quiet hours
     const p = await db.get('push/' + uid); const tokens = arr(p && p.tokens).filter(t => typeof t === 'string').slice(0, 10);
     count += tokens.length; if (!tokens.length) continue;
     const dead = [];
