@@ -114,6 +114,16 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   @handle. `people/{uid}.qh = [from, to]` local hours (quiet hours: the worker sends nothing then, except test pushes) and
   `wrec` (false = no Sunday 6 pm weekly recap push). Recap (`openRecap`, Profile → 📊 My week, feed card Sun/Mon) is worked
   out on the phone from your own posts, likes, comments and friends.
+- Round 6 (code under "round 6", just before "/* swipe a message to the right to reply */", tests `tests/e2e39.js` create
+  tools + challenge + throwback, `tests/e2e40.js` forward, nicknames, status, break, download): Create screen has 🧩 Collage
+  (`openCollage`, layouts `COLL` per photo count), 🤳 Front + back (`openDual`: back camera, then a selfie inset) and 🔁 Loop
+  video (`openLoop`: ~1.5 s of frames played forward/back 3× through MediaRecorder → `loadVideo`); all hand the result to the
+  normal editor (`toEditor` → `setSrc`). Weekly photo challenge: `WCHL[wkNo()%len]` (weeks start Monday), posts carry `wc` = week
+  number (`postWc`, `wchCard()`; hidden for the week via localStorage `glimpse-wch`). Messages can carry `fw:1` (forwarded,
+  `openFwd`; photos are re-uploaded so unsending the original doesn't break the copy). Nicknames live in your private settings
+  doc as `nn` {uid: name} (`dname(o)`). `people/{uid}.sts = {x, t}` status bubble (24 h, `stsOf`). Take a break reminders are
+  local only (localStorage `glimpse-brk` minutes, usage in `glimpse-use`). 📦 Download my data builds one HTML file with photos
+  inlined (`downloadData`). ⏪ Throwback (own posts older than a day, and the On this day card) draws an "N ago" label (`throwback`).
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
