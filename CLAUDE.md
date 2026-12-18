@@ -106,6 +106,12 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   'MM-DD' (feed card `bdCards()`, the card is a DM with `bc:1`), `cw` chat wallpapers {chatKey: id in `WALLS`}, `pch` pinned chats (≤3),
   `vos` {sender: [message ids seen]} for view-once messages (`vo:1`; the sender's phone unsends them after they're seen). Messages also
   keep `e:1` (edited). Chat ⋯ bar (`#chbar`; `#cbar` is the call screen): search in the chat, wallpaper, pin, view once.
+- Round 5 (code just before `function chats(){`, helpers used by `clean()` just before it; test `tests/e2e37.js`): `people/{uid}.mood`
+  {e emoji in `MOODS`, x words, t} shown for 24 h (`moodTag`), `stk` [{id,img}] own stickers cut out with the sticker maker (`skOpen`,
+  PNG in `blobs/`; sent as a photo message with `sk:1`, never freed by `freeMsg`), posts `pl` {n place, la, lo rounded to 0.01} with the
+  🗺️ photo map (`openMap`, OpenStreetMap tiles), stories `cs` = group key for group stories (`csList`, `openCS`, ring `data-csring`),
+  voice replies to stories (`stVoice` → `sendVoice` → `sendDirect`), memories slideshow (`openMem`, month of your posts + your song).
+  Friend lists live in your private settings doc as `fl` [{n, m:[uids]}] (≤10; `writeSelf`/`gotSelf` keep it), picked in `audPicker`.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -199,6 +205,16 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   street plot `MW.sp` {k,t,w:[friends who watered]} (friends water it with a gift DM `gf.wt` = sp.t), trading = gift DMs with
   `gf.cr` crop / `gf.fd` dish / `gf.tr` decor item (all collected in `mwClaim` → `mw4Claim`), music loop `mwMusic()` with the 🔊 button
   (localStorage `gn-mwmus`, also off when Sounds are off).
+- Round 5 (code from "round 5: colour cards", test `tests/e2e38.js`): `uc` colour cards (deck `UCD`, v = card*4 + chosen colour, -1 draw,
+  -2 pass), `ck` checkers (v = from*64+to, captures forced, `ckMoves`, `d.chain` for multi-jumps), `ld` race home (dice `{r}` then `{t}`
+  token, 3 tokens, ring of 24, `LDS` starts), `bg` word grid (simultaneous 2-minute round in the `#bgo` overlay; words checked against
+  `games/words.txt` from SCOWL, see `WORDS-LICENSE.txt`; shared words score 0), `tc` team four in a row (free game, `{j}` join a team,
+  `{go}` start, `{c}` column, `{seat}` on one phone). CPU for uc/ck/ld in `cpu5()`. `gnp.lg` {d, c 0–6, n} daily rewards (`lgCard`, coins to
+  My World, a sticker from `LGST` per day), achievements sheet (`achvHTML`, progress parsed from each `TROPHIES` test), `gnp.ava` avatar
+  {sk,hs,hc,ot,oc,ac,sh} drawn with `mwSvg` (`avaHead`, used by `av0` when there is no photo).
+- My World round 5 (`mw5Click`, `mw5Clean`): vehicles `person.vh` (`MWVH`, 🛞 Ride), town shops (`MWIT` group `town` with `in` coins/hour,
+  `MW.shc` last collected, ≤24 h saved up), night sky (moon phase `mwMoon()`, twinkling stars, summer fireflies), photo album `MW.al`
+  [{p blob, t}] (≤12, friends can look), bakery rush (`mwB`), hide and seek with pets (`mwS`), weekly fishing tournament `gnp.ft` {w week, n, b}.
 
 ## Account safety and privacy
 
