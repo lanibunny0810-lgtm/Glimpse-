@@ -124,6 +124,17 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   doc as `nn` {uid: name} (`dname(o)`). `people/{uid}.sts = {x, t}` status bubble (24 h, `stsOf`). Take a break reminders are
   local only (localStorage `glimpse-brk` minutes, usage in `glimpse-use`). 📦 Download my data builds one HTML file with photos
   inlined (`downloadData`). ⏪ Throwback (own posts older than a day, and the On this day card) draws an "N ago" label (`throwback`).
+- Round 7 (code under "round 7", tests `tests/e2e41.js` draw/adjust/text size/app lock, `tests/e2e42.js` chat bits): the photo
+  editor has Adjust (`adjTray`; `ADJ` is applied to the untouched photo `srcRaw` by `applyAdj`, giving `src`) and Draw (`drawTray`;
+  strokes `drw` in 600×600 space on `#drw`, burned in by `addDrawing` in `share()`). Pinned messages: `people/{uid}.mpin =
+  {chatKey: {id, t}}` (ids only; newest pin by anyone in the chat wins, `id:''` = unpinned; `#pinbar`, `drawPin`). Polls and shared
+  lists are gm messages `po` {q, o} / {v} and `ls` {n} / {a:add,x} / {a:tick,i,v} / {a:del,i} (`pollCHTML`, `listState`). Send later:
+  queue `sl` [{id, to:'dm:uid'|'g:key', text, at}] in your private settings doc, sent by your own phone (`slTick`, every 20 s while
+  open). Best friends 💛 (`bestFriends()`): local message counts (localStorage `glimpse-mc`) + streak + recent chats, top 3, only
+  you see it. Group story: group messages with `gs` {p, c}, live 24 h (`gsItems`, viewer `openGsv`); `people/{uid}.gst` {groupKey: t}
+  makes the feed ring (`gsRings`). Text size = zoom on `#main` (localStorage `glimpse-ts`). App lock: localStorage `glimpse-lock`
+  {s salt, h sha-256 of the code}; asks on open and after 1 minute away; signing out clears it. `keepForms()` also keeps the About Me
+  board editor (`#bf`) picks across redraws.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
