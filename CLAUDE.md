@@ -141,6 +141,13 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   🗺️ photo map (`openMap`, OpenStreetMap tiles), stories `cs` = group key for group stories (`csList`, `openCS`, ring `data-csring`),
   voice replies to stories (`stVoice` → `sendVoice` → `sendDirect`), memories slideshow (`openMem`, month of your posts + your song).
   Friend lists live in your private settings doc as `fl` [{n, m:[uids]}] (≤10; `writeSelf`/`gotSelf` keep it), picked in `audPicker`.
+- Round 9 (code under "shared places map", just before "/* memories slideshow"; `SPC`/`okSpot` just before `clean()`; test `tests/e2e45.js`):
+  Friends' places map (`spOpen`, modal `#spm`, feed card `spCard()`, profile button `spBtn`). `people/{uid}.spots` [{id, n, la, lo
+  (5 decimals), c kind in `SPC`, x tip, r 0–5 stars, t}] (≤60), `people/{uid}.spw` ["owner|id"] want-to-go saves (≤100); everyone
+  whose profile you can see (`canSee`) shows on your map. Pan/pinch/zoom map built on OSM tiles (`spDraw` tiles, `spPins` pins,
+  `spBind` pointer events); adding = move the map under the 📍 crosshair, or Nominatim search (`spFind`, button only, ≤1/s), or
+  geolocation on tap. "New" count from localStorage `glimpse-spseen`. `render()` calls `spSync()` while the map is open.
+  `window.glimpseMap()` is a read-only peek for tests.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
