@@ -106,7 +106,36 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   'MM-DD' (feed card `bdCards()`, the card is a DM with `bc:1`), `cw` chat wallpapers {chatKey: id in `WALLS`}, `pch` pinned chats (≤3),
   `vos` {sender: [message ids seen]} for view-once messages (`vo:1`; the sender's phone unsends them after they're seen). Messages also
   keep `e:1` (edited). Chat ⋯ bar (`#chbar`; `#cbar` is the call screen): search in the chat, wallpaper, pin, view once.
-- Round 5 (code just before `function chats(){`, helpers used by `clean()` just before it; test `tests/e2e37.js`): `people/{uid}.mood`
+- Round 5 (code just before "/* swipe a message to the right to reply */", tests `tests/e2e37.js` posts, `tests/e2e38.js` recap + mute):
+  your private settings doc `rposts/{me}/to/{me}` also keeps `mu` (muted chat keys: friend uid or group key; the worker skips
+  them) and `ar` (archived posts, full post objects, taken out of `people/{uid}.posts`; `archivePost`/`unarchivePost`).
+  Captions and comments are drawn by `richText()`: `@handle` becomes a link (`.mtn[data-user]`); tagging = an @handle in the
+  caption (`tagPicker`, "Tagged" grid on profiles from `taggedOf`), worker types `tag`/`mention` check the text really has the
+  @handle. `people/{uid}.qh = [from, to]` local hours (quiet hours: the worker sends nothing then, except test pushes) and
+  `wrec` (false = no Sunday 6 pm weekly recap push). Recap (`openRecap`, Profile → 📊 My week, feed card Sun/Mon) is worked
+  out on the phone from your own posts, likes, comments and friends.
+- Round 6 (code under "round 6", just before "/* swipe a message to the right to reply */", tests `tests/e2e39.js` create
+  tools + challenge + throwback, `tests/e2e40.js` forward, nicknames, status, break, download): Create screen has 🧩 Collage
+  (`openCollage`, layouts `COLL` per photo count), 🤳 Front + back (`openDual`: back camera, then a selfie inset) and 🔁 Loop
+  video (`openLoop`: ~1.5 s of frames played forward/back 3× through MediaRecorder → `loadVideo`); all hand the result to the
+  normal editor (`toEditor` → `setSrc`). Weekly photo challenge: `WCHL[wkNo()%len]` (weeks start Monday), posts carry `wc` = week
+  number (`postWc`, `wchCard()`; hidden for the week via localStorage `glimpse-wch`). Messages can carry `fw:1` (forwarded,
+  `openFwd`; photos are re-uploaded so unsending the original doesn't break the copy). Nicknames live in your private settings
+  doc as `nn` {uid: name} (`dname(o)`). `people/{uid}.sts = {x, t}` status bubble (24 h, `stsOf`). Take a break reminders are
+  local only (localStorage `glimpse-brk` minutes, usage in `glimpse-use`). 📦 Download my data builds one HTML file with photos
+  inlined (`downloadData`). ⏪ Throwback (own posts older than a day, and the On this day card) draws an "N ago" label (`throwback`).
+- Round 7 (code under "round 7", tests `tests/e2e41.js` draw/adjust/text size/app lock, `tests/e2e42.js` chat bits): the photo
+  editor has Adjust (`adjTray`; `ADJ` is applied to the untouched photo `srcRaw` by `applyAdj`, giving `src`) and Draw (`drawTray`;
+  strokes `drw` in 600×600 space on `#drw`, burned in by `addDrawing` in `share()`). Pinned messages: `people/{uid}.mpin =
+  {chatKey: {id, t}}` (ids only; newest pin by anyone in the chat wins, `id:''` = unpinned; `#pinbar`, `drawPin`). Polls and shared
+  lists are gm messages `po` {q, o} / {v} and `ls` {n} / {a:add,x} / {a:tick,i,v} / {a:del,i} (`pollCHTML`, `listState`). Send later:
+  queue `sl` [{id, to:'dm:uid'|'g:key', text, at}] in your private settings doc, sent by your own phone (`slTick`, every 20 s while
+  open). Best friends 💛 (`bestFriends()`): local message counts (localStorage `glimpse-mc`) + streak + recent chats, top 3, only
+  you see it. Group story: group messages with `gs` {p, c}, live 24 h (`gsItems`, viewer `openGsv`); `people/{uid}.gst` {groupKey: t}
+  makes the feed ring (`gsRings`). Text size = zoom on `#main` (localStorage `glimpse-ts`). App lock: localStorage `glimpse-lock`
+  {s salt, h sha-256 of the code}; asks on open and after 1 minute away; signing out clears it. `keepForms()` also keeps the About Me
+  board editor (`#bf`) picks across redraws.
+- Round 8 (code just before `function chats(){`, helpers used by `clean()` just before it; test `tests/e2e43.js`): `people/{uid}.mood`
   {e emoji in `MOODS`, x words, t} shown for 24 h (`moodTag`), `stk` [{id,img}] own stickers cut out with the sticker maker (`skOpen`,
   PNG in `blobs/`; sent as a photo message with `sk:1`, never freed by `freeMsg`), posts `pl` {n place, la, lo rounded to 0.01} with the
   🗺️ photo map (`openMap`, OpenStreetMap tiles), stories `cs` = group key for group stories (`csList`, `openCS`, ring `data-csring`),
@@ -205,7 +234,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   street plot `MW.sp` {k,t,w:[friends who watered]} (friends water it with a gift DM `gf.wt` = sp.t), trading = gift DMs with
   `gf.cr` crop / `gf.fd` dish / `gf.tr` decor item (all collected in `mwClaim` → `mw4Claim`), music loop `mwMusic()` with the 🔊 button
   (localStorage `gn-mwmus`, also off when Sounds are off).
-- Round 5 (code from "round 5: colour cards", test `tests/e2e38.js`): `uc` colour cards (deck `UCD`, v = card*4 + chosen colour, -1 draw,
+- Round 5 (code from "round 5: colour cards", test `tests/e2e44.js`): `uc` colour cards (deck `UCD`, v = card*4 + chosen colour, -1 draw,
   -2 pass), `ck` checkers (v = from*64+to, captures forced, `ckMoves`, `d.chain` for multi-jumps), `ld` race home (dice `{r}` then `{t}`
   token, 3 tokens, ring of 24, `LDS` starts), `bg` word grid (simultaneous 2-minute round in the `#bgo` overlay; words checked against
   `games/words.txt` from SCOWL, see `WORDS-LICENSE.txt`; shared words score 0), `tc` team four in a row (free game, `{j}` join a team,
@@ -225,7 +254,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 ## Streak reminders
 
 - The worker has a cron trigger (`[triggers] crons` in `wrangler.toml`, hourly). `scheduled()` reads everyone's
-  `name, streak, tz, strem, blocked` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
+  `name, streak, tz, strem, blocked, wrec, qh` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
   tonight!" if they haven't messaged that friend today. Toggle: Profile → Notifications.
 
 ## Calls

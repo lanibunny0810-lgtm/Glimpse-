@@ -95,5 +95,32 @@ r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===4
  ok(sent[b2]&&sent[b2].data.body==='⏳ Your 🔥4 streak with Bob ends tonight! Send a message to keep it going.'&&sent[b2].data.link==='chat:bob','one streak: says how long and opens that chat '+JSON.stringify(sent[b2]&&sent[b2].data));
  const b3=sent.length;waits=[];await worker.scheduled({scheduledTime:at20+3600e3},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b3,'no reminder at 9 pm');
  P.alice.blocked=['bob'];const b4=sent.length;waits=[];await worker.scheduled({scheduledTime:at20},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(sent.length===b4,'no reminder about someone you blocked');
+ for(const k of Object.keys(P))delete P[k];Object.assign(P,{alice:{name:'Alice Smith',tz:0},bob:{name:'Bob Jones',tz:0},dan:{name:'Dan',tz:0}});
+ // weekly recap: Sunday 6 pm local
+ {let sun=Math.floor(Date.now()/864e5)*864e5;while(new Date(sun).getUTCDay()!==0)sun+=864e5;const at18=sun+18*3600e3+60e3;
+  P.alice.wrec=undefined;P.bob.wrec=false;const b11=sent.length;waits=[];await worker.scheduled({scheduledTime:at18},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
+  const rc=sent.slice(b11).filter(m=>m.data.tag==='recap');ok(rc.length===2&&rc.every(m=>m.data.link==='recap')&&!rc.some(m=>m.token==='tok-good'),'weekly recap goes out on Sunday at 6 pm (and not to people who turned it off) '+JSON.stringify(rc.map(m=>m.token)));
+  const b12=sent.length;waits=[];await worker.scheduled({scheduledTime:at18+864e5},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(!sent.slice(b12).some(m=>m.data.tag==='recap'),'no recap on Monday')}
  globalThis.fetch=f1}
+// muted chats: no buzz
+docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={integerValue:String(Date.now()-1000)};
+docs['rposts/bob/to/bob']={fields:{mu:{arrayValue:{values:[{stringValue:'alice'}]}}}};
+{const b5=sent.length;r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b5,'muted chat sends no notification');
+ docs['rposts/bob/to/bob']={fields:{mu:{arrayValue:{values:[{stringValue:'cara'}]}}}};r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b5+1,'muting a different chat doesn’t stop this one')}
+// tags and mentions
+docs['people/bob'].fields.handle={stringValue:'bob.j'};
+docs['people/alice'].fields.posts={arrayValue:{values:[{mapValue:{fields:{id:{stringValue:'p9'},t:{integerValue:String(Date.now()-3000)},cap:{stringValue:'beach day with @Bob.J!'}}}},{mapValue:{fields:{id:{stringValue:'p8'},t:{integerValue:String(Date.now()-3000)},cap:{stringValue:'no tags @bob.jones'}}}}]}};
+{const b6=sent.length;r=await call(await idToken('alice'),{type:'tag',to:'bob',pid:'p9'});ok(r.status===200&&sent.length===b6+1&&sent[b6].data.body==='Alice tagged you in a post'&&sent[b6].data.link==='post:alice:p9','tag notification '+JSON.stringify(sent[b6]&&sent[b6].data));
+ r=await call(await idToken('alice'),{type:'tag',to:'bob',pid:'p8'});ok(r.status===403,'can’t notify a tag that isn’t in the caption: '+r.status);
+ docs['people/alice'].fields.comments={arrayValue:{values:[{mapValue:{fields:{pid:{stringValue:'px'},t:{integerValue:String(Date.now()-2000)},text:{stringValue:'look @bob.j'}}}}]}};
+ r=await call(await idToken('alice'),{type:'mention',to:'bob',pid:'px',ow:'cara'});ok(r.status===200&&sent[sent.length-1].data.body==='Alice mentioned you: look @bob.j'&&sent[sent.length-1].data.link==='post:cara:px','mention notification');
+ r=await call(await idToken('alice'),{type:'mention',to:'bob',pid:'py',ow:'cara'});ok(r.status===403,'no mention without a comment');
+ docs['people/bob'].fields.blocked={arrayValue:{values:[{stringValue:'alice'}]}};r=await call(await idToken('alice'),{type:'tag',to:'bob',pid:'p9'});ok(r.status===403,'no tag notification from someone you blocked')}
+// quiet hours: nothing is sent to someone in their quiet hours
+{const h=new Date().getUTCHours();delete docs['people/bob'].fields.blocked;docs['rposts/bob/to/bob']={fields:{}};
+ docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={integerValue:String(Date.now()-1000)};
+ docs['people/bob'].fields.tz={integerValue:'0'};docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String(h)},{integerValue:String((h+2)%24)}]}};
+ const b13=sent.length;r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b13,'no notification during quiet hours');
+ docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String((h+1)%24)},{integerValue:String((h+3)%24)}]}};r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b13+1,'notifications come through outside quiet hours');
+ docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String((h+23)%24)},{integerValue:String((h+1)%24)}]}};r=await call(await idToken('bob'),{type:'test'});ok(r.status===200&&sent.length===b13+2,'test notification still works in quiet hours')}
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)
