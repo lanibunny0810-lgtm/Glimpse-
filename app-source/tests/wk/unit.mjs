@@ -80,8 +80,8 @@ r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===4
 // streak reminders: the hourly cron finds people for whom it's 8 pm and whose streak is about to end
 {const at20=Math.floor(Date.now()/864e5)*864e5+20*3600e3+5*60e3,today=Math.floor(at20/864e5);
  const V=v=>Array.isArray(v)?{arrayValue:{values:v.map(V)}}:typeof v==='number'?{integerValue:String(v)}:typeof v==='boolean'?{booleanValue:v}:v&&typeof v==='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,V(x)]))}}:{stringValue:String(v)};
- const P={alice:{name:'Alice Smith',tz:0,streak:{bob:[today-4,today-1],cara:[today-3,today-1]}},bob:{name:'Bob Jones',tz:0,streak:{alice:[today-4,today]}},
-   cara:{name:'Cara',tz:-60,streak:{alice:[today-3,today-1]}},dan:{name:'Dan',tz:0,strem:false,streak:{bob:[today-2,today-1]}}};
+ const P={alice:{name:'Alice Smith',tz:0,mom:false,streak:{bob:[today-4,today-1],cara:[today-3,today-1]}},bob:{name:'Bob Jones',tz:0,mom:false,streak:{alice:[today-4,today]}},
+   cara:{name:'Cara',tz:-60,mom:false,streak:{alice:[today-3,today-1]}},dan:{name:'Dan',tz:0,mom:false,strem:false,streak:{bob:[today-2,today-1]}}};
  P.bob.streak.dan=[today-2,today];
  docs['push/alice']={fields:{tokens:{arrayValue:{values:[{stringValue:'tok-alice'}]}}}};docs['push/dan']={fields:{tokens:{arrayValue:{values:[{stringValue:'tok-dan'}]}}}};
  const f1=globalThis.fetch;let listUrl='';
@@ -101,6 +101,13 @@ r=await call(await idToken('bob'),{type:'report',rid:'rabc123'});ok(r.status===4
   P.alice.wrec=undefined;P.bob.wrec=false;const b11=sent.length;waits=[];await worker.scheduled({scheduledTime:at18},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
   const rc=sent.slice(b11).filter(m=>m.data.tag==='recap');ok(rc.length===2&&rc.every(m=>m.data.link==='recap')&&!rc.some(m=>m.token==='tok-good'),'weekly recap goes out on Sunday at 6 pm (and not to people who turned it off) '+JSON.stringify(rc.map(m=>m.token)));
   const b12=sent.length;waits=[];await worker.scheduled({scheduledTime:at18+864e5},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(!sent.slice(b12).some(m=>m.data.tag==='recap'),'no recap on Monday')}
+ // Glimpse time: one surprise hour a day (10 am–8 pm local), the same formula as the app
+ {const day=Math.floor(Date.now()/864e5)+1,mh=10+((day*2654435761)>>>0)%11,at=day*864e5+mh*3600e3+60e3;
+  Object.assign(P,{alice:{name:'Alice Smith',tz:0},bob:{name:'Bob Jones',tz:0,mom:false},dan:{name:'Dan',tz:0}});
+  const b14=sent.length;waits=[];await worker.scheduled({scheduledTime:at},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);
+  const mo=sent.slice(b14).filter(m=>m.data.tag==='mom');ok(mo.length===2&&mo.every(m=>m.token!=='tok-good')&&mo[0].data.body.startsWith('📸 It’s Glimpse time!'),'Glimpse time reminder goes out at the surprise hour (not to people who turned it off) '+JSON.stringify(mo.map(m=>m.token)));
+  ok(mh>=10&&mh<=20,'surprise hour is between 10 am and 8 pm');
+  const b15=sent.length;waits=[];await worker.scheduled({scheduledTime:at+3600e3},env,{waitUntil:p=>waits.push(p)});await Promise.all(waits);ok(!sent.slice(b15).some(m=>m.data.tag==='mom'),'only once a day')}
  globalThis.fetch=f1}
 // muted chats: no buzz
 docs['dms/alice/to/bob'].fields.m.arrayValue.values[0].mapValue.fields.t={integerValue:String(Date.now()-1000)};
@@ -123,4 +130,18 @@ docs['people/alice'].fields.posts={arrayValue:{values:[{mapValue:{fields:{id:{st
  const b13=sent.length;r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b13,'no notification during quiet hours');
  docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String((h+1)%24)},{integerValue:String((h+3)%24)}]}};r=await call(await idToken('alice'),{type:'dm',to:'bob'});ok(r.status===200&&sent.length===b13+1,'notifications come through outside quiet hours');
  docs['people/bob'].fields.qh={arrayValue:{values:[{integerValue:String((h+23)%24)},{integerValue:String((h+1)%24)}]}};r=await call(await idToken('bob'),{type:'test'});ok(r.status===200&&sent.length===b13+2,'test notification still works in quiet hours')}
+// places map and question box
+{const V=v=>Array.isArray(v)?{arrayValue:{values:v.map(V)}}:typeof v==='number'?{integerValue:String(v)}:typeof v==='boolean'?{booleanValue:v}:v&&typeof v==='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,V(x)]))}}:{stringValue:String(v)};
+ delete docs['people/bob'].fields.qh;const T=Date.now()-2000;
+ docs['people/alice'].fields.spots=V([{id:'s1',n:'Rosie’s Ice Cream',la:51.5,lo:-0.1,t:T}]);docs['people/alice'].fields.following=V(['bob','cara']);
+ docs['people/bob'].fields.following=V(['alice']);
+ const b16=sent.length;r=await call(await idToken('alice'),{type:'spot',pid:'s1'});const sp=sent.slice(b16);
+ ok(r.status===200&&sp.length===1&&sp[0].data.body==='📍 Alice added Rosie’s Ice Cream to the places map'&&sp[0].data.link==='places:alice|s1','new place tells friends who follow back '+JSON.stringify(sp.map(m=>m.data)));
+ r=await call(await idToken('alice'),{type:'spot',pid:'nope'});ok(r.status===403,'no place, no notification');
+ docs['people/bob'].fields.spn=V(false);const b17=sent.length;r=await call(await idToken('alice'),{type:'spot',pid:'s1'});ok(sent.length===b17,'place notifications can be turned off');delete docs['people/bob'].fields.spn;
+ docs['people/bob'].fields.spw=V(['alice|s1']);const b18=sent.length;r=await call(await idToken('bob'),{type:'spwant',to:'alice',pid:'s1'});ok(r.status===200&&sent[b18]&&sent[b18].data.body==='💛 Bob wants to go to Rosie’s Ice Cream','want-to-go notification');
+ r=await call(await idToken('bob'),{type:'spcm',to:'alice',pid:'s1'});ok(r.status===403,'no comment, no notification');
+ docs['people/bob'].fields.spcm=V([{id:'c1',k:'alice|s1',x:'the mint one!!',t:T}]);const b19=sent.length;r=await call(await idToken('bob'),{type:'spcm',to:'alice',pid:'s1'});ok(r.status===200&&sent[b19]&&sent[b19].data.body==='💬 Bob on Rosie’s Ice Cream: the mint one!!','place comment notification');
+ docs['people/bob'].fields.qb=V([{id:'q1',to:'alice',x:'fav song?',t:T}]);const b20=sent.length;r=await call(await idToken('bob'),{type:'qb',to:'alice',pid:'q1'});ok(r.status===200&&sent[b20]&&sent[b20].data.body==='📮 Bob sent you a question'&&sent[b20].data.link==='qbox','question box notification');
+ r=await call(await idToken('bob'),{type:'qb',to:'cara',pid:'q1'});ok(r.status===403,'question must be to that person')}
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)

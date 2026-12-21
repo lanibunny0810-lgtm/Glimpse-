@@ -121,7 +121,7 @@ async function compose(b, me, sender, db) {
   const to = s(b.to, 128), pid = s(b.pid, 40);
   const need = ok => { if (!ok) throw new HttpError(403, 'nothing to notify about'); };
   if (type === 'test') return { to: [sender], title: 'Glimpse', body: '🔔 Test notification! Your Glimpse notifications are working.', link: '', tag: 'test' };
-  if (['dm', 'call', 'follow', 'accept', 'like', 'comment', 'tag', 'mention'].includes(type)) need(ID.test(to) && to !== sender);
+  if (['dm', 'call', 'follow', 'accept', 'like', 'comment', 'tag', 'mention', 'spwant', 'spcm', 'qb'].includes(type)) need(ID.test(to) && to !== sender);
   if (type === 'dm') {
     const d = await db.get(`dms/${sender}/to/${to}`); const m = latest(d && d.m); need(fresh(m));
     if (await muted(db, to, sender)) return { to: [], title: nm, body: '', link: '', tag: 'muted' };
@@ -192,6 +192,27 @@ async function compose(b, me, sender, db) {
     const c = latest(arr(me.comments).filter(x => x && x.pid === pid)); need(fresh(c));
     return { to: [to], title: 'Glimpse', body: `${nm} commented: ${cut(c.text, 100)}`, link: `post:${to}:${pid}`, tag: `c-${pid}-${sender}` };
   }
+  if (type === 'spot') { // they just pinned a new place on the friends' places map: tell their friends
+    const sp = arr(me.spots).find(x => x && x.id === pid); need(sp && +sp.t > Date.now() - 10 * 60 * 1000);
+    const rcpt = [];
+    for (const u of arr(me.following).slice(0, 40)) {
+      if (!ID.test(u) || u === sender || arr(me.blocked).includes(u) || (me.priv && !arr(me.approved).includes(u))) continue;
+      const p = await db.get('people/' + u); if (p && arr(p.following).includes(sender) && p.spn !== false && !arr(p.blocked).includes(sender)) rcpt.push(u);
+    }
+    return { to: rcpt, title: 'Glimpse', body: `📍 ${nm} added ${cut(sp.n, 50)} to the places map`, link: `places:${sender}|${pid}`, tag: 'sp-' + pid };
+  }
+  if (type === 'spwant' || type === 'spcm') { // they want to go to / commented on one of your places
+    const them = await db.get('people/' + to); const sp = them && arr(them.spots).find(x => x && x.id === pid);
+    need(sp && them.spn !== false && !arr(them.blocked).includes(sender));
+    if (type === 'spwant') { need(arr(me.spw).includes(`${to}|${pid}`)); return { to: [to], title: 'Glimpse', body: `💛 ${nm} wants to go to ${cut(sp.n, 50)}`, link: `places:${to}|${pid}`, tag: `spw-${pid}-${sender}` }; }
+    const c = latest(arr(me.spcm).filter(x => x && x.k === `${to}|${pid}`)); need(fresh(c));
+    return { to: [to], title: 'Glimpse', body: `💬 ${nm} on ${cut(sp.n, 40)}: ${cut(c.x, 80)}`, link: `places:${to}|${pid}`, tag: `spc-${pid}-${sender}` };
+  }
+  if (type === 'qb') { // a question for your question box
+    const them = await db.get('people/' + to); need(them && !arr(them.blocked).includes(sender));
+    const q = latest(arr(me.qb).filter(x => x && x.to === to && x.id === pid)); need(fresh(q));
+    return { to: [to], title: 'Glimpse', body: `📮 ${nm} sent you a question`, link: 'qbox', tag: 'qb-' + sender };
+  }
   throw new HttpError(400, 'unknown type');
 }
 
@@ -234,6 +255,18 @@ function weeklyRecaps(people, now = Date.now()) {
   }
   return out;
 }
+/* ---------- Glimpse time (same cron): one surprise hour a day, 10 am–8 pm local, picked from the local day number
+   (the app uses the same momHour). Off with people/{uid}.mom = false. ---------- */
+const momHour = d => 10 + ((d * 2654435761) >>> 0) % 11;
+function glimpseTime(people, now = Date.now()) {
+  const out = [];
+  for (const [u, me] of Object.entries(people)) {
+    if (!me || me.mom === false || !Number.isInteger(me.tz) || Math.abs(me.tz) > 900) continue;
+    const local = now - me.tz * 60000, day = Math.floor(local / 864e5), hour = Math.floor(local / 36e5) % 24;
+    if (hour === momHour(day)) out.push({ to: [u], title: 'Glimpse', body: '📸 It’s Glimpse time! Share what you’re doing right now.', link: 'feed', tag: 'mom' });
+  }
+  return out;
+}
 /* ---------- quiet hours: people/{uid}.qh = [from, to] local hours; nothing is sent in between ---------- */
 function isQuiet(p, now = Date.now()) {
   const q = p && p.qh; if (!Array.isArray(q) || q.length !== 2 || !Number.isInteger(p.tz) || Math.abs(p.tz) > 900) return false;
@@ -245,8 +278,8 @@ async function runReminders(env, now = Date.now()) {
   let sa; try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || ''); } catch (e) { return { sent: 0, error: 'not set up' }; }
   if (!sa || !sa.project_id) return { sent: 0, error: 'not set up' };
   const tok = await accessToken(sa, env), db = makeDb(env, sa.project_id, tok);
-  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked', 'wrec', 'qh']);
-  let sent = 0; const ns = [...streakReminders(people, now), ...weeklyRecaps(people, now)];
+  const people = await db.list('people', ['name', 'streak', 'tz', 'strem', 'blocked', 'wrec', 'qh', 'mom']);
+  let sent = 0; const ns = [...streakReminders(people, now), ...weeklyRecaps(people, now), ...glimpseTime(people, now)];
   for (const n of ns) sent += (await sendAll(n, db, env, sa.project_id, tok, now)).sent;
   return { people: ns.length, sent };
 }

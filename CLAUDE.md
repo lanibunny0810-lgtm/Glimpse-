@@ -148,6 +148,19 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   `spBind` pointer events); adding = move the map under the 📍 crosshair, or Nominatim search (`spFind`, button only, ≤1/s), or
   geolocation on tap. "New" count from localStorage `glimpse-spseen`. `render()` calls `spSync()` while the map is open.
   `window.glimpseMap()` is a read-only peek for tests.
+- Round 10 (code under "round 9" just before "/* memories slideshow"; helpers used by `clean()` just before it; test `tests/e2e46.js`,
+  worker unit test covers the new types): place comments `people/{uid}.spcm` [{id, k "owner|spotId", x, t}] (shown in `spInfo` via
+  `spComments`), "📅 Let's go" (`spPlan` picker → chat → 🎲 sheet plan form filled in). Worker types `spot` (new place → friends who
+  follow back, `people/{uid}.spn` false = off), `spwant`, `spcm`, `qb`; push links `places:owner|id` and `qbox`. Time capsules
+  {id, x, p, op 'YYYY-MM-DD', t}: with friends in `people/{uid}.tc`, just me in the private settings doc `tc` (`tcCard`, feed card
+  `tcFeed`, seen in localStorage `glimpse-tcseen`); locked ones are only hidden by the app. Secret Santa: group gm `ss` {b, d} start /
+  {j, w} join / {dr, a:{uid: code}} draw (`ssState`, `ssHTML`; the code is just obfuscated with `ssEnc`, so it's "hidden in the app",
+  not secret). Glimpse time: `momHour(dayNo())` 10 am–8 pm (same formula in the worker, cron pushes at that local hour unless
+  `people/{uid}.mom` is false); posts carry `mo` day number (+ `ml` late), friends' `mo` posts for today are hidden until you post yours.
+  Bucket list `people/{uid}.bk` [{id, x, t, d done, p}] + "me too" `bkm` ["owner|id"]; journal `jr` [{d, m, x, p, t}] in the private
+  settings doc (one per day); playlist `people/{uid}.pls` [{s, a}] (search links only); question box: questions you send in
+  `people/{uid}.qb` [{id, to, x, t}], handled ones in `qbd` ["asker|id"]; answering draws a story card (`qbStory`).
+  `window.glimpseR9()` is a read-only peek for tests.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -261,7 +274,7 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 ## Streak reminders
 
 - The worker has a cron trigger (`[triggers] crons` in `wrangler.toml`, hourly). `scheduled()` reads everyone's
-  `name, streak, tz, strem, blocked, wrec, qh` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
+  `name, streak, tz, strem, blocked, wrec, qh, mom` and, at 8 pm in each person's time zone, pushes "⏳ Your 🔥N streak with X ends
   tonight!" if they haven't messaged that friend today. Toggle: Profile → Notifications.
 
 ## Calls
