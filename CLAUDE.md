@@ -148,6 +148,9 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   `spBind` pointer events); adding = move the map under the 📍 crosshair, or Nominatim search (`spFind`, button only, ≤1/s), or
   geolocation on tap. "New" count from localStorage `glimpse-spseen`. `render()` calls `spSync()` while the map is open.
   `window.glimpseMap()` is a read-only peek for tests.
+  The map is also a bottom tab (`data-go="map"`, 6 tabs): it opens the same `#spm` modal with class `sptab` (full screen between the header
+  and the tabs; `<html class="maptab">` lifts the tabs above it). `tabMark()` sets the current tab and the new-places dot `#mdot`;
+  `go()` and the other tabs close the map. Opening tab can be 'map'. Test: `tests/e2e48.js`.
 - Round 10 (code under "round 9" just before "/* memories slideshow"; helpers used by `clean()` just before it; test `tests/e2e46.js`,
   worker unit test covers the new types): place comments `people/{uid}.spcm` [{id, k "owner|spotId", x, t}] (shown in `spInfo` via
   `spComments`), "📅 Let's go" (`spPlan` picker → chat → 🎲 sheet plan form filled in). Worker types `spot` (new place → friends who
