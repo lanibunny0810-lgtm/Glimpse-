@@ -62,6 +62,6 @@ await A.p.click('[data-slopen]');await A.p.waitForSelector('#slf');const when=aw
 await A.p.fill('#slf [name=t]','surprise later!');await A.p.fill('#slf [name=d]',when);await A.p.click('#slf .btn');await toastHas(A,'Scheduled');
 ok((await A.p.textContent('#chbar')).includes('surprise later!'),'scheduled message is listed with a Cancel button');
 ok(!(await A.p.evaluate(()=>[...document.querySelectorAll('#msgs .bub')].some(b=>b.textContent.includes('surprise later!')))),'not sent yet');
-await B.p.waitForSelector('#ghead');await bub(B,'surprise later!');ok(true,'scheduled message arrives when the time comes');
+await B.p.waitForSelector('#ghead');await B.p.waitForFunction(t=>[...document.querySelectorAll('#msgs .bub')].some(b=>b.textContent.includes(t)),'surprise later!',{timeout:120000}); // due at the next whole minute, sent by the 20 s tickok(true,'scheduled message arrives when the time comes');
 console.log('errors:',JSON.stringify(errs));console.log(fails?fails+' FAILED':'ALL PASSED');await b.close();srv.close();process.exit(fails?1:0)
 })().catch(async e=>{if(globalThis.PG){await PG[0].screenshot({path:SP+'crashA.png'}).catch(()=>{});await PG[1].screenshot({path:SP+'crashB.png'}).catch(()=>{})}console.log('CRASH',e.message.split('\n').slice(0,6).join(' / '));process.exit(1)});

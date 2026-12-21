@@ -69,9 +69,9 @@ for(const X of [B,C]){await X.p.click('.tabs [data-go=chats]');await X.p.waitFor
 const wl={A:'books',B:'hair clips',C:'stickers'};
 for(const [k,X] of [['A',A],['B',B],['C',C]]){await X.p.click('.ssc [data-ssjoin]');await X.p.fill('.ssjf input',wl[k]);await X.p.click('.ssjf .btn');await X.p.waitForTimeout(600)}
 await A.p.waitForSelector('.ssc [data-ssdraw]',{timeout:20000});await A.p.click('.ssc [data-ssdraw]');
-const got={};for(const [k,X] of [['A',A],['B',B],['C',C]]){await X.p.waitForSelector('.ssc [data-ssshow]',{timeout:20000});await X.p.click('.ssc [data-ssshow]');await X.p.waitForSelector('.ssme b');got[k]=[await X.p.textContent('.ssme b'),await X.p.textContent('.ssme')]}
+const got={};for(const [k,X] of [['A',A],['B',B],['C',C]]){await X.p.waitForSelector('.ssc [data-ssshow]',{timeout:20000});await X.p.click('.ssc [data-ssshow]');await X.p.waitForSelector('.ssme b');await X.p.waitForFunction(()=>/books|hair clips|stickers/.test(document.querySelector('.ssme').textContent),null,{timeout:15000}).catch(()=>{});got[k]=[await X.p.textContent('.ssme b'),await X.p.textContent('.ssme')]}
 const names=Object.values(got).map(g=>g[0]);ok(new Set(names).size===3&&!['A','B','C'].some(k=>got[k][0].startsWith({A:'Alice',B:'Bob',C:'Cara'}[k])),'everyone got someone else, nobody got themselves '+JSON.stringify(names));
-ok(Object.values(got).every(g=>/books|hair clips|stickers/.test(g[1])),'you see your person’s wishlist');
+ok(Object.values(got).every(g=>/books|hair clips|stickers/.test(g[1])),'you see your person’s wishlist '+JSON.stringify(got));
 await C.p.screenshot({path:SP+'e2e46-santa.png'});await C.ctx.close();
 await A.p.click('.chead .back').catch(()=>{});await B.p.click('.chead .back').catch(()=>{});
 // ---- Glimpse time: jump the clock to today's surprise hour
