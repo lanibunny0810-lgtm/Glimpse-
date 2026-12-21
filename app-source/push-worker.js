@@ -208,6 +208,17 @@ async function compose(b, me, sender, db) {
     const c = latest(arr(me.spcm).filter(x => x && x.k === `${to}|${pid}`)); need(fresh(c));
     return { to: [to], title: 'Glimpse', body: `💬 ${nm} on ${cut(sp.n, 40)}: ${cut(c.x, 80)}`, link: `places:${to}|${pid}`, tag: `spc-${pid}-${sender}` };
   }
+  if (type === 'vid') { // they just posted a video: tell everyone subscribed to their channel
+    const p = arr(me.posts).find(x => x && x.id === pid && x.vid); need(p && fresh(p) && !(+p.at > Date.now()));
+    const all = await db.list('people', ['subs', 'blocked', 'following']), rcpt = [];
+    for (const [u, q] of Object.entries(all)) {
+      if (u === sender || !ID.test(u) || !arr(q && q.subs).includes(sender) || arr(q.blocked).includes(sender) || arr(me.blocked).includes(u)) continue;
+      if (me.priv && !(arr(me.approved).includes(u) && arr(q.following).includes(sender))) continue; // private accounts: only approved followers
+      rcpt.push(u); if (rcpt.length >= 50) break;
+    }
+    const title = cut(String(p.cap || '').split('\n')[0] || 'a new video', 60);
+    return { to: rcpt, title: 'Glimpse', body: `📺 ${nm} posted: ${title}`, link: `watch:${sender}|${pid}`, tag: 'vid-' + pid };
+  }
   if (type === 'qb') { // a question for your question box
     const them = await db.get('people/' + to); need(them && !arr(them.blocked).includes(sender));
     const q = latest(arr(me.qb).filter(x => x && x.to === to && x.id === pid)); need(fresh(q));

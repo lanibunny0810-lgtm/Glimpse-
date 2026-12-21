@@ -144,4 +144,13 @@ docs['people/alice'].fields.posts={arrayValue:{values:[{mapValue:{fields:{id:{st
  docs['people/bob'].fields.spcm=V([{id:'c1',k:'alice|s1',x:'the mint one!!',t:T}]);const b19=sent.length;r=await call(await idToken('bob'),{type:'spcm',to:'alice',pid:'s1'});ok(r.status===200&&sent[b19]&&sent[b19].data.body==='💬 Bob on Rosie’s Ice Cream: the mint one!!','place comment notification');
  docs['people/bob'].fields.qb=V([{id:'q1',to:'alice',x:'fav song?',t:T}]);const b20=sent.length;r=await call(await idToken('bob'),{type:'qb',to:'alice',pid:'q1'});ok(r.status===200&&sent[b20]&&sent[b20].data.body==='📮 Bob sent you a question'&&sent[b20].data.link==='qbox','question box notification');
  r=await call(await idToken('bob'),{type:'qb',to:'cara',pid:'q1'});ok(r.status===403,'question must be to that person')}
+// channels: a new video tells subscribers
+{const V=v=>Array.isArray(v)?{arrayValue:{values:v.map(V)}}:typeof v==='number'?{integerValue:String(v)}:typeof v==='boolean'?{booleanValue:v}:v&&typeof v==='object'?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,V(x)]))}}:{stringValue:String(v)};
+ const P2={alice:{name:'Alice'},bob:{name:'Bob',subs:['alice']},cara:{name:'Cara'},dan:{name:'Dan',subs:['alice'],blocked:['alice']}};
+ docs['people/alice'].fields.posts=V([{id:'v1',img:'/_blob/a',vid:'/_blob/b',cap:'My dance video\nmore words',t:Date.now()-2000},{id:'p0',img:'/_blob/c',cap:'photo',t:Date.now()-2000}]);
+ const f1=globalThis.fetch;globalThis.fetch=async(url,o={})=>{const u=String(url);if(/\/documents\/people\?/.test(u))return new Response(JSON.stringify({documents:Object.entries(P2).map(([k,v])=>({name:'projects/x/databases/(default)/documents/people/'+k,fields:V(v).mapValue.fields}))}));return f1(url,o)};
+ const b21=sent.length;r=await call(await idToken('alice'),{type:'vid',pid:'v1'});const vs=sent.slice(b21);
+ ok(r.status===200&&vs.length===1&&vs[0].token==='tok-good'&&vs[0].data.body==='📺 Alice posted: My dance video'&&vs[0].data.link==='watch:alice|v1','new video tells subscribers (not people who blocked you) '+JSON.stringify(vs.map(m=>[m.token,m.data.body])));
+ r=await call(await idToken('alice'),{type:'vid',pid:'p0'});ok(r.status===403,'only videos notify subscribers');
+ globalThis.fetch=f1}
 console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)

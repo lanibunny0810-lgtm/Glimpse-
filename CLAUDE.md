@@ -161,6 +161,17 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   settings doc (one per day); playlist `people/{uid}.pls` [{s, a}] (search links only); question box: questions you send in
   `people/{uid}.qb` [{id, to, x, t}], handled ones in `qbd` ["asker|id"]; answering draws a story card (`qbStory`).
   `window.glimpseR9()` is a read-only peek for tests.
+- Round 11 (code under "round 11" just before "/* memories slideshow"; look constants + `okLook` just before `clean()`; test
+  `tests/e2e47.js`): 🎬 Clips (`openClips`, modal `#clm`, scroll-snap, IntersectionObserver autoplay, muted until 🔊), 📺 watch page
+  (`openWatch`, `#wpm`; title = first caption line `vTitle`, description = the rest, "Up next"), 🧭 Explore (`openExplore`, `#exm`;
+  topics `TOPICS` are keyword regexes on captions; ranking = likes/comments/recency). Channels: `people/{uid}.subs` [uids]
+  (`subBtn`, `chanRow`); worker type `vid` (new public video → subscribers, link `watch:owner|pid`). Watch later `wl` ["owner|pid"]
+  in the private settings doc. Looks: `people/{uid}.look` {c custom colours {m, bg, acc, sun, ink} (used when `theme === 'custom'`),
+  f font (`FONTS`), s corners (`SHAPES`), b bubbles (`BUBS`), p pattern (`PATS`), v vibe (`VIBES` presets), snd new-message sound
+  (`SNDS`, made with WebAudio in `playSnd`, `sndCheck` on unread going up), h {o order, x hidden, t opening tab} for the Home cards
+  (`HOMEK`/`HOMEF`, `homeCards()`), bc {chatKey: colour}}. `lookApply()` runs after `pill()` in every render and sets
+  `<html data-font/shape/bub/pat>` + CSS variables; also cached in localStorage `glimpse-look` for the first paint. The helper is
+  `LOOK()` (`LK` is taken). `window.glimpseLook()` is a read-only peek for tests.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
