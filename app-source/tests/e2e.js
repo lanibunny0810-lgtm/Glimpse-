@@ -70,7 +70,7 @@ await A.p.click('[data-tray=m]');await A.p.click('[data-tune=bubble]');await A.p
 await A.p.waitForFunction(()=>document.querySelectorAll('.post').length>=3,null,{timeout:40000});
 await B.p.click('.tabs [data-go=feed]');await B.p.waitForSelector('.car .track img',{timeout:20000});await B.p.waitForTimeout(1500);
 ok(await B.p.$eval('.car .track img',i=>i.naturalWidth)>0,'friend sees the photo dump');
-await B.p.click('.car .snd');await B.p.waitForTimeout(1200);ok((await B.p.getAttribute('.car .snd','aria-label'))==='Turn music off','photo dump song plays');
+await B.p.waitForSelector('.car .snd',{timeout:60000});await B.p.click('.car .snd');await B.p.waitForTimeout(1200);ok((await B.p.getAttribute('.car .snd','aria-label'))==='Turn music off','photo dump song plays');
 await B.p.screenshot({path:SP+'sa7.png'});
 
 // Offline: app shell loads with the network off
