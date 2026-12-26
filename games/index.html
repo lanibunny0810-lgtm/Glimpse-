@@ -484,6 +484,40 @@ html[data-ev=val] header h1::after{content:' 💘'}html[data-ev=hal] header h1::
 .mwbk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mwbk button{font-size:30px;padding:8px 0}
 .mwhide{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.mwhide button{position:relative;height:84px;font-size:40px;padding:0}.mwhide button.no{opacity:.4}.mwhide b{position:absolute;left:50%;top:-8px;transform:translateX(-50%);animation:mwpop .3s}
 .mwft{margin-top:12px;padding:10px;border-radius:14px;background:#e3f4ff}.mwft ol{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}.mwft li{display:flex;align-items:center;gap:8px}.mwft li b{flex:1}.mwft li.me{font-weight:700}
+/* round 6 */
+.gno{position:fixed;inset:0;z-index:80;background:var(--bg,#fff6ea);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(14px,env(safe-area-inset-top)) 12px 20px}
+.gnobox{width:min(420px,100%)}.gnobox header{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gnobox header span{flex:1;font:700 16px Gaegu,cursive}.ovt{font:400 34px Mynerve,cursive}
+.sdp{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#fffaf2;border:2.5px solid var(--ink);border-radius:14px 14px 14px 22px;padding:6px;box-shadow:3px 4px 0 var(--ink)}
+.sdp button{aspect-ratio:1;padding:0;min-height:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center;border-radius:12px}
+.sdp button.ok{background:#c9f2d0;outline:3px dashed #2e9e5b}.sdp button.nope{animation:sdno .3s}@keyframes sdno{50%{transform:translateX(4px)}}
+.sdi{display:block;width:86%;transform:rotate(var(--r))}.sdi svg{width:100%;display:block}.sdi.fl{transform:rotate(var(--r)) scaleX(-1)}.sdi.bg{transform:rotate(var(--r)) scale(1.3)}.sdp i.gone{display:block}
+.msg{width:min(100%,360px)}.msg span.g0{background:#c9f2d0}
+.bpb{display:flex;flex-direction:column;gap:6px;background:#c98b5a;border:2.5px solid var(--ink);border-radius:28px;padding:10px;box-shadow:3px 4px 0 var(--ink);max-width:360px;margin:0 auto}
+.bprow{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.bps{display:flex;justify-content:space-between;color:#fff;font:700 15px Gaegu,cursive;padding:0 6px}.bps b{font-size:20px}
+.bpp{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;background:#f3e2c7;border:2px solid var(--ink);box-shadow:inset 0 3px 0 #3b2a3f33;display:block}
+button.bpp{cursor:pointer;outline:3px solid #ffe27a}.bpp.last{background:#ffe9b8}.bpp i{position:absolute;left:var(--x);top:var(--y);width:9px;height:7px;border-radius:50%;background:var(--c);border:1px solid #3b2a3f88;transform:translate(-50%,-50%)}
+.bpp b{position:absolute;right:-3px;bottom:-5px;background:#fff;border-radius:999px;font:700 11px Gaegu,cursive;padding:0 5px;border:1.5px solid var(--ink)}
+.hcg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:290px;margin:0 auto;background:#a8d88f;padding:6px;border-radius:14px;border:2.5px solid var(--ink)}
+.hcg>*{aspect-ratio:1;min-height:0;padding:0;display:grid;place-items:center;font-size:22px;border-radius:8px;background:#8cc777;border:1.5px dashed #3b2a3f55;box-shadow:none}
+.hcg button[aria-pressed="true"]{background:#ffe9b8}.hcg .dug{background:#c99a6b}.hcg .dug.got{background:#ffe27a}.hcg.sm{max-width:170px}.hcg.sm>*{font-size:13px}
+.hcw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hcw small{display:block;text-align:center}
+.prch{display:flex;flex-direction:column;gap:8px}.prs{background:#fff;border-radius:14px;padding:6px;border:2px solid #3b2a3f33;text-align:center}.prs.w b{font:700 22px Gaegu,cursive}.prs small{display:block}.prg input{flex:1;min-width:0}
+.mmpk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.mmpk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:12px}.mmpk button span{display:flex}.mmpk svg{width:22px;height:22px}
+.mmpk button[aria-pressed="true"]{background:#ffe27a}
+.ssl{display:flex;flex-direction:column;gap:4px}.ssr{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:12px;background:#fffaf2}.ssr.me{background:#ffe9b8}.ssr .n{width:18px;font-weight:700}.ssr b{flex:1}.ssr .p{font:700 15px Gaegu,cursive}
+svg.rxd{width:20px;height:20px;vertical-align:-4px}.rxp svg.rxd{width:26px;height:26px}
+/* my world round 6 */
+.mw6d{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:block}.mw6d svg{display:block}
+.mwvisit{display:flex;flex-direction:column;align-items:center;animation:mwhop 1.6s ease-in-out infinite}.mwvisit small{font:700 11px Gaegu,cursive;background:#fffaf2;border-radius:999px;padding:0 5px;border:1.5px solid #3b2a3f55}
+@keyframes mwhop{50%{transform:translate(-50%,-108%)}}
+.mwbunt{width:100%;display:block}.mwbunt.top{position:absolute;left:0;top:0;z-index:139;pointer-events:none;height:40px}
+.mwrt{position:relative;height:110px;margin:12px 0;border:2.5px solid var(--ink);border-radius:16px;background:linear-gradient(#fff6c8,#ffd6e0);overflow:hidden}
+.mwrtz{position:absolute;left:39%;width:22%;top:0;bottom:0;background:rgba(143,209,143,.35);border-left:2px dashed #3b2a3f55;border-right:2px dashed #3b2a3f55}
+.mwrtb{position:absolute;top:30px;left:50%;font-size:46px;transform:translateX(-50%)}
+.mwstalls button{min-height:96px}
+.mwstreet{position:relative}.mwbus{position:absolute;bottom:2px;left:0;animation:mwbus 16s linear infinite;pointer-events:none;z-index:3}
+@keyframes mwbus{0%{left:0;transform:none}49%{left:calc(100% - 100px);transform:none}50%{left:calc(100% - 100px);transform:scaleX(-1)}100%{left:0;transform:scaleX(-1)}}
+@media (prefers-reduced-motion:reduce){.mwbus,.mwvisit{animation:none}.mwbus{left:10px}}
 </style>
 </head>
 <body>
@@ -690,6 +724,20 @@ const MMA=(()=>{const K='#3b2a3f',
   '🍉':H('M6 22h48a24 24 0 0 1-48 0Z','#7fcf86')+H('M10 22h40a20 20 0 0 1-40 0Z','#ff7d8c')+`<g fill="${K}" stroke="none"><ellipse cx="17" cy="28" rx="1.2" ry="1.9"/><ellipse cx="43" cy="28" rx="1.2" ry="1.9"/><ellipse cx="22" cy="37" rx="1.2" ry="1.9"/><ellipse cx="38" cy="37" rx="1.2" ry="1.9"/><ellipse cx="30" cy="40" rx="1.2" ry="1.9"/></g>`+F(30,29,5),
   '❤️':H('M30 53C14 42 7 32 9 21c2-8 12-11 18-5l3 3 3-3c6-6 16-3 18 5 2 11-5 21-21 32Z','#ff9fb8')+F(30,29,5),
   '🌙':H('M38 7a23 23 0 1 0 15 37A18 18 0 0 1 38 7Z','#ffe27a')+F(22,34,3.5,.85),
+  '🐰':H(E(23,15,4.5,11),'#fff')+H(E(37,15,4.5,11),'#fff')+L('M23 9v11M37 9v11',2.2,'#ffb8cc')+H(E(30,37,15,13),'#fff')+F(30,35,5,1,6)+H('M28.5 38h3l-1.5 1.6Z','#ff7d9c'),
+  '🐻':H(C(17,20,6),'#c98b5a')+H(C(43,20,6),'#c98b5a')+H(E(30,34,16,15),'#d9a06b')+H(E(30,40,7,5),'#f4d7b0')+F(30,31,6,1,10)+H(E(30,38,2.4,1.8),K),
+  '🐧':H('M22 52l-5 4h10ZM38 52l5 4H33Z','#ffb35c')+H(E(30,33,15,19),'#5b6b8c')+H(E(30,37,10,14),'#fff')+F(30,27,4.5,.9,10)+H('M27 30l3 4 3-4Z','#ffb35c'),
+  '🐥':L('M28 19q2-6 5-4',2)+H(E(30,35,16,15),'#ffe27a')+L('M15 37q-4 4 0 8M45 37q4 4 0 8',2)+F(30,32,6,1,10)+H('M27 36l3 3 3-3Z','#ffb35c'),
+  '🧁':H('M17 34l4 20h18l4-20Z','#c9a6ff')+L('M24 37l1 15M30 37v15M36 37l-1 15',1.4)+H('M14 35c-3-8 3-14 9-13 1-6 13-6 14 0 7-1 12 6 9 13Z','#ffc2d6')+L('M30 12q2-4 5-4',1.4)+H(C(30,15,3.5),'#e8615f')+F(30,28,5,.9),
+  '🍪':H(C(30,31,19),'#e0a25a')+`<g fill="${K}" stroke="none"><ellipse cx="19" cy="24" rx="2.2" ry="1.6"/><ellipse cx="41" cy="22" rx="2.2" ry="1.6"/><ellipse cx="44" cy="38" rx="2.2" ry="1.6"/><ellipse cx="17" cy="38" rx="2.2" ry="1.6"/><ellipse cx="30" cy="45" rx="2.2" ry="1.6"/></g>`+F(30,30,6),
+  '🪐':L('M6 33q24-12 48-2',3.5,'#9d7bff')+H(C(30,30,14),'#ffb3c7')+L('M6 33q24 14 48-2',3.5,'#9d7bff')+F(30,27,5,.9),
+  '👽':L('M30 9V3',2)+H(C(30,3,2.5),'#ffe27a')+H('M30 9c14 0 20 12 18 24-2 12-10 20-18 20s-16-8-18-20C10 21 16 9 30 9Z','#9be38f')+H(E(22,30,5,7),K)+H(E(38,30,5,7),K)+`<g fill="#fff" stroke="none"><circle cx="23.5" cy="27" r="1.6"/><circle cx="39.5" cy="27" r="1.6"/></g>`+L('M26 43q4 3 8 0',1.8),
+  '☄️':H('M6 8q22 8 32 22l-9 7Q16 24 6 8Z','#ffd0a8')+L('M12 20q12 4 18 10',2,'#ffb35c')+H(C(40,40,12),'#ffe27a')+F(40,40,4,.85),
+  '🎄':H('M30 7l17 20h-7l11 14H9l11-14h-7Z','#8ad58a')+H('M26 41h8v11h-8Z','#c98b5a')+H('M30 1l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1Z','#ffe27a')+H(C(18,37,2.2),'#ff8fb1')+H(C(42,37,2.2),'#8ccdf2')+F(30,28,4,.8),
+  '🎁':H('M12 26h36v27H12Z','#ff9fb8')+H('M10 18h40v9H10Z','#ffc2d6')+H('M27 18h6v35h-6Z','#ffe27a')+H('M30 18q-10-11-13-3q2 5 13 3Z','#ffe27a')+H('M30 18q10-11 13-3q-2 5-13 3Z','#ffe27a')+F(19.5,38,2.6,.65,2.6)+F(40.5,38,2.6,.65,2.6),
+  '⛄':H(C(30,43,13),'#fff')+H(C(30,23,10),'#fff')+H('M20 15h20v3H20Z',K)+H('M24 5h12v10H24Z',K)+F(30,22,4,.85,7)+H('M30 25l7 1.5-7 1.5Z','#ffb35c')+`<g fill="${K}" stroke="none"><circle cx="30" cy="38" r="1.5"/><circle cx="30" cy="45" r="1.5"/></g>`,
+  '🍬':H('M8 22l11 8-11 8Z','#c9a6ff')+H('M52 22l-11 8 11 8Z','#c9a6ff')+H(E(30,30,13,11),'#ff9fb8')+L('M22 21q4 9 0 18M38 21q4 9 0 18',2,'#fff')+F(30,29,5,.9),
+  '🎃':H('M29 21q-1-7 4-10l2 2q-3 3-2 8Z','#8ad58a')+H(E(30,35,18,15),'#ffb35c')+L('M22 23q-4 12 0 24M38 23q4 12 0 24',1.6)+F(30,33,6),
   '🐱':H('M14 27l2-17 11 9Z','#ffd0a8')+H('M46 27l-2-17-11 9Z','#ffd0a8')+H(E(30,35,17,15),'#ffd0a8')+H('M17 22l1-7 5 5Z','#ff9fb8')+H('M43 22l-1-7-5 5Z','#ff9fb8')+F(30,32,6,1,5)+H('M28.3 35h3.4l-1.7 1.8Z','#ff7d9c')+L('M9 36l8 1M9 41l8-1M51 36l-8 1M51 41l8-1',1.2),
   '☀️':L('M30 4v7M30 49v7M4 30h7M49 30h7M12 12l5 5M43 43l5 5M48 12l-5 5M17 43l-5 5',2.6,'#ffb35c')+H(C(30,30,14),'#ffe27a')+F(30,29,5),
   '☁️':H('M14 45a9 9 0 0 1 1-18a12 12 0 0 1 23-4a10 10 0 0 1 9 22Z','#fff')+L('M22 52l-2 4M32 52l-2 4M42 52l-2 4',2,'#8ccdf2')+F(30,35,5),
@@ -725,7 +773,7 @@ const GAMES={
     if(x<0&&c.can)h+=`<line class="hit" data-gm="${S.id}" data-v="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" tabindex="0" role="button" aria-label="Line ${i+1}"/>`});
    for(let r=0;r<4;r++)for(let k=0;k<4;k++)h+=`<circle class="dt" cx="${30+100*k}" cy="${30+100*r}" r="7"/>`;
    return h+'</svg>'}},
- mm:{name:'Memory match',em:'🃏',who:'2 players',scored:1,init:r=>{const e=shuffle(MMP,r).slice(0,6);return{c:shuffle([0,1,2,3,4,5,0,1,2,3,4,5],r).map(i=>e[i]),got:Array(12).fill(-1),last:null}},
+ mm:{name:'Memory match',em:'🃏',who:'2 players',scored:1,init:(r,v)=>{const e=shuffle(v&&MMPK[v.pk]?MMPK[v.pk][1]:MMP,r).slice(0,6);return{c:shuffle([0,1,2,3,4,5,0,1,2,3,4,5],r).map(i=>e[i]),got:Array(12).fill(-1),last:null}},
   move(d,p,v){if(!Array.isArray(v)||v.length!==2)return null;const [a,b]=v;if(a===b||![a,b].every(i=>Number.isInteger(i)&&i>=0&&i<12&&d.got[i]<0))return null;
    if(d.c[a]===d.c[b]){d.got[a]=d.got[b]=p;d.last=null;if(d.got.every(x=>x>=0)){const n=d.got.filter(x=>x===0).length;return{w:n>6?0:n<6?1:-1}}return{again:1}}
    d.last=[a,b];return{}},
@@ -1057,7 +1105,7 @@ function canMove(S,me=uid){if(S.over)return false;const D=GAMES[S.y];if(D.free)r
   if(D.simul)return S.pl.length<2&&p===1?true:D.canP(S,p);
   return p===S.turn}
 function statusOf(S){const D=GAMES[S.y];
-  if(S.over){if((S.y==='st'||S.y==='tc')&&!S.quit)return D.status(S);if(S.win==='team')return'You saved the balloons! 🎉';if(S.win==='lost')return`Pop! The word was “${esc(S.data.w)}”`;
+  if(S.over){if((S.y==='st'||S.y==='tc'||S.y==='pr')&&!S.quit)return D.status(S);if(S.win==='team')return'You saved the balloons! 🎉';if(S.win==='lost')return`Pop! The word was “${esc(S.data.w)}”`;
     if(S.quit&&(D.free||S.win==null))return`${esc(first(S.quit))} ended the game`;if(S.win===-1)return'It’s a draw!';
     const w=S.pl[S.win];return(w===uid?'You win! 🎉':`${esc(first(w))} wins!`)+(S.quit?` <small>(${esc(first(S.quit))} gave up)</small>`:'')}
   if(D.free)return D.status(S);
@@ -1139,7 +1187,7 @@ function results(){const fr=new Set(friends());const ql=q.trim().toLowerCase();
 function friendsView(){const rq=requests(),fr=friends();
   return`<div class="wrap"><div class="top"><h1>Friends</h1><button class="btn alt" data-invite>Invite ✉</button></div>
   ${rq.length?`<section class="panel"><span class="tape"></span><h2 style="margin-top:0">Want to be friends <small>${rq.length}</small></h2><div class="list">${rq.map(o=>`<div class="item">${av(o)}<span class="mid"><b>${esc(nameOf(o))}</b><small>${handleOf(o)?'@'+esc(handleOf(o)):''}</small></span><button class="btn" data-add="${esc(o)}">Add back</button></div>`).join('')}</div></section>`:''}
-  ${lbView()}${ladderView()}
+  ${lbView()}${seasonView()}${ladderView()}
   <h2>Your friends <small>${fr.length}</small></h2><div class="list">${fr.map(f=>`<button class="item" data-friend="${esc(f)}">${av(f)}<span class="mid"><b>${esc(nameOf(f))}</b><small>${h2h(f)}</small></span><span class="end">➜</span></button>`).join('')||'<p class="empty">No friends yet. Add someone below!</p>'}</div>
   <h2>Find people</h2><input type="search" id="q" placeholder="Search by name" aria-label="Search people" value="${esc(q)}" autocomplete="off"><div class="list" id="res">${results()}</div>
   <p class="note">Friends are shared with Glimpse: when you’ve both added each other, you’re friends in both apps.</p></div>`}
@@ -1154,7 +1202,7 @@ function meView(){const a=avOf(uid),s=myStats(),L=getLook(),t=L.m;
    <div class="picbtns"><button class="btn" data-pickpic="1">📷 ${a.p?'Change photo':'Choose a photo'}</button>${okPic(P(uid)&&P(uid).pic)&&okPic(P(uid).pic)!==a.p?'<button class="lite" data-gpic="1">Use my Glimpse photo</button>':''}${a.p?'<button class="lite" data-nopic="1">Use my sticker instead</button>':''}</div>
    <input type="file" id="picf" accept="image/*" hidden>
    <p class="note">${a.p?'Friends see your photo in Game Night.':'Pick a photo, or keep a sticker below.'}</p></section>
-  ${avaPanel()}<section class="panel"><span class="tape" style="--tp:var(--d)"></span><h3 style="margin-top:0">Your sticker</h3>${a.p?'<p class="note" style="margin-top:0">Tap a sticker to use it instead of your photo.</p>':''}<div class="emos">${AVS.map(e=>`<button data-av="${e}" aria-pressed="${a.e===e}" aria-label="${e}">${e}</button>`).join('')}</div>
+  ${avaPanel()}${mmPackPanel()}<section class="panel"><span class="tape" style="--tp:var(--d)"></span><h3 style="margin-top:0">Your sticker</h3>${a.p?'<p class="note" style="margin-top:0">Tap a sticker to use it instead of your photo.</p>':''}<div class="emos">${AVS.map(e=>`<button data-av="${e}" aria-pressed="${a.e===e}" aria-label="${e}">${e}</button>`).join('')}</div>
    <div class="hues">${HUES.map(h=>`<button data-hue="${h}" style="--h:${h}" aria-pressed="${a.h===h}" aria-label="Colour ${h}"></button>`).join('')}</div></section>
   <section class="panel"><span class="tape" style="--tp:var(--sun)"></span><h3 style="margin-top:0">Game record</h3>
    <div class="stats"><div><b>${s.w}</b><small>wins</small></div><div><b>${s.l}</b><small>losses</small></div><div><b>${s.d}</b><small>draws</small></div></div>
@@ -1227,7 +1275,7 @@ function sheetHTML(){if(!sheet)return'';const x='<button class="x" data-close ar
   if(sheet.k==='draw')return padSheet();
   if(sheet.k==='tourset')return tourSheet();if(sheet.k==='otnset')return otnSheet();if(sheet.k==='replay')return replaySheet();
   if(sheet.k==='mwplant')return mwPlantSheet();if(sheet.k==='mwkitchen')return mwKitchenSheet();if(sheet.k==='mwphoto')return mwPhotoSheet();
-  if(sheet.k==='mwalbum')return mwAlbumSheet();if(sheet.k==='mwbake')return mwBakeSheet();if(sheet.k==='mwseek')return mwSeekSheet();if(sheet.k==='mwp')return mwPersonSheet();if(sheet.k==='mwnew')return mwNewSheet();if(sheet.k==='mwshop')return mwShopSheet();if(sheet.k==='mwadopt')return mwAdoptSheet();if(sheet.k==='mwroom')return mwRoomSheet();if(sheet.k==='mwfish')return mwFishSheet();if(sheet.k==='mwapple')return mwAppleSheet();if(sheet.k==='mwgift')return mwGiftSheet();if(sheet.k==='mwjob')return mwJobSheet();
+  if(sheet.k==='mwfest')return mwFestSheet();if(sheet.k==='mwpv')return mwPvSheet();if(sheet.k==='mwalbum')return mwAlbumSheet();if(sheet.k==='mwbake')return mwBakeSheet();if(sheet.k==='mwseek')return mwSeekSheet();if(sheet.k==='mwp')return mwPersonSheet();if(sheet.k==='mwnew')return mwNewSheet();if(sheet.k==='mwshop')return mwShopSheet();if(sheet.k==='mwadopt')return mwAdoptSheet();if(sheet.k==='mwroom')return mwRoomSheet();if(sheet.k==='mwfish')return mwFishSheet();if(sheet.k==='mwapple')return mwAppleSheet();if(sheet.k==='mwgift')return mwGiftSheet();if(sheet.k==='mwjob')return mwJobSheet();
   if(sheet.k==='ttw')return`${x}<h2>✍️ Two truths & a lie</h2><form id="ttf">${[0,1,2].map(i=>`<label class="f">${['First','Second','Third'][i]} thing about you<input type="text" name="s${i}" maxlength="90" required autocomplete="off"></label>`).join('')}
     <h3>Which one is the lie?</h3><div class="seg" role="radiogroup">${[0,1,2].map(i=>`<label class="chk"><input type="radio" name="l" value="${i}" ${i===2?'checked':''}> ${['First','Second','Third'][i]}</label>`).join('')}</div><button class="btn" style="width:100%;margin-top:12px">Send it</button></form>`;
   if(sheet.k==='guess'){const S=gById(sheet.gid);return`${x}<h2>${S&&S.y==='sc'?'Unscramble it! 🔀':'What is it? 🤔'}</h2>${S&&S.y==='sc'?`<div class="scw">${[...scMix(S)].map(ch=>`<span>${esc(ch)}</span>`).join('')}</div>`:S&&S.data.p?`<img class="drimg" src="${esc(S.data.p)}" alt="The drawing">`:''}<form id="gg" class="row" style="margin-top:10px"><input type="text" name="g" maxlength="40" autocomplete="off" placeholder="Type your guess" aria-label="Your guess" style="flex:1 1 160px" required><button class="btn">Guess</button></form>`}
@@ -1264,11 +1312,12 @@ function localMe(S){const d=S.data;if(S.over)return S.lastBy||LOC.ids[0];
   if(ASK.includes(S.y))return LOC.ids.find(u=>d.a[u]==null)||S.lastBy||LOC.ids[0];
   if(S.y==='td')return d.to;if(S.y==='tt'){if(!d.cur)return LOC.ids[0];const vs=LOC.ids.filter(u=>u!==d.cur.by&&d.v[u]==null);return vs[0]||LOC.ids[(LOC.ids.indexOf(d.cur.by)+1)%LOC.ids.length]}
   if(S.y==='st'){const l=d.lines[d.lines.length-1];return l?LOC.ids[(LOC.ids.indexOf(l[0])+1)%LOC.ids.length]:'L0'}
+  if(S.y==='pr'){const l=d.st[d.st.length-1];return l?LOC.ids[(LOC.ids.indexOf(l.by)+1)%LOC.ids.length]:'L0'}
   if(S.y==='tc')return d.on?tcOrder(d)[d.tn%4]:LOC.ids[0];if(S.y==='dr')return d.p?LOC.ids[(LOC.ids.indexOf(d.dr)+1)%LOC.ids.length]:d.dr;if(S.y==='hm')return LOC.ids[0];if(GAMES[S.y].simul)return d.cur[0]==null?'L0':'L1';return S.pl[S.turn]||'L0'}
 function startLocal(y,l){LOC={y,l:l||0,setup:true,draft:null};LOC.draft=localNames(GAMES[y].free?3:2);if(!GAMES[y].free)LOC.draft=LOC.draft.slice(0,2);
   if(view!=='local')history.pushState({gnLocal:1},'');view='local';closeSheet();draw();scrollTo(0,0)}
 function beginLocal(names){LOC.names={};LOC.ids=names.map((n,i)=>{LOC.names['L'+i]=n;return'L'+i});if(!LOC.cpu)ls.set('gn-local-names',JSON.stringify(names));
-  const y=LOC.y,others=LOC.ids;let v;if(y==='wy'){v={q:Math.floor(Math.random()*WYQ.length)};const c=pickCustom('wy');if(c)v.c=c}if(y==='td')v={l:LOC.l,to:pickR(others)};
+  const y=LOC.y,others=LOC.ids;let v;if(y==='wy'){v={q:Math.floor(Math.random()*WYQ.length)};const c=pickCustom('wy');if(c)v.c=c}if(y==='td')v={l:LOC.l,to:pickR(others)};if(y==='mm'&&mmPack()!=='mix')v={pk:mmPack()};
   LOC.ms=[{id:rid(),t:Date.now(),who:'L0',g:{i:rid(10),y,s:1,...(v?{v}:{})}}];LOC.setup=false;LOC.cover=null;memSel={};
   const S=localState(),me=localMe(S);if(!LOC.cpu&&HIDDEN.includes(y)&&(me!=='L0'||y==='dr'))LOC.cover=me;sfx('ok');draw();cpuTick()}
 function localMove(v,as){const S=localState(),who=as||localMe(S),last=LOC.ms[LOC.ms.length-1];
@@ -1415,9 +1464,9 @@ const RX=['😂','😱','🔥','👏','😍','💀'];let rxOpen=null;
 function rxOf(kind,id){const by={};const add=(u,doc)=>{const r=doc&&doc.rx;if(r&&typeof r==='object')for(const [k,e] of Object.entries(r))if(RX.includes(e))(by[k]=by[k]||[]).push([u,e])};
   if(kind==='dm'){add(uid,mine[id]);add(id,theirs[id])}else{const mem=members(kind,id);for(const [u,dd] of Object.entries(grp[id]||{}))if(mem.includes(u))add(u,dd)}return by}
 function rxBar(tid,list,always){list=list||[];const cnt={};for(const [u,e] of list)(cnt[e]=cnt[e]||[]).push(u);const mineE=(list.find(([u])=>u===uid)||[])[1];
-  const chips=Object.entries(cnt).map(([e,us])=>`<button type="button" class="rc${e===mineE?' me':''}" data-rx="${tid}" data-e="${e}" aria-label="${e} from ${esc(us.map(first).join(', '))}">${e}${us.length>1?' '+us.length:''}</button>`).join('');
+  const chips=Object.entries(cnt).map(([e,us])=>`<button type="button" class="rc${e===mineE?' me':''}" data-rx="${tid}" data-e="${e}" aria-label="${e} from ${esc(us.map(first).join(', '))}">${rxE(e)}${us.length>1?' '+us.length:''}</button>`).join('');
   const open=rxOpen===tid;if(!chips&&!always&&!open)return'';
-  return`<div class="rxs">${chips}${always?`<button type="button" class="ro" data-rxo="${tid}" aria-label="React" aria-expanded="${open}">${open?'✕':'😊+'}</button>`:''}</div>${open?`<div class="rxp">${RX.map(e=>`<button type="button" data-rx="${tid}" data-e="${e}" aria-label="React ${e}">${e}</button>`).join('')}</div>`:''}`}
+  return`<div class="rxs">${chips}${always?`<button type="button" class="ro" data-rxo="${tid}" aria-label="React" aria-expanded="${open}">${open?'✕':'😊+'}</button>`:''}</div>${open?`<div class="rxp">${RX.map(e=>`<button type="button" data-rx="${tid}" data-e="${e}" aria-label="React ${e}">${rxE(e)}</button>`).join('')}</div>`:''}`}
 async function react(tid,e){const kind=chatKind,id=chatId;if(!chatOk(kind,id))return;
   const path=kind==='dm'?`gnc/${uid}/to/${id}`:`gngm/${id}/from/${uid}`;const store=kind==='dm'?(mine[id]=mine[id]||{}):((grp[id]=grp[id]||{})[uid]=grp[id][uid]||{});
   const cur=(store.rx||{})[tid],val=cur===e?'':e;store.rx={...(store.rx||{}),[tid]:val};rxOpen=null;if(val)sfx('pop');render();
@@ -1567,7 +1616,7 @@ function cqPanel(){const l=cqList(uid,cqT);
 
 /* drawing pad */
 let PAD=null;const PADC=['#3b2a3f','#e04f7a','#2f7fbf','#3a9d5d','#f2a516','#9b7bff','#8a5a3c'];
-function padSheet(){const S=gById(sheet.gid);return`<button class="x" data-close aria-label="Close">✕</button><h2>Draw: ${S?esc(drWord(S)):''}</h2><canvas id="pad" width="600" height="600" aria-label="Drawing pad"></canvas>
+function padSheet(){const S=gById(sheet.gid);return`<button class="x" data-close aria-label="Close">✕</button><h2>Draw: ${S?esc(S.y==='pr'?prPrompt(S):drWord(S)):''}</h2><canvas id="pad" width="600" height="600" aria-label="Drawing pad"></canvas>
   <div class="padt">${PADC.map(c=>`<button type="button" class="pc" data-pc="${c}" style="--c:${c}" aria-pressed="${PAD&&PAD.c===c}" aria-label="Colour"></button>`).join('')}<button type="button" data-pw>${PAD&&PAD.w>8?'Thin ✏️':'Thick 🖍️'}</button><button type="button" data-pu>↶ Undo</button><button type="button" data-pclr>Clear</button></div>
   <button class="btn" data-pdone style="width:100%">Done, send it ✓</button>`}
 function padPaint(){const c=$('#pad');if(!c||!PAD)return;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,600,600);x.lineCap=x.lineJoin='round';
@@ -2034,7 +2083,7 @@ function watchView(){const L=liveOf(watchU),S=L&&liveState(L);let card='<p class
 function openWatch(f){watchU=f;if(view!=='watch')history.pushState({gnWatch:1},'');view='watch';closeSheet();draw();scrollTo(0,0)}
 function leave5(){view=lastTab||'play';app.dataset.k='';draw();scrollTo(0,0)}
 const lvRow=()=>GUEST?'':`<p style="margin:12px 0 6px">Let friends watch my games live <small class="note">(not games with secrets)</small></p><div class="seg"><button data-lv="on" aria-pressed="${lvOn()}">On</button><button data-lv="off" aria-pressed="${!lvOn()}">Off</button></div>`;
-const gn5Home=()=>evCard()+lgCard()+otnHome()+liveHome();
+const gn5Home=()=>evCard()+lgCard()+ddCard()+otnHome()+liveHome();
 
 function gn5Click(t,d){
   if(d.qk){qkStart(d.qk);return true}
@@ -2180,7 +2229,7 @@ Object.assign(PICS,{
  tc:`<span class="pic" style="background:#e5ddff"><svg viewBox="0 0 120 90"><path d="M26 18h68v58H26z" fill="#5b8def"/><circle cx="40" cy="62" r="6" fill="#8ccdf2"/><circle cx="54" cy="62" r="6" fill="#ff9fb8"/><circle cx="54" cy="48" r="6" fill="#8ccdf2"/><circle cx="68" cy="62" r="6" fill="#ff9fb8"/><circle cx="80" cy="62" r="6" fill="#fff"/><circle cx="40" cy="48" r="6" fill="#fff"/><path d="M14 30q4-8 8 0M98 30q4-8 8 0"/></svg></span>`});
 Object.assign(CHIPS,{uc:`<span class="chip two">2 players</span><span class="chip cpu">new</span>`,ck:`<span class="chip two">2 players</span><span class="chip cpu">new</span>`,ld:`<span class="chip two">2 players</span><span class="chip cpu">dice</span>`,bg:`<span class="chip two">2 players</span><span class="chip cpu">words</span>`,tc:`<span class="chip cpu">2 vs 2</span>`});
 TWO.unshift('uc','ck','ld','bg');GRP.unshift('tc');ORDER.push('uc','ck','ld','bg','tc');HIDDEN.push('uc','bg');CPUG.push('uc','ck','ld');TOURG.push('uc','ck','ld');OTG.push('ck','uc','ld');
-function cpu5(S,hard){const y=S.y,d=S.data,R=Math.random;
+function cpu5(S,hard){const y=S.y,d=S.data,R=Math.random;if(y==='bp')return cpuBp(S,hard);
   if(y==='uc'){const ok=d.h[1].filter(k=>ucOk(d,k));if(!ok.length)return d.drew===1?-2:-1;const cnt=[0,1,2,3].map(c=>d.h[1].filter(k=>UCD[k][0]===c).length),best=cnt.indexOf(Math.max(...cnt));
    const sc=k=>{const [c,n]=UCD[k];let s=R();if(c===4)s-=hard?(d.h[0].length<=2?-3:3):1;if(hard&&n>=10&&n!==13)s+=d.h[0].length<=3?4:1;if(c===d.col)s+=1;return s};const k=ok.sort((a,b)=>sc(b)-sc(a))[0];return k*4+(UCD[k][0]===4?best:0)}
   if(y==='ck'){const ms=ckMoves(d,1);if(!ms.length)return undefined;const sc=m=>{let s=R();if(!hard)return s;const t={...d,b:[...d.b],chain:-1};t.b[m[1]]=t.b[m[0]];t.b[m[0]]=-1;if(m[2]>=0)t.b[m[2]]=-1;
@@ -2230,6 +2279,161 @@ function avaPanel(){if(GUEST||!ME())return'';const a=AVD||okAva(ME().ava)||{sk:1
   return`<section class="panel"><span class="tape" style="--tp:var(--lilac)"></span><h3 style="margin-top:0">🧑‍🎨 Avatar maker</h3><p class="note" style="margin-top:0">Draw yourself in the My World style. Friends see it instead of your sticker${avOf(uid).p?' (your photo still comes first)':''}.</p>
   <div class="avmk"><div class="avbig">${mwSvg(avaP(a),96)}</div><div class="avopts">${row('sk',MWSK,'Skin')}${row('hs',MWHS,'Hair')}${row('hc',MWHC,'Hair colour')}${row('ot',MWOT,'Outfit')}${row('oc',MWOC,'Outfit colour')}${row('ac',MWAC,'Extra')}${row('sh',MWSH,'Shoes')}</div></div>
   <div class="nmb"><button class="go" data-avasave>💾 Use this avatar</button>${ME().ava?'<button data-avaoff>Use my sticker</button>':''}</div></section>`}
+/* ---------- round 6: bean pockets, hide the cookie, spot the difference, memory speed race, picture relay;
+   memory card packs, daily duel, seasons, doodle reactions ---------- */
+const MMPK={mix:['Mix',MMP],animals:['Animals',['🐶','🐸','🦄','🐙','🐝','🐱','🐰','🐻','🐧','🐥']],food:['Food',['🍕','🍩','🍓','🍦','🍉','🧁','🍪','🍬']],
+  space:['Space',['🚀','⭐','🌙','☀️','🪐','👽','☄️','☁️']],holidays:['Holidays',['🎄','🎁','⛄','🍬','🎃','🎀','❤️','⭐']]};
+const mmPack=()=>{const k=ls.get('gn-mmpack');return MMPK[k]?k:'mix'};
+function mmPackPanel(){const cur=mmPack();return`<section class="panel"><span class="tape" style="--tp:var(--mint)"></span><h3 style="margin-top:0">🃏 Memory match cards</h3><p class="note" style="margin-top:0">Pick the doodles for new memory games (online and on one phone).</p>
+  <div class="mmpk">${Object.entries(MMPK).map(([k,[n,l]])=>`<button data-mmpk="${k}" aria-pressed="${cur===k}"><span>${l.slice(0,3).map(e=>MMA.svg(e)).join('')}</span><b>${n}</b></button>`).join('')}</div></section>`}
+/* bean pockets: Oware rules. Pits 0–5 are player 1's, 6–11 player 2's; v = pit 0–5 on your own side */
+function bpSow(b,i){b=[...b];let n=b[i],j=i;b[i]=0;while(n){j=(j+1)%12;if(j===i)continue;b[j]++;n--}return{b,j}}
+function bpCap(b,j,p){let s=0;const lo=(1-p)*6;b=[...b];while(j>=lo&&j<lo+6&&(b[j]===2||b[j]===3)){s+=b[j];b[j]=0;j--}return{b,s}}
+const bpSide=(b,p)=>b.slice(p*6,p*6+6).reduce((a,x)=>a+x,0);
+function bpEnd(d){const s=d.s;return s[0]===s[1]?-1:s[0]>s[1]?0:1}
+function cpuBp(S,hard){const d=S.data,ok=[0,1,2,3,4,5].filter(v=>d.b[6+v]>0);if(!ok.length)return undefined;const R=Math.random;
+  const sc=v=>{const {b,j}=bpSow(d.b,6+v),c=bpCap(b,j,1);let s=c.s*3+R();if(!hard)return R()+c.s;const opp=[0,1,2,3,4,5].map(w=>{if(!c.b[w])return 0;const o=bpSow(c.b,w);return bpCap(o.b,o.j,0).s});return s-Math.max(0,...opp)*2};
+  return ok.sort((a,b)=>sc(b)-sc(a))[0]}
+/* hide the cookie: each hides 3 cookies on a 5×5 garden (sent scrambled, so it's hidden in the app, not secret), then take turns digging.
+   Every dig gets a hint: 🔥 hot (next to one), 🙂 warm (2 away), 🧊 cold */
+const hcEnc=(c,k)=>((c[0]*625+c[1]*25+c[2])^k);
+const hcDec=(e,k)=>{if(!Number.isInteger(e))return null;const n=e^k;if(n<0||n>=15625)return null;const c=[Math.floor(n/625),Math.floor(n/25)%25,n%25];return new Set(c).size===3?c:null};
+const hcDist=(a,b)=>Math.abs(a%5-b%5)+Math.abs(Math.floor(a/5)-Math.floor(b/5));
+let hcSel={};
+/* spot the difference: a 4×3 doodle picture and a copy with 5 changes, played in a full-screen overlay */
+const SDT=['swap','flip','gone','big'];
+/* picture relay words */
+const PRW=['cat on a skateboard','pizza party','snowman','birthday cake','a dragon','rainbow','rocket ship','beach day','haunted house','dancing banana','sleepy panda','ice cream truck','robot dog','castle','volcano','mermaid','camping','unicorn','pirate ship','space alien','teddy bear picnic','superhero cat','tiny house','frog prince','hot air balloon','penguin in a hat'];
+const prWord=S=>PRW[S.data.w%PRW.length],prPrompt=S=>{const l=S.data.st[S.data.st.length-1];return S.data.st.length%2===0&&l&&l.g?l.g:prWord(S)};
+Object.assign(GAMES,{
+ bp:{name:'Bean pockets',em:'🫘',who:'2 players',scored:1,init:()=>({b:Array(12).fill(4),s:[0,0],last:null,n:0}),
+  move(d,p,v){if(!Number.isInteger(v)||v<0||v>5)return null;const i=p*6+v;if(!d.b[i])return null;
+   let {b,j}=bpSow(d.b,i);const c=bpCap(b,j,p);if(bpSide(c.b,1-p)>0||c.s===0){b=c.b;d.s=[...d.s];d.s[p]+=c.s}d.b=b;d.last=i;d.n++;
+   if(d.s[p]>24)return{w:p};if(d.s[0]===24&&d.s[1]===24)return{w:-1};
+   if(!bpSide(d.b,1-p)||d.n>=160){d.s=[d.s[0]+bpSide(d.b,0),d.s[1]+bpSide(d.b,1)];d.b=Array(12).fill(0);return{w:bpEnd(d)}}return{}},
+  score:S=>S.data.s,
+  view(S,c){const d=S.data,m=S.pl.indexOf(whoNow(S)),me=m<0?0:m,op=1-me;
+   const pit=(i,btn)=>{const n=d.b[i],beans=Array.from({length:Math.min(n,14)},(_,k)=>`<i style="--x:${(k*37)%70+15}%;--y:${(k*53)%60+20}%;--c:${['#c0392b','#8e5b2e','#e8a33d','#6b8e23'][k%4]}"></i>`).join('');
+    return btn?`<button class="bpp${d.last===i?' last':''}" data-gm="${S.id}" data-v="${i%6}" aria-label="Pit with ${n} beans">${beans}<b>${n}</b></button>`:`<span class="bpp${d.last===i?' last':''}" aria-label="Pit with ${n} beans">${beans}<b>${n}</b></span>`};
+   const top=[5,4,3,2,1,0].map(k=>pit(op*6+k,false)).join(''),bot=[0,1,2,3,4,5].map(k=>pit(me*6+k,c.can&&d.b[me*6+k]>0)).join('');
+   return`<p class="note center" style="margin:0 0 6px">Sow beans to the right, round the board. End on their side making 2 or 3? Take them! First to 25 wins.</p>
+   <div class="bpb"><div class="bps">${esc(first(S.pl[op]||'?'))}<b>${d.s[op]}</b></div><div class="bprow">${top}</div><div class="bprow">${bot}</div><div class="bps">${esc(first(S.pl[me]||'?'))}<b>${d.s[me]}</b></div></div>`}},
+ hc:{name:'Hide the cookie',em:'🍪',who:'2 players',scored:1,init:r=>({k:Math.floor(r()*16384),h:[null,null],g:[[],[]],f:[0,0]}),
+  move(d,p,v){if(d.h[p]==null){const c=v&&typeof v==='object'?hcDec(v.h,d.k):null;if(!c||c.some(x=>x<0||x>24))return null;d.h=[...d.h];d.h[p]=v.h;return{}}
+   const opp=d.h[1-p]==null?null:hcDec(d.h[1-p],d.k);if(!opp||!Number.isInteger(v)||v<0||v>24||d.g[p].some(x=>x[0]===v))return null;
+   const found=new Set(d.g[p].filter(x=>x[1]===0).map(x=>x[0])),left=opp.filter(x=>!found.has(x));
+   const hit=left.includes(v),dist=hit?0:Math.min(...left.map(x=>hcDist(x,v)));d.g=[...d.g];d.g[p]=[...d.g[p],[v,dist]];
+   if(hit){d.f=[...d.f];d.f[p]++;return d.f[p]===3?{w:p}:{again:1}}return{}},
+  score:S=>S.data.f,
+  view(S,c){const d=S.data,w=whoNow(S),m=S.pl.indexOf(w),me=m<0?(S.pl.length<2?1:0):m,op=1-me;const mine=d.h[me]==null?null:hcDec(d.h[me],d.k);
+   const hint=x=>x===0?'🍪':x===1?'🔥':x===2?'🙂':'🧊';
+   if(S.over){const a=hcDec(d.h[0],d.k)||[],b=hcDec(d.h[1],d.k)||[];return`<div class="hcw">${[[0,a],[1,b]].map(([p,cs])=>`<div><small>${esc(first(S.pl[p]||'?'))}’s garden</small><div class="hcg sm">${Array.from({length:25},(_,i)=>`<span>${cs.includes(i)?'🍪':''}</span>`).join('')}</div></div>`).join('')}</div>`}
+   if(d.h[me]==null){if(!c.can)return`<p class="center gs">Waiting for ${esc(first(S.pl[op]||'them'))} to hide their cookies…</p>`;const sel=hcSel[S.id]||[];
+    return`<p class="note center" style="margin:0 0 6px">Hide 3 cookies in your garden. Your friend digs to find them!</p><div class="hcg">${Array.from({length:25},(_,i)=>`<button data-hcs="${S.id}|${i}" aria-pressed="${sel.includes(i)}" aria-label="Spot ${i+1}">${sel.includes(i)?'🍪':''}</button>`).join('')}</div>
+    <div class="gb"><button class="go" data-hch="${S.id}" ${sel.length===3?'':'disabled'}>🍪 Hide my cookies (${sel.length}/3)</button></div>`}
+   if(d.h[op]==null)return`<p class="center gs">Cookies hidden! Waiting for ${esc(first(S.pl[op]||'your friend'))} to hide theirs…</p>`;
+   const gm=new Map(d.g[me].map(x=>[x[0],x[1]])),theirs=new Map(d.g[op].map(x=>[x[0],x[1]]));
+   return`<p class="note center" style="margin:0 0 6px">Dig in ${esc(first(S.pl[op]||'their'))}’s garden: 🔥 hot = next to a cookie, 🙂 warm = 2 away, 🧊 cold. Find all 3!</p>
+   <div class="hcg">${Array.from({length:25},(_,i)=>gm.has(i)?`<span class="dug${gm.get(i)===0?' got':''}">${hint(gm.get(i))}</span>`:c.can?`<button data-gm="${S.id}" data-v="${i}" aria-label="Dig spot ${i+1}"></button>`:'<span></span>').join('')}</div>
+   <p class="note center" style="margin:8px 0 2px">Your garden</p><div class="hcg sm">${Array.from({length:25},(_,i)=>`<span class="${theirs.has(i)?'dug':''}">${mine&&mine.includes(i)?(theirs.get(i)===0?'😱':'🍪'):theirs.has(i)?'·':''}</span>`).join('')}</div>`}},
+ sd:{name:'Spot the difference',em:'🔍',who:'2 players · race',scored:1,simul:1,
+  init:r=>{const ks=shuffle(MMA.keys,r),it=ks.slice(0,12),df=shuffle([...Array(12).keys()],r).slice(0,5),dt=df.map(()=>Math.floor(r()*4)),alt=df.map((_,i)=>ks[12+i]);return{it,df,dt,alt,rot:it.map(()=>Math.round(r()*30-15)),cur:[null,null]}},
+  canP:(S,p)=>S.data.cur[p]==null,
+  move(d,p,v){if(!v||typeof v!=='object'||d.cur[p]!=null)return null;const t=Math.round(+v.t),m=Math.round(+v.m);if(!(t>0&&t<=900&&m>=0&&m<100))return null;
+   d.cur=[...d.cur];d.cur[p]={t,m};if(d.cur[0]&&d.cur[1]){const a=d.cur[0].t+d.cur[0].m*3,b=d.cur[1].t+d.cur[1].m*3;return{w:a===b?-1:a<b?0:1}}return{}},
+  score:S=>S.data.cur.map(x=>x?x.t+x.m*3+'s':'…'),
+  view(S,c){const d=S.data,m0=S.pl.indexOf(whoNow(S)),me=m0>=0?m0:(c.can?1:-1);let h=`<p class="note center" style="margin:0 0 6px">Find the 5 changes as fast as you can. Wrong taps add 3 seconds!</p>`;
+   if(S.over)h+=`<div class="sc">${[0,1].map(p=>`<span>${esc(first(S.pl[p]||''))}: ${d.cur[p]?`${d.cur[p].t}s + ${d.cur[p].m} miss${d.cur[p].m===1?'':'es'}`:'—'}</span>`).join('')}</div>`;
+   else if(c.can)h+=`<div class="gb"><button class="go" data-sds="${S.id}">▶ Start</button></div>`;
+   else if(me>=0&&d.cur[me])h+=`<p class="center gs">Done in ${d.cur[me].t}s! Waiting…</p>`;return h}},
+ ms:{name:'Memory race',em:'⚡',who:'2 players · race',scored:1,simul:1,
+  init:r=>{const e=shuffle(MMA.keys,r).slice(0,6);return{c:shuffle([0,1,2,3,4,5,0,1,2,3,4,5],r).map(i=>e[i]),cur:[null,null]}},
+  canP:(S,p)=>S.data.cur[p]==null,
+  move(d,p,v){if(!v||typeof v!=='object'||d.cur[p]!=null)return null;const t=Math.round(+v.t),f=Math.round(+v.f);if(!(t>0&&t<=900&&f>=6&&f<500))return null;
+   d.cur=[...d.cur];d.cur[p]={t,f};if(d.cur[0]&&d.cur[1]){const a=d.cur[0],b=d.cur[1];return{w:a.t===b.t&&a.f===b.f?-1:a.t<b.t||(a.t===b.t&&a.f<b.f)?0:1}}return{}},
+  score:S=>S.data.cur.map(x=>x?x.t+'s':'…'),
+  view(S,c){const d=S.data,m0=S.pl.indexOf(whoNow(S)),me=m0>=0?m0:(c.can?1:-1);let h=`<p class="note center" style="margin:0 0 6px">Same cards for both of you. Match all 6 pairs as fast as you can!</p>`;
+   if(S.over)h+=`<div class="sc">${[0,1].map(p=>`<span>${esc(first(S.pl[p]||''))}: ${d.cur[p]?`${d.cur[p].t}s · ${d.cur[p].f} flips`:'—'}</span>`).join('')}</div>`;
+   else if(c.can)h+=`<div class="gb"><button class="go" data-mss="${S.id}">▶ Start</button></div>`;
+   else if(me>=0&&d.cur[me])h+=`<p class="center gs">Done in ${d.cur[me].t}s! Waiting…</p>`;return h}},
+ pr:{name:'Picture relay',em:'🖍️',who:'Groups · 3+',free:1,init:(r,v,by)=>({w:Math.floor(r()*PRW.length),st:[],by}),
+  apply(S,who,v){const d=S.data;if(!v||typeof v!=='object'||S.over)return;const l=d.st[d.st.length-1];
+   if(v.end===1&&d.st.length>=2){S.over=true;return}if(l&&l.by===who)return;const k=d.st.length;
+   if(k%2===0&&typeof v.p==='string'&&okDraw(v.p))d.st=[...d.st,{by:who,p:v.p}];else if(k%2===1&&typeof v.g==='string'&&v.g.trim())d.st=[...d.st,{by:who,g:v.g.trim().slice(0,40)}];else return;
+   if(d.st.length>=8)S.over=true},
+  status(S){const d=S.data,me=whoNow(S),l=d.st[d.st.length-1];if(S.over)return'The relay is done! See how it changed 😂';if(l&&l.by===me)return'Waiting for the next player…';return d.st.length%2===0?'Draw the next picture!':'Guess the drawing!'},
+  view(S,c){const d=S.data,me=whoNow(S),l=d.st[d.st.length-1],k=d.st.length,prompt=k===0?prWord(S):l&&l.g;
+   if(S.over)return`<div class="prch"><div class="prs w">📝 <b>${esc(prWord(S))}</b></div>${d.st.map(s=>s.p?`<div class="prs"><small>${esc(first(s.by))} drew</small><img class="drimg" src="${esc(s.p)}" alt="A drawing"></div>`:`<div class="prs w"><small>${esc(first(s.by))} guessed</small><b>${esc(s.g)}</b></div>`).join('')}</div>`;
+   let h=`<p class="note center" style="margin:0 0 6px">Draw, guess, draw, guess… Each player only sees the step before. Step ${k+1} of 8.</p>`;
+   if(l&&l.by===me)h+=`<p class="center gs">✓ Done! Pass it on to the next player.</p>`;
+   else if(k%2===0)h+=`<div class="tdc"><span class="k d">Draw this (shh!)</span><br><b style="font-size:26px">${esc(prompt)}</b></div><div class="gb"><button class="go" data-prd="${S.id}">✏️ Draw it</button></div>`;
+   else h+=`<img class="drimg" src="${esc(l.p)}" alt="A drawing to guess"><div class="nmb prg"><input id="prg-${S.id}" maxlength="40" placeholder="What is it?" aria-label="Your guess"><button class="go" data-prgs="${S.id}">💬 Guess</button></div>`;
+   if(k>=2)h+=`<div class="gb"><button class="lite" data-gm="${S.id}" data-v='{"end":1}'>🎬 Show the whole relay</button></div>`;return h}}});
+Object.assign(PICS,{
+ bp:`<span class="pic" style="background:#f3e2c7"><svg viewBox="0 0 120 90"><rect x="10" y="22" width="100" height="46" rx="22" fill="#c98b5a"/><g fill="#f3e2c7"><circle cx="30" cy="36" r="8"/><circle cx="50" cy="36" r="8"/><circle cx="70" cy="36" r="8"/><circle cx="90" cy="36" r="8"/><circle cx="30" cy="55" r="8"/><circle cx="50" cy="55" r="8"/><circle cx="70" cy="55" r="8"/><circle cx="90" cy="55" r="8"/></g><g fill="#c0392b" stroke="none"><circle cx="28" cy="34" r="2.5"/><circle cx="32" cy="38" r="2.5"/><circle cx="68" cy="55" r="2.5"/><circle cx="52" cy="54" r="2.5"/><circle cx="90" cy="35" r="2.5"/></g></svg></span>`,
+ hc:`<span class="pic" style="background:#c9f2d0"><svg viewBox="0 0 120 90"><path d="M18 14h84v62H18z" fill="#a8d88f"/><path d="M18 26h84M18 38h84M18 50h84M18 62h84M35 14v62M52 14v62M69 14v62M86 14v62" stroke="#7fb86a"/><circle cx="60" cy="44" r="10" fill="#e0a25a"/><g fill="#3b2a3f" stroke="none"><circle cx="56" cy="41" r="1.8"/><circle cx="63" cy="46" r="1.8"/><circle cx="59" cy="49" r="1.5"/></g><path d="M84 66l10-10" stroke-width="4"/></svg></span>`,
+ sd:`<span class="pic" style="background:#fff1b0"><svg viewBox="0 0 120 90"><rect x="10" y="16" width="46" height="58" rx="6" fill="#fff"/><rect x="64" y="16" width="46" height="58" rx="6" fill="#fff"/><circle cx="33" cy="40" r="9" fill="#ff9fb8"/><circle cx="87" cy="40" r="9" fill="#8ccdf2"/><path d="M26 60h14M80 60h14"/><circle cx="87" cy="40" r="15" stroke="#e04f7a" stroke-dasharray="4 3"/></svg></span>`,
+ ms:`<span class="pic" style="background:#e5ddff"><svg viewBox="0 0 120 90"><rect x="14" y="16" width="26" height="34" rx="4" fill="#ffe27a"/><rect x="46" y="16" width="26" height="34" rx="4" fill="#ffe27a"/><rect x="78" y="16" width="26" height="34" rx="4" fill="#c9a6ff"/><path d="M52 64h16l-6 12" stroke-width="4" stroke="#e04f7a"/><path d="M27 26l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1zM59 26l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#fff"/></svg></span>`,
+ pr:`<span class="pic" style="background:#ffd6e0"><svg viewBox="0 0 120 90"><rect x="8" y="20" width="30" height="40" rx="4" fill="#fff"/><rect x="46" y="20" width="30" height="40" rx="4" fill="#fff"/><rect x="84" y="20" width="30" height="40" rx="4" fill="#fff"/><path d="M14 34h18M14 42h12"/><circle cx="61" cy="38" r="9" fill="#ffe27a"/><path d="M90 34h18M90 42h12"/><path d="M38 72l8-6M76 72l8-6" stroke="#e04f7a"/></svg></span>`});
+Object.assign(CHIPS,{bp:`<span class="chip two">2 players</span><span class="chip cpu">new</span>`,hc:`<span class="chip two">2 players</span><span class="chip cpu">new</span>`,sd:`<span class="chip two">2 players</span><span class="chip cpu">race</span>`,ms:`<span class="chip two">2 players</span><span class="chip cpu">race</span>`,pr:`<span class="chip g">Groups</span><span class="chip cpu">new</span>`});
+TWO.unshift('bp','hc','sd','ms');GRP.unshift('pr');ORDER.push('bp','hc','sd','ms','pr');HIDDEN.push('hc','sd','ms','pr');CPUG.push('bp');TOURG.push('bp');OTG.push('bp');
+/* overlays for spot the difference and the memory races */
+let SDO=null,MSO=null;
+const ovLeft=t0=>{const s=Math.floor((Date.now()-t0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function sdStart(id){const S=gById(id);if(!S||S.over||!canMove(S,whoNow(S)))return;ovStop();const el=document.createElement('div');el.id='gno';el.className='gno';el.setAttribute('role','dialog');el.setAttribute('aria-label','Spot the difference');document.body.appendChild(el);
+  SDO={id,d:S.data,t0:Date.now(),found:[],miss:0,tm:setInterval(()=>{const t=$('#gno .ovt');if(t)t.textContent=ovLeft(SDO.t0)},250)};sdDraw()}
+function sdCell(d,i,alt){let k=d.it[i],cls='',j=d.df.indexOf(i);if(alt&&j>=0){const t=SDT[d.dt[j]];if(t==='swap')k=d.alt[j];if(t==='flip')cls=' fl';if(t==='big')cls=' bg';if(t==='gone')return'<i class="gone"></i>'}
+  return`<span class="sdi${cls}" style="--r:${d.rot[i]}deg">${MMA.svg(k)}</span>`}
+function sdDraw(){const el=$('#gno');if(!el||!SDO)return;const d=SDO.d;
+  const pic=alt=>`<div class="sdp">${d.it.map((_,i)=>`<button data-sdc="${i}" class="${SDO.found.includes(i)?'ok':''}" aria-label="Spot ${i+1}">${sdCell(d,i,alt)}</button>`).join('')}</div>`;
+  el.innerHTML=`<div class="gnobox"><header><b class="ovt">${ovLeft(SDO.t0)}</b><span>${SDO.found.length}/5 found · ${SDO.miss} miss${SDO.miss===1?'':'es'}</span><button class="lite" data-ovx>✕</button></header>${pic(false)}<p class="note center" style="margin:4px 0">Tap what changed in either picture ⬇️⬆️</p>${pic(true)}</div>`}
+function sdTap(i){if(!SDO||SDO.found.includes(i))return;if(SDO.d.df.includes(i)){SDO.found.push(i);sfx('ok');if(SDO.found.length===5)return sdFinish()}else{SDO.miss++;sfx('no');const b=$(`#gno [data-sdc="${i}"]`);b&&b.classList.add('nope')}sdDraw()}
+function sdFinish(){const id=SDO.id,t=Math.max(1,Math.round((Date.now()-SDO.t0)/1000)),m=SDO.miss;ovStop();const S=gById(id);if(S&&!S.over&&canMove(S,whoNow(S))){doMove(S,{t,m});sfx('win');toast(`Found them all in ${t}s!`)}}
+function msStart(o){ovStop();const el=document.createElement('div');el.id='gno';el.className='gno';el.setAttribute('role','dialog');el.setAttribute('aria-label',o.title);document.body.appendChild(el);
+  MSO={...o,t0:Date.now(),open:[],got:[],flips:0,lock:false,tm:setInterval(()=>{const t=$('#gno .ovt');if(t)t.textContent=ovLeft(MSO.t0)},250)};msDraw()}
+function msDraw(){const el=$('#gno');if(!el||!MSO)return;
+  el.innerHTML=`<div class="gnobox"><header><b class="ovt">${ovLeft(MSO.t0)}</b><span>${esc(MSO.title)} · ${MSO.got.length/2}/${MSO.deck.length/2} pairs</span><button class="lite" data-ovx>✕</button></header>
+  <div class="mm msg">${MSO.deck.map((e,i)=>{const up=MSO.open.includes(i)||MSO.got.includes(i);return up?`<span class="up${MSO.got.includes(i)?' g0':''}" aria-label="${e}">${MMA.svg(e)}</span>`:`<button class="dn" data-msc="${i}" aria-label="Card ${i+1}">${MMA.back()}</button>`}).join('')}</div></div>`}
+function msTap(i){if(!MSO||MSO.lock||MSO.open.includes(i)||MSO.got.includes(i))return;MSO.open.push(i);MSO.flips++;sfx('tick');
+  if(MSO.open.length===2){const [a,b]=MSO.open;if(MSO.deck[a]===MSO.deck[b]){MSO.got.push(a,b);MSO.open=[];sfx('ok');if(MSO.got.length===MSO.deck.length)return msFinish()}
+    else{MSO.lock=true;msDraw();setTimeout(()=>{if(!MSO)return;MSO.open=[];MSO.lock=false;msDraw()},650);return}}msDraw()}
+function msFinish(){const o=MSO,t=Math.max(1,Math.round((Date.now()-o.t0)/1000)),f=o.flips;ovStop();sfx('win');o.done(t,f)}
+function ovStop(){if(SDO)clearInterval(SDO.tm);if(MSO)clearInterval(MSO.tm);SDO=MSO=null;const el=$('#gno');if(el)el.remove()}
+/* daily duel: the same memory deck for everyone each day; gnp.dd = {d day, t seconds, f flips} */
+const ddDeck=d=>{const r=rngOf('dd'+d),e=shuffle(MMA.keys,r).slice(0,8);return shuffle([0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7],r).map(i=>e[i])};
+const ddOf=u=>{const x=(gnp[u]||{}).dd;return x&&typeof x==='object'&&+x.d===dayNo()&&+x.t>0?{t:+x.t,f:+x.f||0}:null};
+function ddCard(){if(!ME()||GUEST&&!ME())return'';const m=ddOf(uid);
+  if(!m)return`<section class="panel ddc"><span class="tape" style="--tp:var(--sun)"></span><h3 style="margin-top:0">⚡ Daily duel <small>same cards for everyone today</small></h3><p class="note" style="margin-top:0">Match 8 pairs as fast as you can, then see who you beat.</p><div class="gb"><button class="go" data-ddplay>▶ Play today’s duel</button></div></section>`;
+  const fr=GUEST?[]:friends().map(u=>({u,x:ddOf(u)})).filter(o=>o.x).sort((a,b)=>a.x.t-b.x.t||a.x.f-b.x.f),beat=fr.filter(o=>o.x.t>m.t||(o.x.t===m.t&&o.x.f>m.f)).length;
+  return`<section class="panel ddc"><span class="tape" style="--tp:var(--sun)"></span><h3 style="margin-top:0">⚡ Daily duel <small>done! ${m.t}s · ${m.f} flips</small></h3>
+  ${fr.length?`<p style="margin:0 0 6px">${beat?`🏆 You beat <b>${beat}</b> of ${fr.length} friend${fr.length===1?'':'s'} today!`:'Your friends were quicker today. Try again tomorrow!'}</p><div class="sc">${fr.map(o=>`<span>${esc(first(o.u))} ${o.x.t}s</span>`).join('')}</div>`:'<p class="note" style="margin:0">No friends have played yet today. Their times show here when they do.</p>'}</section>`}
+function ddPlay(){if(ddOf(uid))return;msStart({title:'Daily duel',deck:ddDeck(dayNo()),done:(t,f)=>{saveMe({dd:{d:dayNo(),t,f}});toast(`⚡ ${t}s with ${f} flips!`);draw()}})}
+/* seasons: a 4-week points race from everyone's game records (win 3, draw 1; one-phone games don't count) */
+const seasonOfT=ms=>Math.floor((Math.floor((ms-new Date(ms).getTimezoneOffset()*6e4)/864e5)+3)/28),SEASON0=seasonOfT(Date.UTC(2026,11,7));
+function seasonPts(u,s){const seen=new Set();let p=0;for(const x of recsOf(u)){if(!x.t||seasonOfT(x.t)!==s||!x.o||x.o[0]==='~'||seen.has(x.id))continue;seen.add(x.id);p+=x.r==='w'?3:x.r==='d'?1:0}return p}
+function seasonTable(s){return[uid,...(GUEST?[]:friends())].map(u=>({u,p:seasonPts(u,s)})).sort((a,b)=>b.p-a.p||nameOf(a.u).localeCompare(nameOf(b.u)))}
+function seasonView(){if(GUEST||!ME())return'';const s=seasonOfT(Date.now()),t=seasonTable(s),prev=seasonTable(s-1),champ=prev[0]&&prev[0].p>0&&(!prev[1]||prev[1].p<prev[0].p)?prev[0].u:null;
+  const left=(s+1)*28-3-dayNo();
+  return`<section class="panel ssn"><span class="tape" style="--tp:var(--d)"></span><h3 style="margin-top:0">🏁 Season ${Math.max(1,s-SEASON0+1)} <small>${left<=1?'last day!':`ends in ${left} days`}</small></h3>
+  <p class="note" style="margin-top:0">Win = 3 points, draw = 1. The top player gets the 👑 for the next season.</p>
+  <div class="ssl">${t.map((o,i)=>`<div class="ssr${o.u===uid?' me':''}"><span class="n">${i+1}</span>${av(o.u,30)}<b>${esc(o.u===uid?'You':first(o.u))}${o.u===champ?' 👑':''}</b><span class="p">${o.p} pts</span></div>`).join('')}</div>${champ?`<p class="note" style="margin:6px 0 0">👑 Last season’s champion: ${esc(champ===uid?'you!':first(champ))}</p>`:''}</section>`}
+/* doodle reactions in game chats: drawn with the memory card doodles */
+const RXD=['❤️','⭐','🐸','🦄','🍩','🌈'];RX.push(...RXD);
+const rxE=e=>RXD.includes(e)&&MMA.has(e)?MMA.svg(e,'rxd'):e;
+function gn7Click(t,d){
+  if(d.mmpk){ls.set('gn-mmpack',d.mmpk);sfx('tick');draw();toast(`🃏 New memory games use the ${MMPK[d.mmpk][0]} cards`);return true}
+  if(d.hcs){const [id,i]=d.hcs.split('|'),s=hcSel[id]||[],n=+i;hcSel={[id]:s.includes(n)?s.filter(x=>x!==n):s.length<3?[...s,n]:s};sfx('tick');inLocal()?draw():fillChat();return true}
+  if(d.hch){const S=gById(d.hch),s=hcSel[d.hch]||[];if(!S||s.length!==3||!canMove(S,whoNow(S)))return true;hcSel={};doMove(S,{h:hcEnc(s,S.data.k)});sfx('pen');return true}
+  if(d.sds){sdStart(d.sds);return true}
+  if(d.sdc!==undefined&&SDO){sdTap(+d.sdc);return true}
+  if(d.mss){const S=gById(d.mss);if(!S||S.over||!canMove(S,whoNow(S)))return true;const id=S.id;msStart({title:'Memory race',deck:S.data.c,done:(t,f)=>{const S2=gById(id);if(S2&&!S2.over&&canMove(S2,whoNow(S2))){doMove(S2,{t,f});toast(`All pairs in ${t}s!`)}}});return true}
+  if(d.msc!==undefined&&MSO){msTap(+d.msc);return true}
+  if('ovx' in d){ovStop();return true}
+  if('ddplay' in d){ddPlay();return true}
+  if(d.prd){const S=gById(d.prd);if(!S||S.over)return true;openSheet({k:'draw',gid:S.id});padInit();return true}
+  if(d.prgs){const S=gById(d.prgs),i=$(`#prg-${d.prgs}`),g=i&&i.value.trim();if(!S||!g)return toast('Type your guess first'),true;doMove(S,{g});sfx('pen');return true}
+  return false}
+setTimeout(()=>{if(window.GN)window.GN.r6={hcEnc,ddDeck,seasonPts,seasonOfT,mmPack}},0);
 function gn6Click(t,d){
   if(d.cks){const [id,i]=d.cks.split('|');CKSEL={id,i:+i};sfx('tick');inLocal()?draw():fillChat();return true}
   if(d.ldr){const S=gById(d.ldr);if(!S||!canMove(S,whoNow(S)))return true;if(inLocal()&&LOC.cpu&&localMe(S)==='L1')return true;sfx('tick');doMove(S,{r:1+Math.floor(Math.random()*6)});return true}
@@ -2383,7 +2587,7 @@ function mwLot(id){const W=id===uid?(MW||(mwLoad(),MW)):mwClean((gnp[id]||{}).mw
 function streetView(){const ids=[uid,...friends().filter(f=>{const w=mwClean((gnp[f]||{}).mw);return w&&w.people.length})];
   return`<div class="wrap" id="street"><div class="top"><button class="pill" data-stback>‹ Back</button><h1 style="font-size:clamp(28px,8vw,40px)">🏘️ Our street</h1></div>
   <p class="sub">${ids.length>1?'Everyone’s little world, side by side. Scroll along and pop in!':'Your friends’ worlds move in here once they make one.'}</p>
-  <div class="mwstreet"><div class="mwlots">${ids.map(mwLot).join('')}</div><svg class="mwroad" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8h400v28H0z" fill="#8a8590"/><path d="M0 22h400" stroke="#fff6c8" stroke-width="3" stroke-dasharray="16 12"/></svg></div></div>`}
+  <div class="mwstreet"><div class="mwlots">${ids.map(mwLot).join('')}</div><svg class="mwroad" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8h400v28H0z" fill="#8a8590"/><path d="M0 22h400" stroke="#fff6c8" stroke-width="3" stroke-dasharray="16 12"/></svg><div class="mwbus" aria-hidden="true">${mwBusSvg()}</div></div>${ids.length>1?'<div class="row mwrow"><button class="btn" data-mwbus>🚌 Take the bus</button></div><p class="note center">The bus stops at every friend’s world, one after another.</p>':''}</div>`}
 function openStreet(){if(view!=='street')history.pushState({gnStreet:1},'');view='street';closeSheet();draw();scrollTo(0,0)}
 function leaveStreet(){view=lastTab||'play';app.dataset.k='';draw();scrollTo(0,0)}
 function streetClick(d){if('stback' in d){history.state&&history.state.gnStreet?history.back():leaveStreet();return true}
@@ -2423,7 +2627,7 @@ async function winStory(gid,btn){const S=gById(gid);if(!S||!S.over||S.pl[S.win]!
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));await toStory(blob,`I beat ${first(o)} at ${D.name}! ${D.em}🏆`,btn)}
 function mwFresh(){const w={v:2,coins:15,people:[],items:[{...MWTENT}],t:mwNow()};return mwClean(w)||w}
 function mwClean(w){if(!w||typeof w!=='object')return null;const i=(v,n)=>Number.isInteger(v)&&v>=0&&v<n?v:0,num=(v,a=0,b=100)=>Math.max(a,Math.min(b,+v||0));
-  const items=arr(w.items).filter(x=>x&&MWIT[x.k]).slice(0,60).map(x=>({k:x.k,x:num(x.x,3,97),y:num(x.y,0,100),...(x.r&&typeof x.r==='object'&&MWIT[x.k].g==='home'?{r:{w:i(x.r.w,MWWALL.length),p:i(x.r.p,MWPATN.length),f:i(x.r.f,MWFLOOR.length),fu:arr(x.r.fu).filter(k=>typeof k==='string'&&MWFU[k]).slice(0,8)}}:{})}));
+  const items=arr(w.items).filter(x=>x&&MWIT[x.k]).slice(0,60).map(x=>({k:x.k,x:num(x.x,3,97),y:num(x.y,0,100),...(x.r&&typeof x.r==='object'&&MWIT[x.k].g==='home'?{r:{w:i(x.r.w,MWWALL.length),p:i(x.r.p,MWPATN.length),f:i(x.r.f,MWFLOOR.length),fp:i(x.r.fp,MWFP.length),fu:arr(x.r.fu).filter(k=>typeof k==='string'&&MWFU[k]).slice(0,8)}}:{})}));
   if(!items.some(x=>x.k==='tent'))items.unshift({...MWTENT});
   return{v:2,coins:Math.max(0,Math.min(99999,+w.coins||0)),t:+w.t||0,items,
     people:arr(w.people).filter(p=>p&&typeof p==='object'&&typeof p.id==='string').slice(0,12).map(p=>({id:p.id.slice(0,16),n:String(p.n||'Someone').slice(0,16),sk:i(p.sk,MWSK.length),hs:i(p.hs,MWHS.length),hc:i(p.hc,MWHC.length),oc:i(p.oc,MWOC.length),ac:i(p.ac,MWAC.length),
@@ -2432,7 +2636,7 @@ function mwClean(w){if(!w||typeof w!=='object')return null;const i=(v,n)=>Number
       ot:i(p.ot,MWOT.length),vh:MWVH[p.vh]?p.vh:'',sh:i(p.sh,MWSH.length),job:MWJOB[p.job]?p.job:'',bdd:+p.bdd||0,...(Array.isArray(p.pa)?{pa:p.pa.filter(x=>typeof x==='string').slice(0,2).map(x=>x.slice(0,16))}:{})})),
     pd:+w.pd||0,dg:+w.dg||0,mg:w.mg&&typeof w.mg==='object'?{d:+w.mg.d||0,c:num(w.mg.c,0,80)}:{d:0,c:0},gc:arr(w.gc).filter(x=>typeof x==='string').slice(-200),
     gd:mwGd(w),pn:mwCnt(w.pn,MWCROP),fd:mwCnt(w.fd,MWREC),
-    gs:w.gs&&typeof w.gs==='object'?Object.fromEntries(Object.entries(w.gs).slice(-30).map(([k,v])=>[String(k).slice(0,40),+v||0])):{},...mw4Clean(w),...mw5Clean(w)}}
+    gs:w.gs&&typeof w.gs==='object'?Object.fromEntries(Object.entries(w.gs).slice(-30).map(([k,v])=>[String(k).slice(0,40),+v||0])):{},...mw4Clean(w),...mw5Clean(w),...mw6Clean(w)}}
 function mwLoad(){let l=null;try{l=mwClean(JSON.parse(ls.get('gn-world')||'null'))}catch(e){}const r=!GUEST&&mwClean(ME().mw);MW=r&&(!l||r.t>l.t)?r:l||mwFresh();mwTick()}
 let mwSync=0;
 function mwSave(){MW.t=mwNow();ls.set('gn-world',JSON.stringify(MW));if(GUEST)return;clearTimeout(mwSync);mwSync=setTimeout(()=>saveMe({mw:JSON.parse(JSON.stringify(MW))}),2500)}
@@ -2500,7 +2704,7 @@ function worldView(){const own=!MWV;if(own&&!MW)mwLoad();if(!own)mwEdit=false;co
   const pos=id=>mwPos[id]||(mwPos[id]=[8+Math.random()*80,66+Math.random()*28]);
   const fixed=hol==='halloween'?[{k:'pumpkin',x:30,y:92},{k:'pumpkin',x:68,y:97}]:hol==='xmas'?[{k:'xmastree',x:91,y:40}]:[];
   const scene=`<div class="mwscene${night?' night':''} ${se} wx-${wx}${mwEdit?' edit':''}" id="mwscene" aria-label="${own?'Your':esc(first(MWV))+'’s'} world">${mwBg(night,se,wx)}
-    ${W.items.map((x,i)=>mwItemHTML(x,i,own)).join('')}${fixed.map(x=>mwItemHTML(x,0,own,1)).join('')}
+    ${W.items.map((x,i)=>mwItemHTML(x,i,own)).join('')}${fixed.map(x=>mwItemHTML(x,0,own,1)).join('')}${mw6Scene(W,own)}
     ${W.people.map(p=>{const [x,y]=pos(p.id),s=mwSay[p.id],bd=mwBday(p),pg=p.pet&&(p.pet.px||0)>=10;return`<button class="mwp${(mwRide[p.id]||0)>mwNow()?' riding':''}" data-mwp="${esc(p.id)}" style="left:${x}%;top:${y}%;z-index:${Math.round(y)}" aria-label="${esc(p.n)}">${s&&s.u>mwNow()?`<span class="mwsay${x<24?' l':x>76?' r':''}">${esc(s.x)}</span>`:''}${p.vh&&MWVH[p.vh]?`<span class="mwvh">${mwVhSvg(p.vh,Math.round(54*mwScale(y)))}</span>`:''}${mwSvg(p,Math.round(60*mwScale(y)),bd)}${p.pet?`<span class="mwpet">${mwPetSvg(p.pet,Math.round(30*mwScale(y)*(pg?1:.75)),'mwpsvg'+((mwTrick[p.id]||0)>mwNow()?' trick':''))}</span>`:''}<small>${bd?'🎂 ':''}${esc(p.n)}</small></button>`}).join('')}
     ${night&&se==='summer'&&wx!=='rain'?mwFireflies():''}${wx==='rain'||wx==='snow'?`<div class="mwwx ${wx}"></div>`:''}${hol==='valentine'?'<div class="mwwx hearts"></div>':''}
     ${W.people.length||mwEdit?'':`<p class="mwempty">${own?'Nobody lives here yet. Make your first little person! 👇':'Nobody lives here yet.'}</p>`}
@@ -2512,9 +2716,9 @@ function worldView(){const own=!MWV;if(own&&!MW)mwLoad();if(!own)mwEdit=false;co
   ${own?`<p class="sub">${mwMuteBtn()}🪙 <b>${Math.floor(W.coins)}</b> coins · 🏠 ${W.people.length}/${cap} homes used · ${MWWX[wx]} · ${MWSE[se]}${night?' · 🌙 '+MOONN[mwMoon()]:''}</p>`:`<p class="sub">You’re visiting. Say hi to everyone! 👋 · ${MWWX[wx]}</p>`}
   ${scene}
   ${own?`<div class="row mwrow">${mwEdit?'<button class="btn" data-mwmove>✓ Done moving</button>':`<button class="btn" data-mwnew ${W.people.length>=Math.min(cap,12)?'disabled':''}>＋ New person</button><button class="btn alt" data-mwshop>🛍️ Shop</button><button class="btn alt" data-mwmove>✋ Move things</button>`}</div>
-   ${mwEdit?'':`<div class="row mwrow">${MW.dg!==d?'<button class="btn mwgift" data-mwdaily>🎁 Daily gift!</button>':''}<button class="btn alt" data-mwfish>🎣 Fishing</button><button class="btn alt" data-mwapple>🍎 Apple catch</button><button class="btn alt" data-mwbake>🧁 Bakery</button>${MW.people.some(p=>p.pet)?'<button class="btn alt" data-mwseek>🙈 Hide & seek</button>':''}</div>${mwShopRate(MW)?`<div class="row mwrow"><button class="btn mwgift" data-mwshopc ${mwShopDue()<1?'disabled':''}>🏪 Collect 🪙${mwShopDue()} from your shops</button></div>`:''}${mg>=80?'<p class="note center">You’ve earned all the mini-game coins for today. Come back tomorrow!</p>':''}`}
+   ${mwEdit?'':`<div class="row mwrow">${MW.dg!==d?'<button class="btn mwgift" data-mwdaily>🎁 Daily gift!</button>':''}<button class="btn alt" data-mwfish>🎣 Fishing</button><button class="btn alt" data-mwapple>🍎 Apple catch</button><button class="btn alt" data-mwbake>🧁 Bakery</button>${MW.people.some(p=>p.pet)?'<button class="btn alt" data-mwseek>🙈 Hide & seek</button>':''}${mw6Btns()}</div>${mwShopRate(MW)?`<div class="row mwrow"><button class="btn mwgift" data-mwshopc ${mwShopDue()<1?'disabled':''}>🏪 Collect 🪙${mwShopDue()} from your shops</button></div>`:''}${mg>=80?'<p class="note center">You’ve earned all the mini-game coins for today. Come back tomorrow!</p>':''}`}
    ${!mwEdit&&W.people.length>=cap&&cap<12?'<p class="note center">Every home is full. Buy a house in the shop to make room for more people!</p>':''}`
-   :GUEST?'':`<div class="row mwrow"><button class="btn mwgift" data-mwgifts>🎁 Leave a gift</button></div>`}
+   :GUEST?'':`<div class="row mwrow"><button class="btn mwgift" data-mwgifts>🎁 Leave a gift</button>${mw6Visit()}</div>`}
   ${mwEdit?'':`<div class="row mwrow"><button class="btn alt" data-mwsnap>📸 Photo</button>${okAl(W.al).length?`<button class="btn alt" data-mwalbum>📒 Album (${okAl(W.al).length})</button>`:''}${GUEST?'':'<button class="btn alt" data-mwstreet>🏘️ Our street</button>'}</div>${own||mwGd(W).some(x=>x.k)?mwGardenHTML(own):''}${own?mwFarmHTML()+mwQuestHTML():''}`}
   ${W.people.length?`<h2>${own?'Your people':'Who lives here'}</h2><p class="note" style="margin-top:0">🍎 food · ⚽ fun · 😴 sleep</p><div class="list">${list}</div>`:''}
   ${own?'<p class="note">Tip: feed, play with and tuck in your people to earn coins. Kids and teens go to school, grown-ups can get a job and earn coins every day. Tap a house to go inside and decorate it!</p>':''}</div>`}
@@ -2546,7 +2750,7 @@ function mwNewSheet(){const d=mwDraft,SW=['sk','hc','oc','sh'];const opt=(k,list
   ${opt('sk',MWSK,'Skin')}${opt('hs',MWHS,'Hair')}${opt('hc',MWHC,'Hair colour')}${opt('ot',MWOT,'Outfit')}${opt('oc',MWOC,'Outfit colour')}${opt('sh',MWSH,'Shoes')}${opt('ac',MWAC,'Extra')}
   <button class="btn" style="width:100%;margin-top:14px">${d.edit?'Save ✨':'Welcome them to the world! 🌱'}</button></form>`}
 function mwShopSheet(){const tabs=`<div class="mwcats">${MWGRP.map(([g,n])=>`<button data-mwcat="${g}" aria-pressed="${mwCat===g}">${n}</button>`).join('')}</div>`;
-  const body=mwCat==='pet'?`<div class="mwshop">${Object.entries(MWPET).map(([k,[n,c,col]])=>`<button data-mwadopt="" data-k="${k}" ${MW.coins>=c?'':'disabled'}>${mwPetSvg({k,c:col},64)}<b>${n}</b><small>🪙 ${c}</small></button>`).join('')}</div><p class="note">Every person can have one pet. Pets follow them around!</p>`
+  const body=mwCat==='pet'?`<div class="mwshop">${Object.entries(MWPET).map(([k,[n,c,col]])=>`<button data-mwadopt="" data-k="${k}" ${MW.coins>=c?'':'disabled'}>${mwPetSvg({k,c:col},64)}<b>${n}</b><small>🪙 ${c}</small></button>`).join('')}</div><p class="note">Every person can have one pet. Pets follow them around!</p><div class="gb"><button class="btn alt" data-mwtreat ${MW.coins>=3?'':'disabled'}>🦴 Pet treats for everyone · 🪙 3</button></div><p class="note">Treats help pets learn tricks. Pet homes are in the 🏠 Pet homes tab.</p>`
     :`<div class="mwshop">${Object.entries(MWIT).filter(([k,it])=>it.g===mwCat&&k!=='tent').map(([k,it])=>{const n=MW.items.filter(x=>x.k===k).length;return`<button data-mwbuy="${k}" ${MW.coins>=it.c?'':'disabled'}>${mwArt(k,64)}<b>${it.n}</b><small>🪙 ${it.c}${it.h?' · 🏠 +3':''}</small>${n?`<small>You have ${n}</small>`:''}</button>`}).join('')}</div>`;
   return`<button class="x" data-close aria-label="Close">✕</button><h2>🛍️ Shop</h2><p class="sub" style="margin:0">🪙 ${Math.floor(MW.coins)} coins. Houses make room for 3 more people.</p>${tabs}${body}`}
 function mwAdoptSheet(){const d=mwPd,W=MW,free=W.people.filter(p=>!p.pet),[n,c]=MWPET[d.k];
@@ -2611,7 +2815,7 @@ function mwClick(t,d){
 /* ---------- My World extras: jobs, daily things, gifts, families, rooms, mini-games ---------- */
 const MWJOB={baker:['🧁','Baker',12],artist:['🎨','Artist',10],gardener:['🌻','Gardener',10],doctor:['🩺','Doctor',16],builder:['🔨','Builder',14],singer:['🎤','Singer',12],chef:['🍳','Chef',13],vet:['🐶','Vet',15],teacher:['📚','Teacher',13],astronaut:['🚀','Astronaut',18]};
 const MWGIFTS=[['flowers','🌷 A bunch of tulips','Free, once a day',0,{it:'flowers'}],['c10','🪙 10 coins','🪙 10',10,{c:10}],['c25','🪙 25 coins','🪙 25',25,{c:25}],['balloons','🎈 Balloons','🪙 7',7,{it:'balloons'}],['cake','🎂 A cake stand','🪙 12',12,{it:'cake'}],['kite','🪁 A kite','🪙 9',9,{it:'kite'}]];
-const okGf=g=>g&&typeof g==='object'?{c:Math.max(0,Math.min(50,Math.floor(+g.c||0))),it:typeof g.it==='string'&&MWIT[g.it]&&g.it!=='tent'&&MWIT[g.it].c<=15?g.it:'',cr:typeof g.cr==='string'&&MWCROP[g.cr]?g.cr:'',fd:typeof g.fd==='string'&&MWREC[g.fd]?g.fd:'',tr:typeof g.tr==='string'&&MWIT[g.tr]&&g.tr!=='tent'&&MWIT[g.tr].g!=='home'?g.tr:'',wt:+g.wt||0}:null;
+const okGf=g=>g&&typeof g==='object'?{c:Math.max(0,Math.min(50,Math.floor(+g.c||0))),it:typeof g.it==='string'&&MWIT[g.it]&&g.it!=='tent'&&MWIT[g.it].c<=15?g.it:'',cr:typeof g.cr==='string'&&MWCROP[g.cr]?g.cr:'',fd:typeof g.fd==='string'&&MWREC[g.fd]?g.fd:'',tr:typeof g.tr==='string'&&MWIT[g.tr]&&g.tr!=='tent'&&MWIT[g.tr].g!=='home'?g.tr:'',wt:+g.wt||0,pv:okPv(g.pv)}:null;
 // once a day when you open your world: pay day, school, birthdays, presents from friends
 function mwDaily(){if(!MW||MWV)return;const d=dayNo(),msgs=[];
   if(MW.pd!==d){if(MW.pd){let pay=0,learn=0;for(const p of MW.people){const st=mwStage(p);if(st===3&&MWJOB[p.job])pay+=MWJOB[p.job][2];else if(st===1||st===2){p.xp+=12;learn++;mwGrow(p,st)}}
@@ -2620,7 +2824,7 @@ function mwDaily(){if(!MW||MWV)return;const d=dayNo(),msgs=[];
   mwClaim(msgs);if(msgs.length){mwSave();setTimeout(()=>{toast(msgs.join(' · '));if(msgs.some(m=>/birthday|left you/.test(m)))confetti();if(view==='world')draw()},400)}}
 function mwClaim(msgs){if(GUEST||!MW)return;if(!Array.isArray(MW.gc))MW.gc=[];for(const f of friends())for(const m of chatMsgs('dm',f)){if(!m.gf||m.who!==f||MW.gc.includes(m.id))continue;MW.gc.push(m.id);
     if(m.gf.c)MW.coins+=m.gf.c;if(m.gf.it&&MW.items.length<60)MW.items.push({k:m.gf.it,x:Math.round(10+Math.random()*80),y:Math.round(30+Math.random()*50)});
-    if(m.gf.c||m.gf.it)msgs.push(`🎁 ${first(f)} left you ${m.gf.it?'a present: '+MWIT[m.gf.it].n.toLowerCase():'🪙'+m.gf.c}!`);mw4Claim(m,f,msgs)}MW.gc=MW.gc.slice(-200)}
+    if(m.gf.c||m.gf.it)msgs.push(`🎁 ${first(f)} left you ${m.gf.it?'a present: '+MWIT[m.gf.it].n.toLowerCase():'🪙'+m.gf.c}!`);mw4Claim(m,f,msgs);mw6Claim(m,f,msgs)}MW.gc=MW.gc.slice(-200)}
 function mwGiftSheet(){const d=dayNo(),me=MW||(mwLoad(),MW);return`<button class="x" data-close aria-label="Close">✕</button><h2>🎁 Leave a gift for ${esc(first(MWV))}</h2><p class="sub" style="margin:0">Gifts come out of your own world’s coins (🪙 ${Math.floor(me.coins)}). ${esc(first(MWV))} gets it next time they open their world.</p>
   <div class="list" style="margin-top:10px">${MWGIFTS.map(([k,n,c,cost])=>{const off=k==='flowers'?(me.gs||{})[MWV]===d:me.coins<cost;return`<button class="item" data-mwgive="${k}" ${off?'disabled':''}><span class="mid"><b>${n}</b><small>${k==='flowers'&&off?'Already sent one today':c}</small></span><span class="end">Give ➜</span></button>`}).join('')}</div>${mwTradeHTML()}`}
 async function mwGive(k){const g=MWGIFTS.find(x=>x[0]===k);if(!g||!MWV)return;if(!MW)mwLoad();const d=dayNo(),o=MWV;MW.gs=MW.gs||{};
@@ -2821,10 +3025,10 @@ const MWFU={
   clock:{n:'Clock',c:7,wall:1,a:H(cp(50,50,30),'#fff')+L('M50 50V30M50 50L64 56',3)+L('M50 24v4M50 72v4M24 50h4M72 50h4',2)}};
 function mwRoomSvg(it){const r=it.r||{},wall=MWWALL[r.w||0],fl=MWFLOOR[r.f||0],fu=(r.fu||[]).filter(k=>MWFU[k]);const onWall=fu.filter(k=>MWFU[k].wall),onFloor=fu.filter(k=>!MWFU[k].wall);
   const pt=r.p===1?L(Array.from({length:15},(_,i)=>`M${10+i*20} 0V132`).join(''),7,'rgba(255,255,255,.55)'):r.p===2?`<g fill="rgba(255,255,255,.7)" stroke="none">${Array.from({length:40},(_,i)=>`<circle cx="${(i%10)*32+(Math.floor(i/10)%2?16:0)+8}" cy="${Math.floor(i/10)*32+14}" r="4"/>`).join('')}</g>`
-    :r.p===3?`<g fill="rgba(255,120,160,.35)" stroke="none">${Array.from({length:32},(_,i)=>{const x=(i%8)*40+(Math.floor(i/8)%2?20:0)+10,y=Math.floor(i/8)*32+12;return`<path d="M${x} ${y+4}q-6-6 0-8q4 2 0 4q4-6 6 0q0 4-6 8z"/>`}).join('')}</g>`:'';
+    :r.p===3?`<g fill="rgba(255,120,160,.35)" stroke="none">${Array.from({length:32},(_,i)=>{const x=(i%8)*40+(Math.floor(i/8)%2?20:0)+10,y=Math.floor(i/8)*32+12;return`<path d="M${x} ${y+4}q-6-6 0-8q4 2 0 4q4-6 6 0q0 4-6 8z"/>`}).join('')}</g>`:mw6Patn(r.p);
   const nest=(k,x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${MWFU[k].a}</svg>`;
   return`<svg class="mwroomsvg" viewBox="0 0 300 190" aria-label="Inside"><g stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#mwr)">
-    ${H('M0 0H300V132H0Z',wall)}${pt}${H('M0 132H300V190H0Z',fl)}${L('M0 150H300M0 170H300M60 132v18M150 150v20M220 132v18M100 170v20M260 170v20',1.5,'rgba(59,42,63,.25)')}
+    ${H('M0 0H300V132H0Z',wall)}${pt}${H('M0 132H300V190H0Z',fl)}${mw6Floor(r.fp)}${L('M0 150H300M0 170H300M60 132v18M150 150v20M220 132v18M100 170v20M260 170v20',1.5,'rgba(59,42,63,.25)')}
     ${H('M124 18h52v46h-52z','#d7f0ff','mwwin')}${L('M150 18v46M124 41h52',2.5)}${H('M116 14h14q-2 30 4 56h-18z','#ff9fb8')}${H('M184 14h-14q2 30-4 56h18z','#ff9fb8')}
     ${onWall.slice(0,2).map((k,i)=>nest(k,i?214:18,10,68)).join('')}
     ${onFloor.map((k,i)=>{const n=onFloor.length,s=Math.min(80,300/n+10);return nest(k,(i+.5)*300/n-s/2,186-s,s)}).join('')}</g></svg>`}
@@ -2833,8 +3037,98 @@ function mwRoomSheet(){const W=mwWorld(),own=!MWV,i=sheet.i,it=W.items[i];if(!it
   return`<button class="x" data-close aria-label="Close">✕</button><h2>🏠 Inside the ${esc(MWIT[it.k].n.toLowerCase())}</h2><div class="mwroom">${mwRoomSvg(it)}</div>
   ${own?`${fu.length?`<p style="margin:10px 0 4px">In this room <small class="note">(tap to sell back)</small></p><div class="mwopts">${fu.map((k,j)=>`<button type="button" data-mwfux="${j}">${esc(MWFU[k].n)} ✕</button>`).join('')}</div>`:''}
    <p style="margin:10px 0 4px">Wallpaper</p>${sw('mwwall',MWWALL,r.w)}<div class="mwopts" style="margin-top:6px">${MWPATN.map((n,j)=>`<button type="button" data-mwpatn="${j}" aria-pressed="${(r.p||0)===j}">${n}</button>`).join('')}</div>
-   <p style="margin:10px 0 4px">Floor</p>${sw('mwfloor',MWFLOOR,r.f)}
+   <p style="margin:10px 0 4px">Floor</p>${sw('mwfloor',MWFLOOR,r.f)}<div class="mwopts" style="margin-top:6px">${MWFP.map((n,j)=>`<button type="button" data-mwfp="${j}" aria-pressed="${(r.fp||0)===j}">${n}</button>`).join('')}</div>
    <h3>🛋️ Furniture <small class="note">🪙 ${Math.floor(MW.coins)} coins · ${fu.length}/8</small></h3><div class="mwshop">${Object.entries(MWFU).map(([k,f])=>`<button data-mwfu="${k}" ${MW.coins>=f.c&&fu.length<8?'':'disabled'}><svg viewBox="0 0 100 100" width="56" height="56" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${f.a}</g></svg><b>${f.n}</b><small>🪙 ${f.c}</small></button>`).join('')}</div>`:''}`}
+/* ---------- My World round 6: weather play, pet homes + treats + pet visits, weekend festival, more wallpaper and floors, the street bus ---------- */
+MWPATN.push('Stars','Flowers','Clouds','Doodles');MWWALL.push('#cfe8d0','#ffd8a8','#c8d4ff');MWFLOOR.push('#f3e2c7','#c9c2cf','#ffe9a8');
+const MWFP=['Planks','Checks','Tiles','Rug'];
+function mw6Patn(p){const g=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  if(p===4)return`<g fill="rgba(255,226,122,.75)" stroke="none">${g(28,i=>{const x=(i%7)*46+(Math.floor(i/7)%2?23:0)+10,y=Math.floor(i/7)*34+14;return`<path d="M${x} ${y-7}l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/>`})}</g>`;
+  if(p===5)return`<g stroke="none">${g(28,i=>{const x=(i%7)*46+(Math.floor(i/7)%2?23:0)+10,y=Math.floor(i/7)*34+14;return`<g fill="rgba(255,150,180,.5)"><circle cx="${x-3}" cy="${y}" r="3"/><circle cx="${x+3}" cy="${y}" r="3"/><circle cx="${x}" cy="${y-3}" r="3"/><circle cx="${x}" cy="${y+3}" r="3"/></g><circle cx="${x}" cy="${y}" r="2" fill="rgba(255,226,122,.9)"/>`})}</g>`;
+  if(p===6)return`<g fill="rgba(255,255,255,.8)" stroke="none">${g(12,i=>{const x=(i%4)*80+(Math.floor(i/4)%2?40:0)+20,y=Math.floor(i/4)*42+20;return`<path d="M${x-12} ${y+4}a6 6 0 0 1 2-10a9 9 0 0 1 17-2a7 7 0 0 1 5 12z"/>`})}</g>`;
+  if(p===7)return`<g fill="none" stroke="rgba(59,42,63,.25)" stroke-width="2">${g(24,i=>{const x=(i%6)*52+(Math.floor(i/6)%2?26:0)+12,y=Math.floor(i/6)*32+14;return i%3===0?`<path d="M${x-6} ${y}q3-6 6 0t6 0"/>`:i%3===1?`<circle cx="${x}" cy="${y}" r="4"/>`:`<path d="M${x-4} ${y-4}l8 8M${x+4} ${y-4}l-8 8"/>`})}</g>`;
+  return''}
+function mw6Floor(fp){if(fp===1)return`<g fill="rgba(255,255,255,.45)" stroke="none">${Array.from({length:30},(_,i)=>{const c=i%15,r=Math.floor(i/15);return(c+r)%2?`<rect x="${c*20}" y="${132+r*29}" width="20" height="29"/>`:''}).join('')}</g>`;
+  if(fp===2)return L(Array.from({length:14},(_,i)=>`M${i*22} 132v58`).join('')+'M0 161H300',1.5,'rgba(255,255,255,.7)');
+  if(fp===3)return H('M70 150Q150 140 230 150Q240 170 230 184Q150 192 70 184Q60 170 70 150Z','#ff9fb8')+L('M84 158Q150 150 216 158M84 176Q150 184 216 176',2,'#fff6ea');return''}
+/* weather play: once a day, depending on today's weather and season */
+const MWWP={snow:['⛄','Build a snowman','snowman'],rain:['💦','Jump in puddles','puddles'],leaves:['🍂','Jump in the leaves','leaf pile'],bubbles:['🫧','Blow bubbles','bubbles']};
+const mwWpKind=()=>{const wx=mwWeather(),se=mwSeason();return wx==='snow'?'snow':wx==='rain'?'rain':se==='autumn'?'leaves':se==='winter'?'snow':'bubbles'};
+function mwWpArt(k){const g=a=>`<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#mwr)">${a}</g></svg>`;
+  if(k==='snow')return g(H(cp(50,72,22),'#fff')+H(cp(50,36,15),'#fff')+H('M36 24h28v4H36zM41 8h18v16H41z','#5b4a63')+H('M50 38l12 3-12 3z','#ffb35c')+'<g fill="#3b2a3f" stroke="none"><circle cx="44" cy="32" r="2.2"/><circle cx="56" cy="32" r="2.2"/><circle cx="50" cy="64" r="2.2"/><circle cx="50" cy="74" r="2.2"/></g>'+L('M30 64l-16-8M70 64l16-10',3,'#8a5a3a')+H('M38 48q12 6 24 0l2 6q-14 6-28 0z','#ff6b6b'));
+  if(k==='rain')return g(H(ep(30,84,24,7),'#8cc9f2')+H(ep(74,90,20,6),'#8cc9f2')+L('M18 82q6-3 12 0M66 88q6-3 12 0',2,'#fff')+L('M22 70l-4-8M38 70l4-8M70 78l-3-7M80 78l3-7',2.5,'#5aa9e6'));
+  if(k==='leaves')return g(H('M10 92Q20 60 50 58Q80 60 90 92Z','#e8893a')+[[26,70,'#ffb35c'],[46,64,'#d95f3b'],[66,70,'#ffd54a'],[36,82,'#c0392b'],[60,84,'#ffb35c'],[78,82,'#d95f3b']].map(([x,y,c])=>H(`M${x} ${y-6}q7 6 0 12q-7-6 0-12z`,c)).join('')+L('M20 40q6-4 10 2M74 30q6-4 10 2',2.5,'#e8893a'));
+  return g([[30,30,12],[62,22,8],[70,52,14],[40,64,9],[22,80,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="rgba(200,230,255,.45)"/><path d="M${x-r*.5} ${y-r*.4}q${r*.3} ${-r*.3} ${r*.6} ${-r*.2}" stroke="#fff" fill="none"/>`).join(''))}
+function mwWpDo(){const k=mwWpKind(),d=dayNo();if(MW.wp&&MW.wp.d===d)return toast('You already played outside today!');MW.wp={d,k};
+  for(const p of MW.people){p.u=Math.min(100,p.u+25);p.xp+=5}MW.coins+=5;mwQ('play');mwSave();sfx('win');confetti();
+  const p=MW.people[0];if(p)mwSay[p.id]={x:k==='snow'?'Brrr, fun! ⛄':k==='rain'?'Splash! 💦':k==='leaves'?'Crunch crunch! 🍂':'Pop! 🫧',u:mwNow()+3000};toast(`${MWWP[k][0]} Everyone had fun outside! +🪙5`);draw()}
+/* pet homes are shop items; treats make every pet learn and every person smile */
+Object.assign(MWIT,{
+  doghouse:{n:'Dog house',c:18,g:'pethome',w:70,a:H('M16 52L50 22L84 52V94H16Z','#ff9fb8')+H('M10 54L50 18L90 54L84 58L50 28L16 58Z','#c0392b')+H('M36 94V70q14-14 28 0V94Z','#5b4a63')+H('M38 40h24v8H38Z','#fff6ea')},
+  cattree:{n:'Cat tree',c:22,g:'pethome',w:58,a:H('M44 30h12v66H44Z','#e8d6b5')+L('M44 44h12M44 58h12M44 72h12',1.5)+H('M20 28h60v8H20Z','#b9a7ff')+H('M14 64h34v7H14Z','#b9a7ff')+H('M24 90h52v6H24Z','#b9a7ff')+H(cp(30,58,5),'#ffe27a')+L('M30 63v8',1.5)},
+  hutch:{n:'Bunny hutch',c:16,g:'pethome',w:72,a:H('M14 40H86V84H14Z','#c98b5a')+H('M8 42L50 18L92 42Z','#8fd18f')+H('M22 50H56V78H22Z','#fff6ea')+L('M28 50v28M36 50v28M44 50v28M50 50v28',1.5)+H('M62 54h16v24H62Z','#5b4a63')+L('M20 84v10M80 84v10',4)},
+  birdhouse:{n:'Bird house',c:10,g:'pethome',w:40,a:L('M50 96V56',4,'#8a5a3a')+H('M30 34L50 16L70 34V60H30Z','#8ccdf2')+H('M26 36L50 12L74 36Z','#ff6b6b')+H(cp(50,42,6),'#3b2a3f')+L('M50 52v4',2)},
+  fishbowl:{n:'Fish bowl',c:12,g:'pethome',w:44,a:H('M26 40Q20 90 50 92Q80 90 74 40Z','#c8e8ff')+L('M28 54q22 6 44 0',2,'#5aa9e6')+H('M44 66q8-6 14 0q-6 6-14 0z','#ffb35c')+H('M58 66l6-4v8z','#ffb35c')+H('M24 34h52v6H24Z','#fff')},
+  ferris:{n:'Festival wheel',c:0,g:'prize',w:96,a:L('M50 50L28 96M50 50L72 96',4,'#8a5a3a')+`<circle cx="50" cy="46" r="34" fill="none"/>`+L('M50 12V80M16 46H84M26 22l48 48M74 22L26 70',2)+[[50,12,'#ff6b6b'],[84,46,'#ffe27a'],[50,80,'#8ccdf2'],[16,46,'#8fd18f'],[74,22,'#ff9fb8'],[26,70,'#b9a7ff'],[74,70,'#ffb35c'],[26,22,'#ffe27a']].map(([x,y,c])=>H(`M${x-6} ${y}h12v8h-12z`,c)).join('')+H(cp(50,46,5),'#fff')}});
+MWGRP.splice(MWGRP.findIndex(g=>g[0]==='pet')+1,0,['pethome','🏠 Pet homes']);
+function mwTreat(){if(MW.coins<3)return toast('You need 🪙3');const pets=MW.people.filter(p=>p.pet);if(!pets.length)return toast('Adopt a pet first!');MW.coins-=3;
+  for(const p of pets){p.pet.px=Math.min(999,(p.pet.px||0)+1);p.u=Math.min(100,p.u+8)}mwSave();sfx('pop');toast(`🦴 ${pets.length} pet${pets.length>1?'s':''} loved the treats!`);renderSheet();draw()}
+/* pet visits: send one of your pets to a friend's world for a day (a gift DM with gf.pv) */
+const okPv=v=>v&&typeof v==='object'&&MWPET[v.k]?{k:v.k,c:Math.max(0,Math.min(MWPC.length-1,Math.floor(+v.c||0))),n:String(v.n||MWPET[v.k][0]).slice(0,14)}:null;
+const mwVisitors=W=>arr(W.pv).filter(v=>v&&okPv(v)&&mwNow()-(+v.t||0)<864e5);
+function mwPvSheet(){const me=MW||(mwLoad(),MW),pets=me.people.filter(p=>p.pet),sent=(me.pvs||{})[MWV]===dayNo();
+  return`<button class="x" data-close aria-label="Close">✕</button><h2>🐾 Send a pet to visit</h2><p class="sub" style="margin:0">They’ll play in ${esc(first(MWV))}’s world for a day.</p>
+  ${sent?'<p class="empty">One of your pets already visited today. Come back tomorrow!</p>':pets.length?`<div class="mwshop">${pets.map(p=>`<button data-mwpv="${esc(p.id)}">${mwPetSvg(p.pet,60)}<b>${esc(p.pet.n)}</b><small>${esc(p.n)}’s pet</small></button>`).join('')}</div>`:'<p class="empty">You don’t have a pet yet. Adopt one in your shop!</p>'}`}
+async function mwPvSend(pid){const o=MWV;if(!o||!MW)return;const p=MW.people.find(x=>x.id===pid);if(!p||!p.pet)return;MW.pvs=MW.pvs||{};if(MW.pvs[o]===dayNo())return;MW.pvs[o]=dayNo();mwQ('gift');mwSave();closeSheet();
+  await send('dm',o,{x:`🐾 ${p.pet.n} came to visit your world! Open 🌍 My World to say hi.`,gf:{pv:{k:p.pet.k,c:p.pet.c,n:p.pet.n}}});sfx('win');toast(`🐾 ${p.pet.n} is off to ${first(o)}’s world!`)}
+/* weekend town festival: stalls, ring toss, and a prize once a week */
+const mwFestOn=()=>{const g=new Date().getDay();return g===0||g===6};
+let mwRT=null;
+function mwFestSheet(){const fs=MW.fs||{},wk=weekNo(),d=dayNo(),plays=fs.d===d?fs.n||0:0;
+  const bunt=`<svg viewBox="0 0 300 40" class="mwbunt" aria-hidden="true"><g stroke="${INK}" stroke-width="2" stroke-linejoin="round"><path d="M0 6Q150 30 300 6" fill="none"/>${Array.from({length:10},(_,i)=>{const x=15+i*29,y=6+24*Math.sin(Math.PI*x/300)*.5;return`<path d="M${x-9} ${y}L${x+9} ${y}L${x} ${y+16}Z" fill="${['#ff6b6b','#ffe27a','#8ccdf2','#8fd18f','#ff9fb8'][i%5]}"/>`}).join('')}</g></svg>`;
+  if(mwRT)return`<button class="x" data-close aria-label="Close">✕</button><h2>🎯 Ring toss</h2><p class="sub" style="margin:0">Throw when the bottle is in the middle! Ring ${Math.min(5,mwRT.n+1)} of 5 · ${mwRT.h} hit${mwRT.h===1?'':'s'}</p>
+   <div class="mwrt"><span class="mwrtz"></span><span class="mwrtb" id="mwrtb">🍾</span></div><div class="gb"><button class="go" data-mwrtt ${mwRT.n>=5?'disabled':''}>⭕ Throw!</button></div>`;
+  return`<button class="x" data-close aria-label="Close">✕</button>${bunt}<h2>🎪 Town festival</h2><p class="sub" style="margin:0">Every weekend! 🪙 ${Math.floor(MW.coins)} coins</p>
+  <div class="mwshop mwstalls"><button data-mwrt ${plays>=3?'disabled':''}><span class="mwje">🎯</span><b>Ring toss</b><small>${plays>=3?'Come back tomorrow':`${3-plays} go${3-plays===1?'':'es'} left today`}</small></button>
+   <button data-mwfood="floss" ${MW.coins>=3?'':'disabled'}><span class="mwje">🍭</span><b>Candy floss</b><small>🪙 3 · everyone +10 food</small></button>
+   <button data-mwfood="ride" ${MW.coins>=4?'':'disabled'}><span class="mwje">🎠</span><b>Carousel</b><small>🪙 4 · everyone +15 fun</small></button></div>
+  <p class="note">🏆 Hit 3 rings in one go to win the festival wheel for your world${fs.p===wk?' (you won it this week!)':''}.${fs.b?` Best: ${fs.b}/5.`:''}</p>`}
+const mwRtX=()=>50+44*Math.sin((Date.now()-mwRT.t0)/420);
+function mwRtStart(){const fs=MW.fs||{},d=dayNo();if(fs.d===d&&(fs.n||0)>=3)return;mwRT={n:0,h:0,t0:Date.now(),tm:setInterval(()=>{const b=$('#mwrtb');if(!b){clearInterval(mwRT&&mwRT.tm);return}b.style.left=mwRtX()+'%'},40)};renderSheet()}
+function mwRtThrow(){if(!mwRT||mwRT.n>=5)return;const hit=Math.abs(mwRtX()-50)<11;mwRT.n++;if(hit)mwRT.h++;sfx(hit?'ok':'no');toast(hit?'⭕ Ringer!':'Missed!');
+  if(mwRT.n<5)return renderSheet();const h=mwRT.h,wk=weekNo(),d=dayNo();clearInterval(mwRT.tm);mwRT=null;const fs=MW.fs||{};const plays=(fs.d===d?fs.n||0:0)+1;
+  MW.fs={w:wk,d,n:plays,b:Math.max(fs.w===wk?fs.b||0:0,h),p:fs.p||0};MW.coins+=h*4;let msg=`${h}/5 rings! +🪙${h*4}`;
+  if(h>=3&&MW.fs.p!==wk&&MW.items.length<60){MW.fs.p=wk;MW.items.push({k:'ferris',x:Math.round(20+Math.random()*60),y:Math.round(20+Math.random()*30)});msg+=' 🏆 You won the festival wheel!';confetti()}
+  mwSave();sfx('win');toast(msg);renderSheet();draw()}
+/* the street bus: hop from one friend's world to the next */
+const mwBusIds=()=>friends().filter(f=>{const w=mwClean((gnp[f]||{}).mw);return w&&w.people.length});
+let mwBus=false;
+function mwBusNext(){const l=mwBusIds();if(!l.length)return toast('No friends have a world yet');const i=l.indexOf(MWV),f=l[(i+1)%l.length];mwBus=true;openWorld(f);toast(`🚌 Next stop: ${first(f)}’s world!`);sfx('pop')}
+const mwBusSvg=()=>`<svg viewBox="0 0 120 60" width="96" height="48" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#mwr)">${H('M8 14Q8 6 16 6H104Q114 6 114 16V46H8Z','#ffd54a')}${H('M16 14h18v14H16zM40 14h18v14H40zM64 14h18v14H64z','#c8e8ff')}${H('M90 14h16v30H90z','#c8e8ff')}${L('M8 34H90',2.5,'#ff6b6b')}${H(cp(30,48,8),'#5b4a63')}${H(cp(92,48,8),'#5b4a63')}${H(cp(110,38,3),'#fff6a8')}</g></svg>`;
+/* the extra bits drawn in the world scene */
+function mw6Scene(W,own){const d=dayNo(),wp=W.wp&&W.wp.d===d&&MWWP[W.wp.k]?W.wp.k:null;let h='';
+  if(wp)h+=`<span class="mw6d" style="left:74%;top:78%;z-index:78;width:${wp==='rain'?110:70}px" aria-label="${MWWP[wp][2]}">${mwWpArt(wp)}</span>`;
+  mwVisitors(W).forEach((v,i)=>{const x=18+((i*29)%64),y=82+(i%3)*5;h+=`<span class="mw6d mwvisit" style="left:${x}%;top:${y}%;z-index:${y}" aria-label="${esc(v.n)} is visiting">${mwPetSvg(okPv(v),30)}<small>${esc(v.n)}</small></span>`});
+  if(mwFestOn())h+=`<svg viewBox="0 0 300 40" class="mwbunt top" aria-hidden="true"><g stroke="${INK}" stroke-width="2" stroke-linejoin="round"><path d="M0 6Q150 30 300 6" fill="none"/>${Array.from({length:10},(_,i)=>{const x=15+i*29,y=6+12*Math.sin(Math.PI*x/300);return`<path d="M${x-9} ${y}L${x+9} ${y}L${x} ${y+16}Z" fill="${['#ff6b6b','#ffe27a','#8ccdf2','#8fd18f','#ff9fb8'][i%5]}"/>`}).join('')}</g></svg>`;
+  return h}
+function mw6Btns(){const k=mwWpKind(),done=MW.wp&&MW.wp.d===dayNo();return`${done?'':`<button class="btn alt" data-mwwp>${MWWP[k][0]} ${MWWP[k][1]}</button>`}${mwFestOn()?'<button class="btn mwgift" data-mwfest>🎪 Festival!</button>':''}`}
+function mw6Visit(){return GUEST?'':`<button class="btn alt" data-mwpvo>🐾 Send a pet</button>${mwBusIds().length>1||mwBus?'<button class="btn alt" data-mwbus>🚌 Next stop</button>':''}`}
+function mw6Clean(w){const fs=w.fs&&typeof w.fs==='object'?{w:+w.fs.w||0,d:+w.fs.d||0,n:Math.max(0,Math.min(3,+w.fs.n||0)),b:Math.max(0,Math.min(5,+w.fs.b||0)),p:+w.fs.p||0}:{w:0,d:0,n:0,b:0,p:0};
+  return{wp:w.wp&&typeof w.wp==='object'&&MWWP[w.wp.k]?{d:+w.wp.d||0,k:w.wp.k}:null,fs,pv:arr(w.pv).map(v=>{const o=okPv(v);return o&&{...o,f:String(v.f||'').slice(0,40),t:+v.t||0}}).filter(Boolean).slice(-6),
+    pvs:w.pvs&&typeof w.pvs==='object'?Object.fromEntries(Object.entries(w.pvs).slice(-30).map(([k,v])=>[String(k).slice(0,40),+v||0])):{}}}
+function mw6Claim(m,f,msgs){const v=okPv(m.gf.pv);if(!v)return;MW.pv=[...arr(MW.pv),{...v,f,t:Date.now()}].slice(-6);msgs.push(`🐾 ${first(f)}’s pet ${v.n} came to visit!`)}
+function mw6Click(t,d){
+  if('mwwp' in d){mwWpDo();return true}
+  if('mwfest' in d){mwRT=null;openSheet({k:'mwfest'});return true}
+  if('mwrt' in d){mwRtStart();return true}
+  if('mwrtt' in d){mwRtThrow();return true}
+  if(d.mwfood){const c=d.mwfood==='floss'?3:4;if(MW.coins<c)return true;MW.coins-=c;for(const p of MW.people){if(d.mwfood==='floss')p.f=Math.min(100,p.f+10);else p.u=Math.min(100,p.u+15)}mwSave();sfx('pop');toast(d.mwfood==='floss'?'🍭 Yum, candy floss for everyone!':'🎠 Wheee, round and round!');renderSheet();draw();return true}
+  if('mwtreat' in d){mwTreat();return true}
+  if('mwpvo' in d){openSheet({k:'mwpv'});return true}
+  if(d.mwpv){mwPvSend(d.mwpv);return true}
+  if('mwbus' in d){mwBusNext();return true}
+  if(d.mwfp!==undefined){mwRoomEdit(r=>r.fp=+d.mwfp);return true}
+  return false}
 function mwRoomEdit(fn){const it=MW.items[sheet.i];if(!it)return;it.r=it.r||{w:0,p:0,f:0,fu:[]};it.r.fu=it.r.fu||[];fn(it.r);mwSave();sfx('tick');renderSheet()}
 // 🎣 fishing: tap "Reel in!" while the hook is in the green part
 const MWFISH=[['sm','Little fish','#8ccdf2',3,40],['tr','Clownfish','#ffa94d',5,25],['pu','Puffer fish','#ffe27a',6,15],['gd','Golden fish','#ffd54a',12,6],['bt','Old boot','#9aa0a6',0,14]];
@@ -2915,6 +3209,7 @@ function startGame(kind,id,y,l,gid){if(!chatOk(kind,id))return toast('You can on
   if(y==='wy'){v={q:Math.floor(Math.random()*WYQ.length)};const c=pickCustom('wy');if(c)v.c=c}
   if(y==='nh'){const c=pickCustom('nh');if(c)v={q:Math.floor(Math.random()*NHQ.length),c}}
   if(y==='td')v={l:l||0,to:mem.length?pickR(mem):uid};
+  if(y==='mm'&&mmPack()!=='mix')v={pk:mmPack()};
   sfx('ok');send(kind,id,{g:{i:gid||rid(10),y,s:1,...(v?{v}:{})},n:`🎲 wants to play ${GAMES[y].name}`})}
 function move(S,v){if(!chatOk(chatKind,chatId))return;sfx('pen');send(chatKind,chatId,{g:{i:S.id,y:S.y,v},n:v==='quit'?`🎲 ended ${GAMES[S.y].name}`:`🎲 your move in ${GAMES[S.y].name}!`})}
 const curGames=()=>view==='chat'?chatGames(chatKind,chatId):{};
@@ -2928,13 +3223,14 @@ document.addEventListener('click',async e=>{if(e.target.classList&&e.target.clas
   const t=e.target.closest('button,[data-gm],[data-mm],[data-rxo],a');if(!t)return;const d=t.dataset;
   if('guest' in d){startGuest();return}
   if('signin' in d){location.reload();return}
-  if(mw5Click(t,d))return;if(mw4Click(t,d))return;
+  if(mw6Click(t,d))return;if(mw5Click(t,d))return;if(mw4Click(t,d))return;
   if(view==='world'&&mwGardenClick(d))return;if(d.mwsnap!==undefined||d.mwshare!==undefined){mwGardenClick(d);return}
   if(streetClick(d))return;
   if(d.wins){winStory(d.wins,t);return}
   if(mwClick(t,d))return;
   if(gn5Click(t,d))return;
   if(gn6Click(t,d))return;
+  if(gn7Click(t,d))return;
   if(puzClick(d))return;
   if(gn4Click(t,d))return;
   if(moreClick(t,d))return;
