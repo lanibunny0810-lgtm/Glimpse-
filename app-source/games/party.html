@@ -241,6 +241,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 #mem button.up{background:var(--note)}#mem button.got.p0{background:var(--t)}#mem button.got.p1{background:var(--d)}
 #mem svg{width:80%;height:auto;stroke:#3b2a3f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
 #mem .up svg path{fill-opacity:1}
+#mem svg.mma{width:92%;stroke:none;fill:initial}#mem svg.mmb{width:64%;stroke:none;fill:initial}
 .sea{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:light-dark(#d9efff,#24384a);border:3px solid var(--ink);border-radius:var(--hand2);box-shadow:5px 7px 0 var(--ink);padding:8px;width:min(100%,400px)}
 .sea.mini{width:min(70%,260px);gap:3px;padding:6px}
 .sea button{aspect-ratio:1;padding:0;min-height:0;border:1.5px dashed light-dark(#8cb8da,#5b7a94);box-shadow:none;background:transparent;border-radius:6px;transform:none;display:grid;place-items:center}
@@ -741,9 +742,44 @@ document.addEventListener('keydown',e=>{if(view!=='hangman'||e.target.matches('i
 const MEMI=['M30 8l6 14 15 1-11 10 4 15-14-8-14 8 4-15L9 23l15-1z','M30 50C16 40 8 31 10 21c2-8 12-11 17-5l3 3 3-3c5-6 15-3 17 5 2 10-6 19-20 29z','M38 10a20 20 0 1 0 12 32A16 16 0 0 1 38 10z','M30 20a6 6 0 1 0 .1 0M30 14c4-8 12-4 8 4M42 24c8 0 8 9 0 9M38 38c4 8-4 12-8 5M22 38c-4 8 4 12 8 5M18 24c-8 0-8 9 0 9M22 14c-4-8 4-12 8-4M30 36v16',
  'M16 48c0-12 6-18 14-18s14 6 14 18zM18 32l-4-14 10 8M42 32l4-14-10 8M25 40v1M35 40v1M28 45q2 2 4 0','M30 18a12 12 0 1 0 .1 0M30 4v6M30 50v6M4 30h6M50 30h6M12 12l4 4M44 44l4 4M48 12l-4 4M16 44l-4 4','M16 42a10 10 0 0 1 2-20 14 14 0 0 1 26 2 9 9 0 0 1 0 18z','M24 44V14l20-4v30M24 44a6 6 0 1 1-6-6 6 6 0 0 1 6 6zM44 40a6 6 0 1 1-6-6 6 6 0 0 1 6 6z'];
 const MEMC=['#ffe27a','#ff9fb8','#d7c2ff','#b6ecc8','#ffd0a8','#ffe27a','#8ccdf2','#ff9fb8'];
+const MEME=['⭐','❤️','🌙','🌸','🐱','☀️','☁️','🎵'];
+/* memory match card art: little crayon doodles with faces, drawn like My World (wobble filter + hatching) */
+const MMA=(()=>{const K='#3b2a3f',
+  H=(d,c)=>`<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#mmhatch)" stroke="none"/>`,
+  L=(d,w,c)=>`<path d="${d}" fill="none"${w?` stroke-width="${w}"`:''}${c?` stroke="${c}"`:''}/>`,
+  C=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,
+  E=(x,y,a,b)=>`M${x-a} ${y}a${a} ${b} 0 1 0 ${2*a} 0a${a} ${b} 0 1 0 ${-2*a} 0Z`,
+  F=(x,y,w,s=1,sy=3)=>`<g fill="${K}" stroke="none"><circle cx="${x-w}" cy="${y}" r="${2*s}"/><circle cx="${x+w}" cy="${y}" r="${2*s}"/></g><g fill="#fff" stroke="none"><circle cx="${x-w+.7*s}" cy="${y-.8*s}" r="${.75*s}"/><circle cx="${x+w+.7*s}" cy="${y-.8*s}" r="${.75*s}"/></g><g fill="#ff8fb1" stroke="none" opacity=".7"><ellipse cx="${x-w-3*s}" cy="${y+3.4*s}" rx="${2.6*s}" ry="${1.5*s}"/><ellipse cx="${x+w+3*s}" cy="${y+3.4*s}" rx="${2.6*s}" ry="${1.5*s}"/></g>`+L(`M${x-2.4*s} ${y+sy*s}q${2.4*s} ${2.6*s} ${4.8*s} 0`,1.8*s),
+  A={
+  '🐶':H('M15 19q-8 10-1 22q7-2 7-11Z','#c98b5a')+H('M45 19q8 10 1 22q-7-2-7-11Z','#c98b5a')+H(E(30,33,15,15),'#f4d7b0')+H(E(38,25,5,4),'#c98b5a')+F(30,30,6,1,8)+H(E(30,36,2.6,2),K),
+  '🍕':H('M11 14Q30 6 49 14L30 55Z','#ffd36b')+H('M11 14Q30 6 49 14L46 20Q30 13 14 20Z','#e0a25a')+H(C(20,24,3),'#e8615f')+H(C(40,24,3),'#e8615f')+H(C(30,44,2.6),'#e8615f')+F(30,30,5),
+  '🌈':H('M7 46a23 23 0 0 1 46 0h-7a16 16 0 0 0-32 0Z','#ff9fb8')+H('M14 46a16 16 0 0 1 32 0h-7a9 9 0 0 0-18 0Z','#ffe27a')+H('M21 46a9 9 0 0 1 18 0h-6a3 3 0 0 0-6 0Z','#8ccdf2')+H('M2 50q-1-7 6-6q2-6 8-3q6 0 5 9Z','#fff')+H('M58 50q1-7-6-6q-2-6-8-3q-6 0-5 9Z','#fff')+F(11,47,2.2,.6,2.4)+F(49,47,2.2,.6,2.4),
+  '🦄':L('M18 25q-7 10-1 21',4,'#b9a7ff')+L('M21 21q-9 6-8 18',4,'#ff9fb8')+H('M20 24l-2-10 8 6Z','#fff')+H('M40 24l2-10-8 6Z','#fff')+H(E(30,35,14,13),'#fff')+H('M26 23L30 6L34 23Z','#ffe27a')+L('M28 17l4-1M27 20l6-1',1.2)+F(30,34,5),
+  '🍩':H(C(30,32,19),'#e8b27a')+H('M13 31q1-15 17-16q16 1 17 15q-2 4-5 2q-2 5-6 2q-3 4-7 1q-4 3-7-1q-4 3-6-2q-3 2-3-1Z','#ff9fb8')+H(C(30,27,4.5),'#fffaf0')+L('M19 24l3-2M38 20l3 1M42 27l1 3M23 31l2 2',2,'#8ccdf2')+L('M27 19l3-1M35 31l2-2',2,'#ffe27a')+F(30,41,6),
+  '⭐':H('M30 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16L7 23l16-2Z','#ffe27a')+F(30,29,5),
+  '🐸':H(C(19,19,7),'#9be38f')+H(C(41,19,7),'#9be38f')+H(E(30,35,20,15),'#9be38f')+H(C(19,19,4),'#fff')+H(C(41,19,4),'#fff')+`<g fill="${K}" stroke="none"><circle cx="19.5" cy="19.5" r="2"/><circle cx="41.5" cy="19.5" r="2"/></g><g fill="#ff8fb1" stroke="none" opacity=".7"><ellipse cx="15" cy="38" rx="3" ry="1.7"/><ellipse cx="45" cy="38" rx="3" ry="1.7"/></g>`+L('M20 36q10 8 20 0',2),
+  '🍓':H('M30 55C13 45 9 29 13 20q17-6 34 0c4 9 0 25-17 35Z','#ff7d8c')+H('M17 19l4-8 4 6 5-8 5 8 4-6 4 8q-13 6-26 0Z','#8ad58a')+`<g fill="#ffe27a" stroke="none"><ellipse cx="18" cy="30" rx="1.2" ry="1.8"/><ellipse cx="42" cy="30" rx="1.2" ry="1.8"/><ellipse cx="22" cy="44" rx="1.2" ry="1.8"/><ellipse cx="38" cy="44" rx="1.2" ry="1.8"/><ellipse cx="30" cy="48" rx="1.2" ry="1.8"/></g>`+F(30,33,5),
+  '🎈':L('M30 46q-5 5 0 9q4 3 0 5',1.6)+H('M27 43l3 4 3-4Z','#ff9fb8')+H(E(30,25,15,18),'#ff9fb8')+L('M20 18q2-6 7-7',2.2,'#fff')+F(30,26,5),
+  '🌸':L('M30 40v17',3,'#5aa96a')+H('M30 51q-10-2-12-9q9 0 12 7Z','#8ad58a')+[0,72,144,216,288].map(a=>{const r=a*Math.PI/180;return H(C(30+11*Math.sin(r),27-11*Math.cos(r),7.5),'#ffc2d6')}).join('')+H(C(30,27,7.5),'#ffe27a')+F(30,26,3,.7,2.6),
+  '🐙':['M18 36q-6 10-2 18','M26 38q-2 10 2 16','M34 38q2 10-2 16','M42 36q6 10 2 18'].map(d=>L(d,8,K)+L(d,4.4,'#c9a6ff')).join('')+H(E(30,26,16,15),'#c9a6ff')+L('M21 16q3-3 6-3',2,'#fff')+F(30,28,5),
+  '🍦':H('M18 32L30 56L42 32Z','#e8b27a')+L('M23 37l12 12M28 34l10 10M37 37L25 49',1.2)+H('M15 33c-3-12 4-20 15-20s18 8 15 20q-4 3-7 0q-4 3-8 0q-4 3-8 0q-4 3-7 0Z','#ffc2d6')+L('M30 9q2-5 6-5',1.5)+H(C(30,11,3.5),'#e8615f')+F(30,24,5),
+  '🚀':H('M24 42q6 17 6 14q0 3 6-14Z','#ffb35c')+H('M20 31l-9 13 10-2Z','#ff9fb8')+H('M40 31l9 13-10-2Z','#ff9fb8')+H('M30 5q12 10 10 37H20Q18 15 30 5Z','#fff')+L('M22 33h16',2.4,'#ff9fb8')+F(30,22,4.5),
+  '🎀':H('M28 33l-7 19 5-2 3 4Z','#ff9fb8')+H('M32 33l7 19-5-2-3 4Z','#ff9fb8')+H('M30 30L9 17q-5 13 0 26Z','#ff9fb8')+H('M30 30L51 17q5 13 0 26Z','#ff9fb8')+`<g fill="#fff" stroke="none"><circle cx="15" cy="26" r="1.6"/><circle cx="17" cy="35" r="1.6"/><circle cx="45" cy="26" r="1.6"/><circle cx="43" cy="35" r="1.6"/></g>`+H(E(30,30,6,7),'#ff7fa8')+F(30,29,2.3,.55,2.6),
+  '🐝':H(E(23,16,7,9),'#e6f4ff')+H(E(37,15,7,9),'#e6f4ff')+L('M17 24q-3-8-7-9M22 22q0-8 3-11',1.6)+H('M46 33l8 1-8 3Z',K)+H(E(30,34,17,14),'#ffe27a')+H('M33 21q3 13 0 26h5q3-13 0-25Z',K)+H('M41 24q3 10 0 20h4q2-10 0-19Z',K)+F(22,33,4,.9),
+  '🍉':H('M6 22h48a24 24 0 0 1-48 0Z','#7fcf86')+H('M10 22h40a20 20 0 0 1-40 0Z','#ff7d8c')+`<g fill="${K}" stroke="none"><ellipse cx="17" cy="28" rx="1.2" ry="1.9"/><ellipse cx="43" cy="28" rx="1.2" ry="1.9"/><ellipse cx="22" cy="37" rx="1.2" ry="1.9"/><ellipse cx="38" cy="37" rx="1.2" ry="1.9"/><ellipse cx="30" cy="40" rx="1.2" ry="1.9"/></g>`+F(30,29,5),
+  '❤️':H('M30 53C14 42 7 32 9 21c2-8 12-11 18-5l3 3 3-3c6-6 16-3 18 5 2 11-5 21-21 32Z','#ff9fb8')+F(30,29,5),
+  '🌙':H('M38 7a23 23 0 1 0 15 37A18 18 0 0 1 38 7Z','#ffe27a')+F(22,34,3.5,.85),
+  '🐱':H('M14 27l2-17 11 9Z','#ffd0a8')+H('M46 27l-2-17-11 9Z','#ffd0a8')+H(E(30,35,17,15),'#ffd0a8')+H('M17 22l1-7 5 5Z','#ff9fb8')+H('M43 22l-1-7-5 5Z','#ff9fb8')+F(30,32,6,1,5)+H('M28.3 35h3.4l-1.7 1.8Z','#ff7d9c')+L('M9 36l8 1M9 41l8-1M51 36l-8 1M51 41l8-1',1.2),
+  '☀️':L('M30 4v7M30 49v7M4 30h7M49 30h7M12 12l5 5M43 43l5 5M48 12l-5 5M17 43l-5 5',2.6,'#ffb35c')+H(C(30,30,14),'#ffe27a')+F(30,29,5),
+  '☁️':H('M14 45a9 9 0 0 1 1-18a12 12 0 0 1 23-4a10 10 0 0 1 9 22Z','#fff')+L('M22 52l-2 4M32 52l-2 4M42 52l-2 4',2,'#8ccdf2')+F(30,35,5),
+  '🎵':H('M26 15l22-6v6l-22 6Z',K)+L('M26 44V15M48 40V9',2.6)+H(E(20,45,7.5,6),'#c9a6ff')+H(E(42,41,7.5,6),'#c9a6ff')+F(20,44,2.6,.6,2.6)+F(42,40,2.6,.6,2.6)},
+  svg=(e,cls)=>`<svg class="${cls||'mma'}" viewBox="0 0 60 60" aria-hidden="true"><g stroke="${K}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" filter="url(#mmwob)">${A[e]||''}</g></svg>`,
+  back=()=>`<svg class="mmb" viewBox="0 0 60 60" aria-hidden="true"><g stroke="${K}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#mmwob)">${H('M30 46C19 39 14 32 16 25c1-5 8-7 12-3l2 2 2-2c4-4 11-2 12 3 2 7-3 14-14 21Z','#fff')}${L('M12 12l2 2M48 12l-2 2M12 50l2-2M48 50l-2-2',1.8,'#fff')}</g></svg>`;
+  if(!document.getElementById('mmwob'))document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="mmwob" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter><pattern id="mmhatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 2.5h5" stroke="${K}" stroke-width=".9" opacity=".16"/></pattern></defs></svg>`);
+  return{svg,back,has:e=>!!A[e],keys:Object.keys(A)}})();
 NEW.memory=reset=>{const o=Q.mem,st=o&&!reset?o.start^1:0;Q.mem={c:shuf([0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,7]),open:[],got:Array(16).fill(-1),sc:[0,0],start:st,turn:st,w:o&&!reset?o.w:[0,0,0],done:null}};
 let memLock=false;
-DRAW.memory=()=>{const s=Q.mem;$('mem').innerHTML=s.c.map((k,i)=>{const up=s.open.includes(i)||s.got[i]>=0;return`<button type="button" data-m="${i}" class="${up?'up':''}${s.got[i]>=0?' got p'+s.got[i]:''}" aria-label="${up?'Card '+(i+1)+' face up':'Card '+(i+1)}">${up?`<svg viewBox="0 0 60 60"><path d="${MEMI[k]}" fill="${MEMC[k]}"/></svg>`:'<i>?</i>'}</button>`}).join('');
+DRAW.memory=()=>{const s=Q.mem;$('mem').innerHTML=s.c.map((k,i)=>{const up=s.open.includes(i)||s.got[i]>=0;return`<button type="button" data-m="${i}" class="${up?'up':''}${s.got[i]>=0?' got p'+s.got[i]:''}" aria-label="${up?'Card '+(i+1)+' face up':'Card '+(i+1)}">${up?MMA.svg(MEME[k]):MMA.back()}</button>`}).join('');
   $('mem-sb').innerHTML=sb(s.w);status('mem-st',s);if(!s.done)$('mem-st').textContent+=` · pairs ${s.sc[0]}–${s.sc[1]}`};
 $('mem').onclick=e=>{const b=e.target.closest('button');if(!b||memLock)return;const s=Q.mem,i=+b.dataset.m;if(s.done||s.got[i]>=0||s.open.includes(i))return;s.open.push(i);sfx('flip');
   if(s.open.length===2){const[a,c]=s.open;if(s.c[a]===s.c[c]){s.got[a]=s.got[c]=s.turn;s.sc[s.turn]++;s.open=[];setTimeout(()=>sfx('ok'),150);
