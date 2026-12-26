@@ -175,6 +175,13 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
   (`HOMEK`/`HOMEF`, `homeCards()`), bc {chatKey: colour}}. `lookApply()` runs after `pill()` in every render and sets
   `<html data-font/shape/bub/pat>` + CSS variables; also cached in localStorage `glimpse-look` for the first paint. The helper is
   `LOOK()` (`LK` is taken). `window.glimpseLook()` is a read-only peek for tests.
+- Round 12 (code under "round 12" just before "/* memories slideshow"; `PFR`/`GCK`/`okAy`/`okVc`/`okGcd` just before `clean()`; test
+  `tests/e2e49.js`): your own cut-out stickers (`mk_<id>` keys, `edStk()`) can go on posts in the editor (not in chat trays, `chatStk()`).
+  Stories can carry `ay` {id, q, o} "Add yours" chains (`ayTray`, `ayHTML`, `ayOpen` modal `#aym`). `people/{uid}.sd` {friendUid: [day numbers]}
+  (≤42 per friend, `sdBump` in `streakSave`) draws the "Our days" streak calendar (`calHTML`). `people/{uid}.pf` = seasonal profile frame key
+  in `PFR` (`pfWrap`, `pfCard`). Posts can carry `vc` {a blob, d secs ≤15} voice captions (`vcEditor`, `vcTag`). Messages can carry `gcd`
+  {k card in `GCK`, x note} gift cards with confetti (`gcdOpen`, `#gcdm`). New `WALLS` (doodle, critters, clouds, flowers) and photo-only
+  `FILTERS` (Crayon, Sketch, Paper; `p:1`) plus Doodles. `window.glimpseR12()` is a read-only peek for tests.
 - `people/{uid}.board`: About Me board `{i:[interest ids ≤12], f:{song,show,artist,food,game,colour}, bg, hide}`.
   Matching is done on the phone (`match()`: shared interests as a Dice score + 10 per identical favourite); a board
   is only shown/matched where the profile itself can be seen (`canSee`), and `hide` keeps someone out of matches.
@@ -278,6 +285,19 @@ put work on a `claude/<topic>` branch first and ask before merging. Pages redepl
 - My World round 5 (`mw5Click`, `mw5Clean`): vehicles `person.vh` (`MWVH`, 🛞 Ride), town shops (`MWIT` group `town` with `in` coins/hour,
   `MW.shc` last collected, ≤24 h saved up), night sky (moon phase `mwMoon()`, twinkling stars, summer fireflies), photo album `MW.al`
   [{p blob, t}] (≤12, friends can look), bakery rush (`mwB`), hide and seek with pets (`mwS`), weekly fishing tournament `gnp.ft` {w week, n, b}.
+
+- Round 6 (code from "round 6: bean pockets", test `tests/e2e50.js`): `bp` bean pockets (Oware: pits 0–5 / 6–11, v = own pit 0–5,
+  captures of 2–3 on the other side, `bpSow`/`bpCap`, CPU `cpuBp`), `hc` hide the cookie (each first move `{h}` = 3 cells scrambled with
+  `hcEnc` and the game's `k`, so "hidden in the app"; then digs 0–24 with hot/warm/cold hints, a find digs again), `sd` spot the difference
+  and `ms` memory race (simultaneous, played in the `#gno` overlay; moves {t secs, m misses} / {t, f flips}), `pr` picture relay (free game,
+  draw → guess → draw…, up to 8 steps, `{p}`/`{g}`/`{end:1}`; drawn with the dr pad). Memory card packs `MMPK` (localStorage `gn-mmpack`,
+  start `v.pk`); the art is all in `MMA`. Daily duel: `gnp.dd` {d, t, f}, deck `ddDeck(day)`. Seasons (`seasonView`, Friends tab): 4-week
+  points race from `rec` (win 3, draw 1, `seasonPts`), last season's winner gets 👑. Doodle reactions: `RXD` added to `RX`, drawn by `rxE`.
+- My World round 6 (`mw6Click`, `mw6Clean`, code just before `mwRoomEdit`): weather play `MW.wp` {d, k in `MWWP`} once a day (snowman,
+  puddles, leaf pile, bubbles drawn by `mwWpArt`), pet homes (`MWIT` group `pethome`) and 🦴 treats (`mwTreat`), pet visits = gift DM
+  `gf.pv` {k, c, n} → `MW.pv` (24 h, `mwVisitors`; one a day per friend in `MW.pvs`), weekend festival (`mwFestOn`, sheet `mwfest`, ring toss
+  `mwRT`, `MW.fs` {w, d, n plays ≤3, b best, p week the `ferris` prize was won}), wallpapers `MWPATN` 4–7 (`mw6Patn`) and floor patterns
+  `r.fp` (`MWFP`, `mw6Floor`), the street bus (`mwBusNext`, 🚌 Next stop while visiting).
 
 ## Account safety and privacy
 
